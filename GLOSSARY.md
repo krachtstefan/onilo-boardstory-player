@@ -8,10 +8,22 @@ The player lets primary school students watch Boardstories and make recordings d
 An animated, narrated digital picture book for primary school children.
 
 **Chapter**:
-A section of a **Boardstory** that begins at a **cue point**.
+An optionally named section of a **Boardstory**. Once the author divides the story, the first chapter begins at the start of the video.
 
 **Cue point**:
-A timestamp marking the start of a **chapter**. Previous and Next jump to cue points; clicking the timeline can seek to positions without a cue point.
+A timestamp marking the start of a **chapter**. Previous and Next jump to chapter starts; the timeline can seek to any position.
+
+**Passage**:
+A continuous interval of a **Boardstory**. It can cover part of a **chapter**, several chapters or the entire story.
 
 **Student recording**:
-A recording a student makes during **Boardstory** playback for a teacher to listen to and assess.
+The student's voice captured while a **passage** plays.
+
+**Recording attempt**:
+A **student recording** that the student can review, discard or submit. It stays out of the teacher's dashboard until the student submits it.
+
+**Submission**:
+A **recording attempt** the student explicitly shares for review. A student can submit several readings of the same **passage**.
+
+**Assessment**:
+A teacher's internal qualitative evaluation of a **submission**, optionally accompanied by a note.
