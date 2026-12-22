@@ -39,7 +39,7 @@ flowchart LR
     Teacher -->|Assessment| Store
 ```
 
-The working assumption is one browser profile on one device. The [architecture](docs/architecture.md) covers storage, recording transitions and failure handling. See the [glossary](GLOSSARY.md) for what counts as a submission.
+Onilo requested a browser-only prototype. Use the same browser profile, device and site URL for recording and assessment. The [architecture](docs/architecture.md) covers storage, recording transitions and failure handling. See the [glossary](GLOSSARY.md) for what counts as a submission.
 
 ### Accessibility and design
 

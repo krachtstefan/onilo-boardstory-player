@@ -2,10 +2,10 @@
 
 The [assignment](assignment.pdf) is the baseline. Use the [roadmap](../README.md) to track delivery. These are intended behaviors; record any gaps found in the final review separately from deliberate exclusions.
 
-## Open questions for Onilo
+## Scope confirmed by Onilo
 
-- **Storage:** Is a same-device demonstration sufficient, or must teachers access submissions from another device? Assume one browser profile for now. Cross-device access would require a new estimate, access controls and a server storage decision.
-- **Example rights:** May we redistribute [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13) with visible German text, in whole or in part, on public GitHub and Vercel? Confirm permission and credits before publishing. Otherwise use an original or explicitly redistributable example. Verify the actual text and chapter boundaries before choosing the clip.
+- **Storage:** Onilo requested a browser-only prototype. Use one browser profile on one device for the entire workflow. Teachers will need access later from another device in a future product. Cross-device access is outside this assignment.
+- **Example material:** Onilo approved the use of any SDG Boardstory for this prototype. Start with the German version of [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13) with visible text. Check readability and chapter boundaries before selecting the clip. Credit the creators and source alongside the example. This permission applies to the prototype and grants no general reuse rights to others.
 
 ## Required workflow
 
