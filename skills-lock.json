@@ -119,6 +119,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "thermo-nuclear-code-quality-review": {
+      "commit": "0e62c9820c8b4a4b755e5fd3d7942635298fdd4d",
+      "computedHash": "705eb32106f0fec9c9e9b4afccb6156f17f6e8829368e54cd5b53f10e4374340",
+      "skillPath": "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "to-spec": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda",
