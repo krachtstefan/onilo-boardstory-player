@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # setup-vp doesn't read Volta, so pass its Node pin explicitly.
+      - id: node
+        run: echo "version=$(jq -r .volta.node package.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: true
+          run-install: |
+            args: ['--frozen-lockfile']
+
+      # Formatting, lint including jsx-a11y, and strict types.
+      - run: vp check
+      - run: vp exec knip
+      - run: vp test
+      - run: vp build

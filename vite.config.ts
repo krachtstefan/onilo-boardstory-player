@@ -1,0 +1,24 @@
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { defineConfig, lazyPlugins } from "vite-plus";
+
+export default defineConfig({
+  fmt: {
+    // Markdown is hand-formatted prose; vendored skills follow upstream.
+    ignorePatterns: ["src/routeTree.gen.ts", "**/*.md", ".agents/**", "skills-lock.json"],
+  },
+  lint: {
+    ignorePatterns: ["src/routeTree.gen.ts"],
+    plugins: ["oxc", "typescript", "unicorn", "react", "jsx-a11y", "vitest"],
+    categories: { correctness: "error", suspicious: "error" },
+    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    rules: {
+      "vite-plus/prefer-vite-plus-imports": "error",
+      // The automatic JSX runtime doesn't need React in scope.
+      "react/react-in-jsx-scope": "off",
+    },
+    options: { typeAware: true, typeCheck: true },
+  },
+  test: { environment: "jsdom" },
+  plugins: lazyPlugins(() => [tanstackStart({ spa: { enabled: true } }), viteReact()]),
+});

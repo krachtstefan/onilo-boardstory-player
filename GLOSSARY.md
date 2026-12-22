@@ -7,6 +7,10 @@ The player lets primary school students watch Boardstories and make recordings d
 **Boardstory**:
 An animated, narrated digital picture book for primary school children.
 
+**Example story**:
+The **Boardstory** the player ships with, so students can watch without any preparation.
+_Avoid_: demo video, test clip
+
 **Chapter**:
 An optionally named section of a **Boardstory**. Once the author divides the story, the first chapter begins at the start of the video.
 

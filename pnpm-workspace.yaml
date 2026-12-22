@@ -1,0 +1,10 @@
+allowBuilds:
+  lightningcss: true
+# vp migrate added this: plugin-react 6.4.0 was newer than pnpm's minimum release age.
+minimumReleaseAgeExclude:
+  - "@vitejs/plugin-react@6.4.0"
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+overrides:
+  vite@*: "catalog:"
