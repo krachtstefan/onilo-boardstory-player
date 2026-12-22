@@ -2,7 +2,7 @@
 
 A desktop prototype for reading practice in primary school. A teacher prepares a video and marks chapters. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: unstyled demo, 22 December 2026.** The [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) adds the four routes and plays the example story at [boardstory.stefan.wtf](https://boardstory.stefan.wtf). The design phase starts once the PR preview and production deployment both work.
+**Status: unstyled demo, 22 December 2026.** The [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) adds the four routes and plays the example story. The design phase starts once the PR preview and production at [boardstory.stefan.wtf](https://boardstory.stefan.wtf) both work.
 
 ## Roadmap and original estimate
 
@@ -60,7 +60,7 @@ The player should keep the video in focus for children aged 6 to 10. Large contr
 
 ## Development
 
-Install [Volta](https://volta.sh), which picks up the pinned Node 24 and pnpm 12 from `package.json`. Then run:
+Install [Volta](https://volta.sh) and set `VOLTA_FEATURE_PNPM=1` so it picks up the pinned Node 24.22.1 and pnpm 12.14.0 from `package.json`. Without Volta, use Node 24 and run `corepack enable` for the pinned pnpm. Then run:
 
 ```sh
 pnpm install
@@ -72,7 +72,7 @@ pnpm build        # SPA shell and assets in dist/client
 pnpm preview      # Serve the build locally
 ```
 
-Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with the `*.vercel.app` alias as a fallback. Every PR gets a Vercel preview. Vercel serves `dist/client` and rewrites every path without a matching file to `_shell.html`, so deep links and refreshes work. It needs `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment variables to install with the pinned pnpm 12; without it, Vercel picks pnpm 9 or 10 from the lockfile.
+Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with the `*.vercel.app` alias as a fallback. Every PR gets a Vercel preview. Vercel serves `dist/client` and rewrites every path without a matching file to `_shell.html`, so deep links and refreshes work. Missing files under `/assets/` still return 404. It needs `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment variables to install with the pinned pnpm 12; without it, Vercel picks pnpm 9 or 10 from the lockfile. Vercel reads only `engines.node`, so it uses its current Node 24 release, which can differ from CI's 24.22.1 in the patch version.
 
 ### Example story
 
@@ -82,11 +82,11 @@ The player streams the example story from Onilo's CDN:
 https://erasmus-production.cfea.gos3.io/boardstories/legacy_data/686bf5940aa46bb629185bd1/withText/768.mp4
 ```
 
-The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](https://digital-esd.eu/de/lehrmaterialien/SDG13), find the new MP4 of the `withText` render in the browser's network panel, check that it is H.264 with AAC audio and sends `Access-Control-Allow-Origin`, and update the constant. If no public URL remains, ask Onilo for the file.
+The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](https://digital-esd.eu/de/lehrmaterialien/SDG13), find the new MP4 of the `withText` render in the browser's network panel, check that it is H.264 with AAC audio and sends `Access-Control-Allow-Origin`, and update `videoUrl`. If no public URL remains, ask Onilo for the file.
 
 ## Verification and delivery
 
-GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests and build. Vitest covers chapter boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb cover interaction and persistence. Playwright with axe will exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
+GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests and build. Vitest will cover chapter boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright with axe will exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
 
 Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
 

@@ -1,6 +1,6 @@
 allowBuilds:
-  esbuild: true
   lightningcss: true
+# vp migrate added this: plugin-react 6.4.0 was newer than pnpm's minimum release age.
 minimumReleaseAgeExclude:
   - "@vitejs/plugin-react@6.4.0"
 catalog:
