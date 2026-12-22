@@ -2,7 +2,7 @@
 
 A desktop prototype for reading practice in primary school. A teacher prepares a video and marks chapters. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: planning, 22 December 2026.** The first [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) will add the runnable app, verified setup commands and demo URL. The design phase starts once the PR preview and production deployment both work.
+**Status: unstyled demo, 22 December 2026.** The [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) adds the four routes and plays the example story at [boardstory.stefan.wtf](https://boardstory.stefan.wtf). The design phase starts once the PR preview and production deployment both work.
 
 ## Roadmap and original estimate
 
@@ -58,9 +58,35 @@ The player should keep the video in focus for children aged 6 to 10. Large contr
 | i18next and react-i18next | One eagerly loaded German catalogue keeps visible copy and accessible names together. |
 | Pinned pnpm, Vite+, Oxlint, Oxfmt and Knip | Reproducible installs and fast checks for formatting, accessibility, unused code and dependencies. Fall back to standalone Vite, Oxlint and Oxfmt if Vite+ blocks deployment for 30 minutes. |
 
+## Development
+
+Install [Volta](https://volta.sh), which picks up the pinned Node 24 and pnpm 12 from `package.json`. Then run:
+
+```sh
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm check        # Formatting, lint including jsx-a11y, and strict types
+pnpm knip         # Unused files, exports and dependencies
+pnpm test         # Vitest
+pnpm build        # SPA shell and assets in dist/client
+pnpm preview      # Serve the build locally
+```
+
+Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with the `*.vercel.app` alias as a fallback. Every PR gets a Vercel preview. Vercel serves `dist/client` and rewrites every path without a matching file to `_shell.html`, so deep links and refreshes work. It needs `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment variables to install with the pinned pnpm 12; without it, Vercel picks pnpm 9 or 10 from the lockfile.
+
+### Example story
+
+The player streams the example story from Onilo's CDN:
+
+```
+https://erasmus-production.cfea.gos3.io/boardstories/legacy_data/686bf5940aa46bb629185bd1/withText/768.mp4
+```
+
+The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](https://digital-esd.eu/de/lehrmaterialien/SDG13), find the new MP4 of the `withText` render in the browser's network panel, check that it is H.264 with AAC audio and sends `Access-Control-Allow-Origin`, and update the constant. If no public URL remains, ask Onilo for the file.
+
 ## Verification and delivery
 
-GitHub Actions will check the frozen install, formatting, lint, types, Knip, tests and build. Vitest covers chapter boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb cover interaction and persistence. Playwright with axe will exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
+GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests and build. Vitest covers chapter boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb cover interaction and persistence. Playwright with axe will exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
 
 Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
 
@@ -73,3 +99,7 @@ The assignment brief defines what to build. Onilo supplied its color guide and t
 - [Assignment brief](docs/assignment.pdf)
 - [Onilo color guide](docs/reference/Designgrundlagen_Onilo.pdf)
 - [Onilo tech stack](docs/reference/Onilo%20Techstack.jpeg)
+
+## Credits
+
+„SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Onilo approved its use in this prototype ([scope](docs/scope.md)).
