@@ -8,7 +8,9 @@ export const playbackSpeeds = [
 export type PlaybackSpeed = (typeof playbackSpeeds)[number]["value"];
 
 export function speedLabel(speed: PlaybackSpeed) {
-  return speed === 1 ? "Normal" : "Langsamer";
+  const option = playbackSpeeds.find(({ value }) => value === speed);
+  if (!option) throw new RangeError(`Unsupported playback speed: ${speed}`);
+  return option.label;
 }
 
 /** Vidstack's < and > shortcuts otherwise bypass the two available speeds. */
