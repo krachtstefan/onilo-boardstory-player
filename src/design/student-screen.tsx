@@ -8,7 +8,8 @@ import { RecordingTimeline } from "@/player/recording-timeline";
 import { SoundKeys } from "@/player/sound-keys";
 import { StoryTimeline } from "@/player/story-timeline";
 import { TransportKeys } from "@/player/transport-keys";
-import { type Passage, pauseAndSeek, usePassagePlayback } from "@/player/use-passage-playback";
+import type { Passage } from "@/passage";
+import { pauseAndSeek, usePassagePlayback } from "@/player/use-passage-playback";
 import { type MediaPlayerInstance, useMediaPlayer, useMediaState } from "@vidstack/react";
 import { MicIcon, SendHorizontalIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -100,6 +101,10 @@ function StudentConsole({
     onPhaseChange("recording");
   };
   const stop = () => {
+    if (currentTime <= start) {
+      onPhaseChange("listening");
+      return;
+    }
     onPassageChange({ ...passage, end: currentTime });
     onPhaseChange("review");
   };

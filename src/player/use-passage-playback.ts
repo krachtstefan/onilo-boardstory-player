@@ -5,18 +5,10 @@ import {
   useMediaState,
 } from "@vidstack/react";
 import { useEffect } from "react";
-import type { PlaybackSpeed } from "./playback-speed";
-
-/** What a student recorded: start and end in story time, and the speed the video ran at. */
-export type Passage = { start: number; end: number; speed: PlaybackSpeed };
+import { type Passage, elapsedAt, passageDuration, storyTimeAt } from "@/passage";
 
 /** A seek can land just before its target, and playback can stop just before the end. */
 const TOLERANCE = 0.1;
-
-/** Real length of a recording. 30 seconds of story take 40 seconds at 0.75×. */
-export function passageDuration({ start, end, speed }: Passage) {
-  return (end - start) / speed;
-}
 
 /**
  * Stops playback and moves to `time`. Vidstack drops a pause event that arrives while a seek is
@@ -42,14 +34,14 @@ export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
  * which is wrong at 0.75×. So the player keeps the whole story and this hook maps the times.
  */
 export function usePassagePlayback(passage: Passage, active = true) {
-  const { start, end, speed } = passage;
+  const { start, end } = passage;
   const player = useMediaPlayer();
   const remote = useMediaRemote();
   const canPlay = useMediaState("canPlay");
   const paused = useMediaState("paused");
   const currentTime = useMediaState("currentTime");
-  const duration = passageDuration(passage);
-  const elapsed = Math.min(Math.max((currentTime - start) / speed, 0), duration);
+  const duration = active ? passageDuration(passage) : 0;
+  const elapsed = active ? elapsedAt(passage, currentTime) : 0;
 
   useEffect(() => {
     if (active && canPlay && player) pauseAndSeek(player, start);
@@ -59,8 +51,7 @@ export function usePassagePlayback(passage: Passage, active = true) {
     if (active && !paused && currentTime >= end) remote.pause();
   }, [active, currentTime, end, paused, remote]);
 
-  const seek = (seconds: number) =>
-    remote.seek(start + Math.min(Math.max(seconds, 0), duration) * speed);
+  const seek = (seconds: number) => remote.seek(storyTimeAt(passage, seconds));
 
   const toggle = () => {
     if (!paused) {

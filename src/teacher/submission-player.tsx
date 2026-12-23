@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
-import { type Passage, usePassagePlayback } from "@/player/use-passage-playback";
+import type { Passage } from "@/passage";
+import { usePassagePlayback } from "@/player/use-passage-playback";
 import { VolumeSlider } from "@/player/volume-slider";
 import { useMediaRemote, useMediaState } from "@vidstack/react";
 import {

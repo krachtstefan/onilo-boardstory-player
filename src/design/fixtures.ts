@@ -1,4 +1,4 @@
-import type { Passage } from "@/player/use-passage-playback";
+import type { Passage } from "@/passage";
 import type { Submission } from "@/teacher/submissions";
 
 /** Opened by the "Bewertung" screen, because it already has a level and a note. */

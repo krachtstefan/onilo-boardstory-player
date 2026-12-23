@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatTime } from "@/format-time";
-import { passageDuration } from "@/player/use-passage-playback";
+import { passageDuration } from "@/passage";
 import { ArrowDownIcon, PlayIcon, SearchIcon } from "lucide-react";
 import { type ReactNode, type RefObject, useId, useState } from "react";
 import { AssessmentBadge } from "./assessment-badge";

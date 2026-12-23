@@ -1,4 +1,4 @@
-import type { Passage } from "@/player/use-passage-playback";
+import type { Passage } from "@/passage";
 import type { Animal } from "./student-avatar";
 
 export const assessmentLevels = [
