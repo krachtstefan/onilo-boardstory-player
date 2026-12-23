@@ -8,14 +8,14 @@ import { RecordingTimeline } from "@/player/recording-timeline";
 import { SoundKeys } from "@/player/sound-keys";
 import { StoryTimeline } from "@/player/story-timeline";
 import { TransportKeys } from "@/player/transport-keys";
-import type { Passage } from "@/passage";
 import { pauseAndSeek, usePassagePlayback } from "@/player/use-passage-playback";
-import { type MediaPlayerInstance, useMediaPlayer, useMediaState } from "@vidstack/react";
+import { useMediaPlayer, useMediaState } from "@vidstack/react";
 import { MicIcon, SendHorizontalIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { demoPassage, microphoneLevels, voiceLevels } from "./fixtures";
+import { microphoneLevels, voiceLevels } from "./fixtures";
+import { type Attempt, useAttempt, useRecording } from "./use-attempt";
 
-export type StudentPhase = "listening" | "recording" | "review";
+type StudentPhase = Attempt["phase"];
 
 const announcements: Record<StudentPhase, string> = {
   listening: "",
@@ -37,27 +37,24 @@ export function StudentScreen({
   /** Explains a step that later tickets make real. */
   onNote: (note: string) => void;
 }) {
-  const [speed, setSpeed] = useState<PlaybackSpeed>(1);
-  const [passage, setPassage] = useState(demoPassage);
+  const { attempt, change } = useAttempt(phase, onPhaseChange);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const listening = phase === "listening";
-  const activeSpeed = listening ? speed : passage.speed;
+  const listening = attempt.phase === "listening";
+  const activeSpeed = attempt.phase === "review" ? attempt.passage.speed : attempt.speed;
   return (
     <PlayerFrame
       story={exampleStory}
-      locked={phase === "recording"}
+      locked={attempt.phase === "recording"}
       playbackRate={activeSpeed}
       // The shortcuts act on the whole story, and the settings need the arrow keys themselves.
       keyDisabled={!listening || settingsOpen}
     >
       <StudentConsole
-        phase={phase}
-        onPhaseChange={onPhaseChange}
+        attempt={attempt}
+        change={change}
         onNote={onNote}
-        passage={passage}
-        onPassageChange={setPassage}
         speed={activeSpeed}
-        onSpeedChange={listening ? setSpeed : undefined}
+        onSpeedChange={listening ? (speed) => change({ phase: "listening", speed }) : undefined}
         onSettingsOpenChange={setSettingsOpen}
       />
     </PlayerFrame>
@@ -65,20 +62,16 @@ export function StudentScreen({
 }
 
 function StudentConsole({
-  phase,
-  onPhaseChange,
+  attempt,
+  change,
   onNote,
-  passage,
-  onPassageChange,
   speed,
   onSpeedChange,
   onSettingsOpenChange,
 }: {
-  phase: StudentPhase;
-  onPhaseChange: (phase: StudentPhase) => void;
+  attempt: Attempt;
+  change: (attempt: Attempt) => void;
   onNote: (note: string) => void;
-  passage: Passage;
-  onPassageChange: (passage: Passage) => void;
   speed: PlaybackSpeed;
   onSpeedChange: ((speed: PlaybackSpeed) => void) | undefined;
   onSettingsOpenChange: (open: boolean) => void;
@@ -88,36 +81,31 @@ function StudentConsole({
   const currentTime = useMediaState("currentTime");
   const console = useRef<HTMLElement>(null);
   const mainAction = useRef<HTMLButtonElement>(null);
-  const review = usePassagePlayback(passage, phase === "review");
-  const { start } = passage;
-
-  useEffect(
-    () => (phase === "recording" && canPlay && player ? playForTake(player, start) : undefined),
-    [phase, canPlay, player, start],
+  const { phase } = attempt;
+  const review = usePassagePlayback(phase === "review" ? attempt.passage : null);
+  const stop = useRecording(
+    canPlay ? player : null,
+    phase === "recording" ? attempt : null,
+    change,
+    onNote,
   );
 
   const record = () => {
-    onPassageChange({ ...passage, start: currentTime, speed });
-    onPhaseChange("recording");
-  };
-  const stop = () => {
-    if (currentTime <= start) {
-      onPhaseChange("listening");
-      return;
-    }
-    onPassageChange({ ...passage, end: currentTime });
-    onPhaseChange("review");
+    if (phase === "recording") return;
+    const start = phase === "review" ? attempt.passage.start : currentTime;
+    change({ phase: "recording", start, speed, fallback: attempt });
+    mainAction.current?.focus();
   };
   /** The review keys disappear with this step, so focus moves to the action that stays. */
-  const leaveReview = (next: StudentPhase) => {
-    if (next === "listening" && player) pauseAndSeek(player, start);
-    onPhaseChange(next);
+  const leaveReview = () => {
+    if (phase === "review" && player) pauseAndSeek(player, attempt.passage.start);
+    change({ phase: "listening", speed });
     mainAction.current?.focus();
   };
 
   return (
     <section ref={console} aria-label="Steuerung">
-      {phase === "review" ? (
+      {review ? (
         <RecordingTimeline
           label="Zeitleiste deiner Aufnahme"
           levels={voiceLevels.slice(0, 58)}
@@ -132,21 +120,23 @@ function StudentConsole({
         start={
           {
             listening: <TransportKeys sections={exampleStory.sections} />,
-            recording: <SimulatedRecordingStatus elapsed={(currentTime - start) / speed} />,
+            recording: phase === "recording" && (
+              <SimulatedRecordingStatus elapsed={(currentTime - attempt.start) / speed} />
+            ),
             review: (
               <PlayerKeys>
                 <PlayerKey
                   tone="destructive"
                   icon={<Trash2Icon />}
                   label="Löschen"
-                  onClick={() => leaveReview("listening")}
+                  onClick={leaveReview}
                 />
                 <PlayerKey
                   tone="record"
                   icon={<MicIcon className="[&_rect]:fill-current" />}
                   label="Nochmal"
                   aria-label="Nochmal vorlesen"
-                  onClick={() => leaveReview("recording")}
+                  onClick={record}
                 />
                 <PlayerKey
                   tone="submit"
@@ -155,7 +145,7 @@ function StudentConsole({
                   }
                   label="Abgeben"
                   onClick={() => {
-                    leaveReview("listening");
+                    leaveReview();
                     onNote("Hier wäre die Aufnahme abgegeben. Das Speichern folgt mit #7.");
                   }}
                 />
@@ -166,19 +156,19 @@ function StudentConsole({
         main={
           <MainAction
             ref={mainAction}
-            {...{
-              listening: {
-                action: "record" as const,
-                label: "Vorlesen und aufnehmen",
-                onClick: record,
-              },
-              recording: { action: "stop" as const, label: "Aufnahme stoppen", onClick: stop },
-              review: {
-                action: review.playing ? ("pause" as const) : ("play" as const),
-                label: review.playing ? "Pause" : "Aufnahme anhören",
-                onClick: review.toggle,
-              },
-            }[phase]}
+            {...(review
+              ? {
+                  action: review.playing ? ("pause" as const) : ("play" as const),
+                  label: review.playing ? "Pause" : "Aufnahme anhören",
+                  onClick: review.toggle,
+                }
+              : phase === "recording"
+                ? { action: "stop" as const, label: "Aufnahme stoppen", onClick: stop }
+                : {
+                    action: "record" as const,
+                    label: "Vorlesen und aufnehmen",
+                    onClick: record,
+                  })}
           />
         }
         end={
@@ -193,21 +183,6 @@ function StudentConsole({
       <output className="sr-only">{announcements[phase]}</output>
     </section>
   );
-}
-
-/**
- * Runs the story silently from the start of a take and restores the sound afterwards. The locked
- * player cancels requests, so this talks to the player itself.
- */
-function playForTake(player: MediaPlayerInstance, start: number) {
-  const wasMuted = player.muted;
-  player.currentTime = start;
-  player.muted = true;
-  void player.play();
-  return () => {
-    void player.pause();
-    player.muted = wasMuted;
-  };
 }
 
 function SimulatedRecordingStatus({ elapsed }: { elapsed: number }) {

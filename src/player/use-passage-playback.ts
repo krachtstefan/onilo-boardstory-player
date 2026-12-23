@@ -27,29 +27,30 @@ export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
 }
 
 /**
- * Plays one passage and counts in recording time, starting at zero. Turn `active` off to leave the
- * player alone, for example while the student is still listening or recording.
+ * Plays one passage and counts in recording time, starting at zero.
  *
  * Vidstack's `clipStartTime` and `clipEndTime` would reload the video and count in story time,
  * which is wrong at 0.75×. So the player keeps the whole story and this hook maps the times.
  */
-export function usePassagePlayback(passage: Passage, active = true) {
-  const { start, end } = passage;
+export function usePassagePlayback(passage: Passage | null) {
   const player = useMediaPlayer();
   const remote = useMediaRemote();
   const canPlay = useMediaState("canPlay");
   const paused = useMediaState("paused");
   const currentTime = useMediaState("currentTime");
-  const duration = active ? passageDuration(passage) : 0;
-  const elapsed = active ? elapsedAt(passage, currentTime) : 0;
 
   useEffect(() => {
-    if (active && canPlay && player) pauseAndSeek(player, start);
-  }, [active, canPlay, player, start]);
+    if (passage && canPlay && player) pauseAndSeek(player, passage.start);
+  }, [canPlay, player, passage]);
 
   useEffect(() => {
-    if (active && !paused && currentTime >= end) remote.pause();
-  }, [active, currentTime, end, paused, remote]);
+    if (passage && !paused && currentTime >= passage.end) remote.pause();
+  }, [currentTime, passage, paused, remote]);
+
+  if (!passage) return null;
+  const { start, end } = passage;
+  const duration = passageDuration(passage);
+  const elapsed = elapsedAt(passage, currentTime);
 
   const seek = (seconds: number) => remote.seek(storyTimeAt(passage, seconds));
 

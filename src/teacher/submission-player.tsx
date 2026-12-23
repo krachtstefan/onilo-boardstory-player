@@ -60,7 +60,9 @@ function Controls({
   const volume = useMediaState("volume");
   const fullscreen = useMediaState("fullscreen");
   const silent = muted || volume === 0;
-  const { duration, elapsed, playing, seek, toggle } = usePassagePlayback(passage);
+  const review = usePassagePlayback(passage);
+  if (!review) return null;
+  const { duration, elapsed, playing, seek, toggle } = review;
   return (
     <section aria-label="Wiedergabe" className="border-t px-4 pt-2.5 pb-3">
       <RecordingTimeline
