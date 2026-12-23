@@ -103,7 +103,7 @@ What got in the way, and where the workaround lives:
 
 - Slider values are announced in English with no option to translate them (`use-value-text.ts`).
 - Sliders ignore Home and End (`slider-keys.ts`).
-- A request such as seek or pause can only be cancelled by a handler attached before Vidstack's own. `player-frame.tsx` attaches them from the first render and checks the lock inside.
+- `playback-policy.ts` supplies request handlers from the first render, before Vidstack registers its own. Media Session requests aren't cancelable, so blocked requests also stop before reaching Vidstack's listener.
 - A pause event that arrives during a seek gets dropped, and a paused video then counts as playing. `pauseAndSeek` waits for the pause.
 - After two seconds of playback, idle controls hide and lose focus. `story-player.tsx` turns that off.
 - `clipStartTime` and `clipEndTime` reload the video and count in story time, which is wrong at 0.75×. `use-passage-playback.ts` keeps the whole video and converts the times.

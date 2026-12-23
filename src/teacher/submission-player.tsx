@@ -35,9 +35,7 @@ export function SubmissionPlayer({
     <StoryPlayer
       title={title}
       videoUrl={videoUrl}
-      playbackRate={passage.speed}
-      // Vidstack's shortcuts would jump out of the passage.
-      keyDisabled
+      policy={{ phase: "review", passage }}
       className="overflow-hidden rounded-lg border bg-background"
     >
       <StoryVideo />

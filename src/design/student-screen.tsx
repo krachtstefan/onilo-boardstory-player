@@ -42,13 +42,7 @@ export function StudentScreen({
   const listening = attempt.phase === "listening";
   const activeSpeed = attempt.phase === "review" ? attempt.passage.speed : attempt.speed;
   return (
-    <PlayerFrame
-      story={exampleStory}
-      locked={attempt.phase === "recording"}
-      playbackRate={activeSpeed}
-      // The shortcuts act on the whole story, and the settings need the arrow keys themselves.
-      keyDisabled={!listening || settingsOpen}
-    >
+    <PlayerFrame story={exampleStory} policy={attempt} settingsOpen={settingsOpen}>
       <StudentConsole
         attempt={attempt}
         change={change}

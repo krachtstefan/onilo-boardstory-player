@@ -1,35 +1,27 @@
 import { OniloLogo } from "@/components/onilo-logo";
 import { type Section, type Story, chapterAt, sectionIndexAt } from "@/sections";
 import { Link } from "@tanstack/react-router";
-import { type MediaPlayerProps, useMediaState } from "@vidstack/react";
+import { useMediaState } from "@vidstack/react";
 import { HouseIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { playerShortcuts } from "./playback-speed";
+import type { PlaybackPolicy } from "./playback-policy";
 import { StoryPlayer, StoryVideo } from "./story-player";
 
 /**
  * Everything outside the controls: logo, way home, title and the video itself. Keep one instance
  * mounted for listening, recording and review, so the video neither reloads nor moves.
- *
- * `locked` protects a running recording. It switches off shortcuts and cancels every request to
- * pause, seek or change speed, including those from media keys and the browser's media controls.
- * To steer a locked player, call the player instance directly.
  */
 export function PlayerFrame({
   story,
-  locked = false,
+  policy,
+  settingsOpen,
   children,
-  ...player
-}: { story: Story; locked?: boolean; children: ReactNode } & Pick<
-  MediaPlayerProps,
-  "playbackRate" | "keyDisabled"
->) {
-  // Vidstack handles requests in the order listeners were added. Handlers that only appear with
-  // `locked` would run after its own and cancel nothing, so these are always attached.
-  const cancelWhenLocked = (event: Event) => {
-    if (locked) event.preventDefault();
-  };
-  const cancelDetailWhenLocked = (_detail: unknown, event: Event) => cancelWhenLocked(event);
+}: {
+  story: Story;
+  policy: PlaybackPolicy;
+  settingsOpen: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="relative flex min-h-svh flex-col items-center pt-3.5 pb-3">
       <header className="mx-4 mb-4 flex items-center gap-4 self-start min-[1201px]:absolute min-[1201px]:top-7.5 min-[1201px]:left-4 min-[1201px]:m-0 min-[1201px]:flex-col min-[1201px]:items-start">
@@ -47,14 +39,9 @@ export function PlayerFrame({
         <StoryPlayer
           title={story.title}
           videoUrl={story.videoUrl}
-          keyShortcuts={playerShortcuts}
+          policy={policy}
+          settingsOpen={settingsOpen}
           className="gap-2.5 rounded-3xl border-2 bg-card p-2.5 shadow-frame"
-          {...player}
-          keyDisabled={locked || (player.keyDisabled ?? false)}
-          onMediaPauseRequest={cancelWhenLocked}
-          onMediaSeekRequest={cancelDetailWhenLocked}
-          onMediaSeekingRequest={cancelDetailWhenLocked}
-          onMediaRateChangeRequest={cancelDetailWhenLocked}
         >
           <div className="flex min-h-11 items-center justify-between gap-6 px-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0">
             <h1 className="type-title text-primary">{story.title}</h1>

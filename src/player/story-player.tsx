@@ -1,10 +1,8 @@
-import {
-  MediaPlayer,
-  type MediaPlayerInstance,
-  type MediaPlayerProps,
-  MediaProvider,
-} from "@vidstack/react";
+import { MediaPlayer, type MediaPlayerInstance, MediaProvider } from "@vidstack/react";
 import { cn } from "cn";
+import type { ReactNode } from "react";
+import { type PlaybackPolicy, playbackProps } from "./playback-policy";
+import { playerShortcuts } from "./playback-speed";
 
 /**
  * Two seconds into playback Vidstack hides idle controls: it takes the focus away from them and
@@ -18,11 +16,24 @@ function keepControls(player: MediaPlayerInstance | null) {
 export function StoryPlayer({
   videoUrl,
   className,
-  ...props
-}: Omit<MediaPlayerProps, "ref" | "src"> & { videoUrl: string }) {
+  policy,
+  settingsOpen = false,
+  title,
+  children,
+}: {
+  videoUrl: string;
+  title: string;
+  className: string;
+  policy: PlaybackPolicy;
+  settingsOpen?: boolean;
+  children: ReactNode;
+}) {
   return (
     <MediaPlayer
       ref={keepControls}
+      title={title}
+      keyShortcuts={playerShortcuts}
+      {...playbackProps(policy, settingsOpen)}
       src={{ src: videoUrl, type: "video/mp4" }}
       playsInline
       // Clicking the player focuses it for the shortcuts. Tab goes straight to the controls.
@@ -31,8 +42,9 @@ export function StoryPlayer({
         "group/player flex aspect-auto cursor-default flex-col items-stretch data-fullscreen:h-screen data-fullscreen:rounded-none data-fullscreen:border-0",
         className,
       )}
-      {...props}
-    />
+    >
+      {children}
+    </MediaPlayer>
   );
 }
 

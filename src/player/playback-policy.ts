@@ -1,0 +1,37 @@
+import type { Passage } from "@/passage";
+import type { PlaybackSpeed } from "./playback-speed";
+
+export type PlaybackPolicy =
+  | { phase: "listening"; speed: PlaybackSpeed }
+  | { phase: "recording"; speed: PlaybackSpeed }
+  | { phase: "review"; passage: Passage };
+
+// Vidstack 1.15.7 sends non-cancelable Media Session requests. Stop delivery to
+// its request manager as well as preventing the default on ordinary requests.
+function block(event: Event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
+/** Attach all handlers on mount, before Vidstack registers its own listeners. */
+export function playbackProps(policy: PlaybackPolicy, settingsOpen: boolean) {
+  function seek(time: number, event: Event) {
+    if (policy.phase === "listening") return;
+    if (policy.phase === "review" && time >= policy.passage.start && time <= policy.passage.end)
+      return;
+    block(event);
+  }
+
+  return {
+    playbackRate: policy.phase === "review" ? policy.passage.speed : policy.speed,
+    keyDisabled: policy.phase !== "listening" || settingsOpen,
+    onMediaSeekRequest: seek,
+    onMediaSeekingRequest: seek,
+    onMediaPauseRequest(event: Event) {
+      if (policy.phase === "recording") block(event);
+    },
+    onMediaRateChangeRequest(_rate: number, event: Event) {
+      if (policy.phase !== "listening") block(event);
+    },
+  };
+}
