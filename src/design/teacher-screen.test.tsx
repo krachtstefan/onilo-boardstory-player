@@ -1,0 +1,62 @@
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from "@tanstack/react-router";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { TeacherScreen } from "./teacher-screen";
+
+// jsdom can't play media. These tests cover the assessment around the player.
+vi.mock("@/teacher/submission-player", () => ({ SubmissionPlayer: () => null }));
+
+function Page() {
+  const [open, setOpen] = useState(false);
+  return <TeacherScreen dialogOpen={open} onDialogOpenChange={setOpen} />;
+}
+
+beforeEach(async () => {
+  const router = createRouter({
+    // The app's own root route renders <html>, which can't live inside a test container.
+    routeTree: createRootRoute({ component: Page }),
+    history: createMemoryHistory(),
+  });
+  render(<RouterProvider router={router} />);
+  await screen.findByRole("heading", { level: 1, name: "Aufnahmen" });
+});
+
+afterEach(cleanup);
+
+async function openEmil() {
+  const [button] = screen.getAllByRole("button", { name: /Aufnahme von Emil/ });
+  if (!button) throw new Error("Emil's recording is missing");
+  fireEvent.click(button);
+  return within(await screen.findByRole("dialog"));
+}
+
+test("saving needs a level, updates the row and returns focus to it", async () => {
+  const dialog = await openEmil();
+  fireEvent.click(dialog.getByRole("button", { name: "Bewertung speichern" }));
+  expect(dialog.getByRole("alert").textContent).toContain("Wählen Sie eine Bewertung");
+
+  fireEvent.click(dialog.getByRole("radio", { name: "Sehr gut" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Bewertung speichern" }));
+
+  await waitFor(() => expect(document.activeElement?.id).toBe("open-emil-2"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("10 Aufnahmen · 3 offen")).toBeTruthy();
+});
+
+test("focus moves to the search when the saved row no longer matches the filter", async () => {
+  fireEvent.change(screen.getByRole("combobox", { name: "Bewertung" }), {
+    target: { value: "open" },
+  });
+  const dialog = await openEmil();
+  fireEvent.click(dialog.getByRole("radio", { name: "Gut" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Bewertung speichern" }));
+
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("searchbox")));
+  expect(screen.getByText("3 Aufnahmen · 3 offen")).toBeTruthy();
+});

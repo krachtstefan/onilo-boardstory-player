@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DesignRouteImport } from './routes/design'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as RecordingsRouteImport } from './routes/recordings'
@@ -17,6 +18,11 @@ import { Route as RecordingsRouteImport } from './routes/recordings'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignRoute = DesignRouteImport.update({
+  id: '/design',
+  path: '/design',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorRoute = EditorRouteImport.update({
@@ -37,12 +43,14 @@ const RecordingsRoute = RecordingsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/design': typeof DesignRoute
   '/editor': typeof EditorRoute
   '/player': typeof PlayerRoute
   '/recordings': typeof RecordingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/design': typeof DesignRoute
   '/editor': typeof EditorRoute
   '/player': typeof PlayerRoute
   '/recordings': typeof RecordingsRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/design': typeof DesignRoute
   '/editor': typeof EditorRoute
   '/player': typeof PlayerRoute
   '/recordings': typeof RecordingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/editor' | '/player' | '/recordings'
+  fullPaths: '/' | '/design' | '/editor' | '/player' | '/recordings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/editor' | '/player' | '/recordings'
-  id: '__root__' | '/' | '/editor' | '/player' | '/recordings'
+  to: '/' | '/design' | '/editor' | '/player' | '/recordings'
+  id: '__root__' | '/' | '/design' | '/editor' | '/player' | '/recordings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DesignRoute: typeof DesignRoute
   EditorRoute: typeof EditorRoute
   PlayerRoute: typeof PlayerRoute
   RecordingsRoute: typeof RecordingsRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design': {
+      id: '/design'
+      path: '/design'
+      fullPath: '/design'
+      preLoaderRoute: typeof DesignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DesignRoute: DesignRoute,
   EditorRoute: EditorRoute,
   PlayerRoute: PlayerRoute,
   RecordingsRoute: RecordingsRoute,
