@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, lazyPlugins } from "vite-plus";
@@ -20,5 +21,10 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   test: { environment: "jsdom" },
-  plugins: lazyPlugins(() => [tanstackStart({ spa: { enabled: true } }), viteReact()]),
+  resolve: { tsconfigPaths: true },
+  plugins: lazyPlugins(() => [
+    tailwindcss(),
+    tanstackStart({ spa: { enabled: true } }),
+    viteReact(),
+  ]),
 });

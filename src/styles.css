@@ -1,0 +1,193 @@
+/* Vidstack's default theme on /player ships without a layer and would override every utility. */
+@layer theme, base, vidstack, components, utilities;
+@import "tailwindcss";
+@import "@fontsource-variable/nunito/wght.css";
+@import "@fontsource-variable/nunito/wght-italic.css";
+
+/*
+ * Shared design tokens. Components use the semantic names, never raw hex values.
+ * docs/design.md lists where each colour comes from and its measured contrast.
+ */
+:root {
+  /* Onilo guide */
+  --heaven: #58a8c3;
+  --sky: #eafbfe;
+  --fire: #f26521;
+  --honey: #fdc426;
+  --ink: #333333;
+  /* Heaven, darkened until white text and icons on it pass WCAG AA */
+  --heaven-deep: #1f6e8a;
+
+  /* Surfaces and text */
+  --background: var(--sky);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --muted-foreground: #4d4d4d;
+  --placeholder: #5f6b70;
+  --scrim: rgb(18 52 66 / 48%);
+
+  /* Actions */
+  --primary: var(--heaven-deep);
+  --primary-hover: #185a72;
+  --primary-foreground: #ffffff;
+  --accent: var(--sky);
+  --accent-strong: #d8f2f8;
+  --destructive: #96141b;
+  --destructive-soft: #fcf0f0;
+  --disabled-foreground: #5b7079;
+  --disabled-icon: #7e99a4;
+  --disabled-border: #a9c4ce;
+
+  /* Edges */
+  --border: #c6e9f3;
+  --divider: #ddebf0;
+  --input: #5e8fa1;
+  --ring: var(--ink);
+
+  /* Player */
+  --key-depth: var(--heaven);
+  --key-pressed: #c6e9f3;
+  --progress: var(--fire);
+  --chapter: var(--honey);
+  --chapter-preview: #bfe3ef;
+  --record: #d3222a;
+  --record-depth: #96141b;
+  --submit: var(--honey);
+  --wave-idle: #6b96a6;
+
+  /* Teacher view */
+  --row-hover: #f5fcfe;
+  --pending: #fff6d9;
+  --pending-border: #c08a00;
+  --avatar-honey: #fee59a;
+  --avatar-heaven: #bfe3ef;
+  --avatar-fire: #fcd0b8;
+  --avatar-sky: #d8f2f8;
+  --avatar-stone: #e6e9ea;
+}
+
+@theme inline {
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-scrim: var(--scrim);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-disabled-icon: var(--disabled-icon);
+  --color-disabled-border: var(--disabled-border);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-key-pressed: var(--key-pressed);
+  --color-progress: var(--progress);
+  --color-chapter: var(--chapter);
+  --color-chapter-preview: var(--chapter-preview);
+  --color-record: var(--record);
+  --color-record-depth: var(--record-depth);
+  --color-submit: var(--submit);
+  --color-wave-idle: var(--wave-idle);
+  --color-row-hover: var(--row-hover);
+  --color-pending: var(--pending);
+  --color-pending-border: var(--pending-border);
+  --color-avatar-honey: var(--avatar-honey);
+  --color-avatar-heaven: var(--avatar-heaven);
+  --color-avatar-fire: var(--avatar-fire);
+  --color-avatar-sky: var(--avatar-sky);
+  --color-avatar-stone: var(--avatar-stone);
+
+  --radius-sm: 6px; /* badges, thumbnails */
+  --radius-md: 8px; /* teacher controls, segments */
+  --radius-lg: 12px; /* player keys, popovers */
+  --radius-xl: 14px; /* video, console */
+  --radius-2xl: 16px; /* teacher panels, dialog */
+  --radius-3xl: 24px; /* player frame */
+
+  /* Children's controls have a hard edge like a physical key. Teacher views stay flat. */
+  --shadow-key: 0 4px 0 var(--key-depth);
+  --shadow-key-pressed: inset 0 4px 0 var(--key-depth);
+  --shadow-key-record: 0 4px 0 var(--record-depth);
+  --shadow-popover: 0 4px 0 var(--primary);
+  --shadow-frame: 0 6px 0 var(--border);
+  --shadow-dialog: 0 12px 32px rgb(18 52 66 / 20%);
+}
+
+/* Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above. */
+@utility type-title {
+  font: italic 900 1.4375rem/1.75rem var(--font-sans);
+}
+@utility type-chapter {
+  font: 700 1.125rem/1.75rem var(--font-sans);
+}
+@utility type-control {
+  font: 800 1.125rem/1.5rem var(--font-sans);
+}
+@utility type-time {
+  font: 900 1.125rem/1.5rem var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+@utility type-timer {
+  font: 900 1.625rem/2rem var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+@utility type-heading {
+  font: italic 900 1.5rem/2rem var(--font-sans);
+}
+@utility type-dialog-title {
+  font: 800 1.25rem/1.625rem var(--font-sans);
+}
+@utility type-section-title {
+  font: 800 1.0625rem/1.5rem var(--font-sans);
+}
+@utility type-body {
+  font: 600 0.9375rem/1.375rem var(--font-sans);
+}
+@utility type-action {
+  font: 700 0.9375rem/1.25rem var(--font-sans);
+}
+@utility type-small {
+  font: 600 0.875rem/1.25rem var(--font-sans);
+}
+@utility type-small-strong {
+  font: 700 0.875rem/1.25rem var(--font-sans);
+}
+@utility type-caption {
+  font: 600 0.8125rem/1.125rem var(--font-sans);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground type-body;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* Routes still waiting for their design ticket stay readable without the browser defaults. */
+  main:not([class]) {
+    padding: 1rem;
+  }
+  h1:not([class]) {
+    @apply type-heading;
+  }
+  a:not([class]) {
+    @apply text-primary underline;
+  }
+}

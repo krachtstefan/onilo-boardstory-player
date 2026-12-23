@@ -1,16 +1,15 @@
-import "@vidstack/react/player/styles/default/theme.css";
-import "@vidstack/react/player/styles/default/layouts/video.css";
+import "../player/default-layout.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { MEDIA_KEY_SHORTCUTS, MediaPlayer, MediaProvider } from "@vidstack/react";
+import { MediaPlayer, MediaProvider } from "@vidstack/react";
 import { DefaultVideoLayout, defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
 import { useState } from "react";
+import { StoryCredit } from "../components/story-credit";
 import { exampleStory } from "../example-story";
+import { playerShortcuts } from "../player/playback-speed";
 
 export const Route = createFileRoute("/player")({ component: Player });
 
 const speeds = [0.75, 1];
-// Vidstack's < and > shortcuts otherwise bypass the two available speeds.
-const shortcuts = { ...MEDIA_KEY_SHORTCUTS, slowDown: [], speedUp: [] };
 
 function Player() {
   const [speed, setSpeed] = useState(1);
@@ -22,7 +21,7 @@ function Player() {
         src={{ src: exampleStory.videoUrl, type: "video/mp4" }}
         playbackRate={speed}
         onRateChange={setSpeed}
-        keyShortcuts={shortcuts}
+        keyShortcuts={playerShortcuts}
       >
         <MediaProvider />
         <DefaultVideoLayout icons={defaultLayoutIcons} playbackRates={speeds} />
@@ -49,11 +48,7 @@ function Player() {
           </label>
         ))}
       </fieldset>
-      <p>
-        „{exampleStory.title}“ · Onilo · Illustration: Blue Carrot ·{" "}
-        <a href={exampleStory.pageUrl}>digital-esd.eu</a> ·{" "}
-        <a href={exampleStory.licenseUrl}>CC BY-NC-SA 4.0</a>
-      </p>
+      <StoryCredit />
     </main>
   );
 }

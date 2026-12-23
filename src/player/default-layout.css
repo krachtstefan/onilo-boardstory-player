@@ -1,0 +1,3 @@
+/* Only /player needs these until issue #6 gives it the designed controls. */
+@import "@vidstack/react/player/styles/default/theme.css" layer(vidstack);
+@import "@vidstack/react/player/styles/default/layouts/video.css" layer(vidstack);

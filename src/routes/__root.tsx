@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import styles from "@/styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -8,8 +9,11 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Onilo Boardstory Player" },
     ],
-    // Empty icon until the design phase supplies one; avoids a /favicon.ico 404.
-    links: [{ rel: "icon", href: "data:," }],
+    links: [
+      { rel: "stylesheet", href: styles },
+      // Empty icon until the design phase supplies one; avoids a /favicon.ico 404.
+      { rel: "icon", href: "data:," },
+    ],
   }),
   shellComponent: RootDocument,
 });
