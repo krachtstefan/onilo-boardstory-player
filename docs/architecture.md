@@ -20,10 +20,12 @@ Vidstack owns playback state. React owns local interactions and the current stud
 
 - Check size and allowed type before playback, then probe decoding and duration. Reject malformed or unsupported media without replacing the active story. Treat names and notes as text. Choose and document limits against real desktop test files.
 - Store story metadata, ordered cue points and a media reference. An unedited video has no chapters. The first distinct interior cue point divides it into two chapters with an implicit start at zero. Reject duplicate or out-of-range points. Removing the last interior point removes the chapter list. Label unnamed chapters by position.
-- Store submissions with an ID, story reference, student identity at submission, creation time, start and end positions, audio reference, recorded format and optional assessment. Keep the passage label stable if chapters change later.
+- Store submissions with an ID, story reference, student identity at submission, creation time, start and end positions in story time, playback speed, audio reference, recorded format and optional assessment. Keep the passage label stable if chapters change later.
 - Keep media blobs in a separate store keyed by ID. Load only the requested media and revoke object URLs when replaced or released. Preserve each referenced story when the active story changes. Delete unreferenced media transactionally.
 
 ## Recording lifecycle
+
+Students choose 1× by default or 0.75× while listening. Capture the effective speed with each attempt, lock it during recording and reuse it on retry. Chapter boundaries stay in story time. The recording timer and review timeline show real elapsed time. For a passage from 60 to 90 seconds at 0.75×, review lasts 40 seconds. Seeking to 20 seconds in the recording moves the video to 75 seconds (`start + elapsed × speed`). The microphone track always plays at 1×. Apply the saved video speed in both student and teacher review, even if the current player setting has changed.
 
 ```mermaid
 stateDiagram-v2

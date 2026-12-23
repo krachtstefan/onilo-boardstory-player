@@ -11,7 +11,7 @@ The [assignment](assignment.pdf) is the baseline. Use the [roadmap](../README.md
 
 1. **Prepare.** In `/editor`, choose a local video or the example. Explain: "Für die Leseübung muss der Lesetext bereits im Video sichtbar sein." Allow general playback without text. Preview, add, optionally name, visit and remove cue points. Keep one active story and retain the media referenced by earlier submissions.
 2. **Watch.** `/player` opens the active story or the example without requiring setup. Provide play/pause, elapsed and total time, a clickable timeline, “Zurück” and “Vor”, volume and mute. Both buttons jump to chapter starts. Show “Abschnitt 3 von 24” with the title underneath only when supplied.
-3. **Record.** A student records microphone audio during playback and explicitly submits a take. The teacher can listen to it under `/recordings`.
+3. **Record.** Students choose “Normal” (1×, default) or “Langsamer” (0,75×) while listening. Recording keeps that speed until Stop. Students can review and explicitly submit a take. Teachers see the chosen speed under `/recordings`. Both hear the student's natural voice alongside the video at the chosen speed.
 4. **Assess.** List all submissions in this browser profile. Teachers can select one of three qualitative levels and add an optional internal note. Distinguish unassessed entries and allow editing. No school grades or feedback delivery to children.
 
 ## Planned additions
