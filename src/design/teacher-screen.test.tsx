@@ -7,14 +7,23 @@ import {
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { TeacherScreen } from "./teacher-screen";
+import { TeacherScreen, useDemoSubmissions } from "./teacher-screen";
 
 // jsdom can't play media. These tests cover the assessment around the player.
 vi.mock("@/teacher/submission-player", () => ({ SubmissionPlayer: () => null }));
 
 function Page() {
   const [open, setOpen] = useState(false);
-  return <TeacherScreen dialogOpen={open} onDialogOpenChange={setOpen} />;
+  const [teacher, setTeacher] = useState(true);
+  const submissions = useDemoSubmissions();
+  return (
+    <>
+      <button type="button" onClick={() => setTeacher(!teacher)}>
+        Ansicht wechseln
+      </button>
+      {teacher && <TeacherScreen {...submissions} dialogOpen={open} onDialogOpenChange={setOpen} />}
+    </>
+  );
 }
 
 beforeEach(async () => {
@@ -46,6 +55,12 @@ test("saving needs a level, updates the row and returns focus to it", async () =
 
   await waitFor(() => expect(document.activeElement?.id).toBe("open-emil-2"));
   expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("10 Aufnahmen · 3 offen")).toBeTruthy();
+
+  const toggle = screen.getByRole("button", { name: "Ansicht wechseln" });
+  fireEvent.click(toggle);
+  expect(screen.queryByRole("table")).toBeNull();
+  fireEvent.click(toggle);
   expect(screen.getByText("10 Aufnahmen · 3 offen")).toBeTruthy();
 });
 

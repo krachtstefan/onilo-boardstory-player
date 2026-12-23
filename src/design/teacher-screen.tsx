@@ -1,31 +1,38 @@
 import { exampleStory } from "@/example-story";
 import { AssessmentDialog } from "@/teacher/assessment-dialog";
 import { RecordingsTable, openButtonId } from "@/teacher/recordings-table";
-import { type Assessment, recordingTitle } from "@/teacher/submissions";
+import { type Assessment, type Submission, recordingTitle } from "@/teacher/submissions";
 import { TeacherLayout } from "@/teacher/teacher-layout";
 import { useRef, useState } from "react";
 import { assessedSubmissionId, submissions as fixtures, voiceLevels } from "./fixtures";
 
-/** The recordings table and its dialog. Assessments last until the page reloads. */
+/** The design route keeps assessments while the switcher visits student screens. */
+export function useDemoSubmissions() {
+  const [submissions, setSubmissions] = useState(fixtures);
+  function onAssess(id: string, assessment: Assessment) {
+    setSubmissions((rows) => rows.map((row) => (row.id === id ? { ...row, assessment } : row)));
+  }
+  return { submissions, onAssess };
+}
+
 export function TeacherScreen({
+  submissions,
+  onAssess,
   dialogOpen,
   onDialogOpenChange,
 }: {
+  submissions: readonly Submission[];
+  onAssess: (id: string, assessment: Assessment) => void;
   dialogOpen: boolean;
   onDialogOpenChange: (open: boolean) => void;
 }) {
-  const [submissions, setSubmissions] = useState(fixtures);
   const [selectedId, setSelectedId] = useState(assessedSubmissionId);
   const [message, setMessage] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const selected = submissions.find(({ id }) => id === selectedId);
 
   const save = (assessment: Assessment) => {
-    setSubmissions(
-      submissions.map((submission) =>
-        submission.id === selectedId ? { ...submission, assessment } : submission,
-      ),
-    );
+    onAssess(selectedId, assessment);
     if (selected) setMessage(`Bewertung gespeichert: ${recordingTitle(selected)}.`);
     onDialogOpenChange(false);
   };

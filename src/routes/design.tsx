@@ -1,7 +1,7 @@
 import { ScreenSwitcher } from "@/design/screen-switcher";
 import { type Screen, screens } from "@/design/screens";
 import { StudentScreen } from "@/design/student-screen";
-import { TeacherScreen } from "@/design/teacher-screen";
+import { TeacherScreen, useDemoSubmissions } from "@/design/teacher-screen";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 
@@ -17,6 +17,7 @@ function Design() {
   const { screen } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [note, setNote] = useState("");
+  const submissions = useDemoSubmissions();
   const show = useCallback(
     (next: Screen) => {
       setNote("");
@@ -28,6 +29,7 @@ function Design() {
     <>
       {screen === "dashboard" || screen === "assessment" ? (
         <TeacherScreen
+          {...submissions}
           dialogOpen={screen === "assessment"}
           onDialogOpenChange={(open) => show(open ? "assessment" : "dashboard")}
         />
