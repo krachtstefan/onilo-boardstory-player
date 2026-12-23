@@ -11,17 +11,11 @@ import { TransportKeys } from "@/player/transport-keys";
 import { pauseAndSeek, usePassagePlayback } from "@/player/use-passage-playback";
 import { useMediaPlayer, useMediaState } from "@vidstack/react";
 import { MicIcon, SendHorizontalIcon, Trash2Icon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { microphoneLevels, voiceLevels } from "./fixtures";
 import { type Attempt, useAttempt, useRecording } from "./use-attempt";
 
 type StudentPhase = Attempt["phase"];
-
-const announcements: Record<StudentPhase, string> = {
-  listening: "",
-  recording: "Die Aufnahme läuft.",
-  review: "Die Aufnahme ist fertig. Du kannst sie jetzt anhören.",
-};
 
 /**
  * Listening, recording and review around one mounted player. Playback is real. The microphone is
@@ -39,16 +33,12 @@ export function StudentScreen({
 }) {
   const { attempt, change } = useAttempt(phase, onPhaseChange);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const listening = attempt.phase === "listening";
-  const activeSpeed = attempt.phase === "review" ? attempt.passage.speed : attempt.speed;
   return (
     <PlayerFrame story={exampleStory} policy={attempt} settingsOpen={settingsOpen}>
       <StudentConsole
         attempt={attempt}
         change={change}
         onNote={onNote}
-        speed={activeSpeed}
-        onSpeedChange={listening ? (speed) => change({ phase: "listening", speed }) : undefined}
         onSettingsOpenChange={setSettingsOpen}
       />
     </PlayerFrame>
@@ -59,15 +49,11 @@ function StudentConsole({
   attempt,
   change,
   onNote,
-  speed,
-  onSpeedChange,
   onSettingsOpenChange,
 }: {
   attempt: Attempt;
   change: (attempt: Attempt) => void;
   onNote: (note: string) => void;
-  speed: PlaybackSpeed;
-  onSpeedChange: ((speed: PlaybackSpeed) => void) | undefined;
   onSettingsOpenChange: (open: boolean) => void;
 }) {
   const player = useMediaPlayer();
@@ -84,22 +70,52 @@ function StudentConsole({
     onNote,
   );
 
-  const record = () => {
-    if (phase === "recording") return;
-    const start = phase === "review" ? attempt.passage.start : currentTime;
-    change({ phase: "recording", start, speed, fallback: attempt });
+  function record(start: number, fallback: Exclude<Attempt, { phase: "recording" }>) {
+    const speed = fallback.phase === "review" ? fallback.passage.speed : fallback.speed;
+    change({ phase: "recording", start, speed, fallback });
     mainAction.current?.focus();
-  };
-  /** The review keys disappear with this step, so focus moves to the action that stays. */
-  const leaveReview = () => {
-    if (phase === "review" && player) pauseAndSeek(player, attempt.passage.start);
-    change({ phase: "listening", speed });
-    mainAction.current?.focus();
-  };
+  }
 
-  return (
-    <section ref={console} aria-label="Steuerung">
-      {review ? (
+  function controls(): {
+    timeline: ReactNode;
+    keys: ReactNode;
+    main: ComponentProps<typeof MainAction>;
+    announcement: string;
+    speed: PlaybackSpeed;
+    onSpeedChange?: (speed: PlaybackSpeed) => void;
+  } {
+    if (attempt.phase === "listening") {
+      return {
+        timeline: <StoryTimeline story={exampleStory} />,
+        keys: <TransportKeys sections={exampleStory.sections} />,
+        main: {
+          action: "record",
+          label: "Vorlesen und aufnehmen",
+          onClick: () => record(currentTime, attempt),
+        },
+        announcement: "",
+        speed: attempt.speed,
+        onSpeedChange: (speed) => change({ phase: "listening", speed }),
+      };
+    }
+    if (attempt.phase === "recording") {
+      return {
+        timeline: <StoryTimeline story={exampleStory} readOnly />,
+        keys: <SimulatedRecordingStatus elapsed={(currentTime - attempt.start) / attempt.speed} />,
+        main: { action: "stop", label: "Aufnahme stoppen", onClick: stop },
+        announcement: "Die Aufnahme läuft.",
+        speed: attempt.speed,
+      };
+    }
+    if (!review) throw new Error("Missing playback controls for the recorded passage.");
+    const { start, speed } = attempt.passage;
+    function leaveReview() {
+      if (player) pauseAndSeek(player, start);
+      change({ phase: "listening", speed });
+      mainAction.current?.focus();
+    }
+    return {
+      timeline: (
         <RecordingTimeline
           label="Zeitleiste deiner Aufnahme"
           levels={voiceLevels.slice(0, 58)}
@@ -107,74 +123,60 @@ function StudentConsole({
           duration={review.duration}
           onSeek={review.seek}
         />
-      ) : (
-        <StoryTimeline story={exampleStory} readOnly={phase === "recording"} />
-      )}
-      <PlayerControls
-        start={
-          {
-            listening: <TransportKeys sections={exampleStory.sections} />,
-            recording: phase === "recording" && (
-              <SimulatedRecordingStatus elapsed={(currentTime - attempt.start) / speed} />
-            ),
-            review: (
-              <PlayerKeys>
-                <PlayerKey
-                  tone="destructive"
-                  icon={<Trash2Icon />}
-                  label="Löschen"
-                  onClick={leaveReview}
-                />
-                <PlayerKey
-                  tone="record"
-                  icon={<MicIcon className="[&_rect]:fill-current" />}
-                  label="Nochmal"
-                  aria-label="Nochmal vorlesen"
-                  onClick={record}
-                />
-                <PlayerKey
-                  tone="submit"
-                  icon={
-                    <SendHorizontalIcon className="fill-current [&_path:last-child]:stroke-submit" />
-                  }
-                  label="Abgeben"
-                  onClick={() => {
-                    leaveReview();
-                    onNote("Hier wäre die Aufnahme abgegeben. Das Speichern folgt mit #7.");
-                  }}
-                />
-              </PlayerKeys>
-            ),
-          }[phase]
-        }
-        main={
-          <MainAction
-            ref={mainAction}
-            {...(review
-              ? {
-                  action: review.playing ? ("pause" as const) : ("play" as const),
-                  label: review.playing ? "Pause" : "Aufnahme anhören",
-                  onClick: review.toggle,
-                }
-              : phase === "recording"
-                ? { action: "stop" as const, label: "Aufnahme stoppen", onClick: stop }
-                : {
-                    action: "record" as const,
-                    label: "Vorlesen und aufnehmen",
-                    onClick: record,
-                  })}
+      ),
+      keys: (
+        <PlayerKeys>
+          <PlayerKey
+            tone="destructive"
+            icon={<Trash2Icon />}
+            label="Löschen"
+            onClick={leaveReview}
           />
-        }
+          <PlayerKey
+            tone="record"
+            icon={<MicIcon className="[&_rect]:fill-current" />}
+            label="Nochmal"
+            aria-label="Nochmal vorlesen"
+            onClick={() => record(start, attempt)}
+          />
+          <PlayerKey
+            tone="submit"
+            icon={<SendHorizontalIcon className="fill-current [&_path:last-child]:stroke-submit" />}
+            label="Abgeben"
+            onClick={() => {
+              leaveReview();
+              onNote("Hier wäre die Aufnahme abgegeben. Das Speichern folgt mit #7.");
+            }}
+          />
+        </PlayerKeys>
+      ),
+      main: {
+        action: review.playing ? "pause" : "play",
+        label: review.playing ? "Pause" : "Aufnahme anhören",
+        onClick: review.toggle,
+      },
+      announcement: "Die Aufnahme ist fertig. Du kannst sie jetzt anhören.",
+      speed,
+    };
+  }
+
+  const view = controls();
+  return (
+    <section ref={console} aria-label="Steuerung">
+      {view.timeline}
+      <PlayerControls
+        start={view.keys}
+        main={<MainAction ref={mainAction} {...view.main} />}
         end={
           <SoundKeys
-            speed={speed}
-            onSpeedChange={onSpeedChange}
+            speed={view.speed}
+            onSpeedChange={view.onSpeedChange}
             onOpenChange={onSettingsOpenChange}
             container={console}
           />
         }
       />
-      <output className="sr-only">{announcements[phase]}</output>
+      <output className="sr-only">{view.announcement}</output>
     </section>
   );
 }
