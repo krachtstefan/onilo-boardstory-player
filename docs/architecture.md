@@ -48,4 +48,4 @@ stateDiagram-v2
 4. During review, seek to the saved start, wait for readiness and play the microphone track with muted video. Stop both at the passage boundary. Check alignment on real hardware. Use the same playback behavior for the teacher.
 5. Commit the submission and audio together. On quota or write failure, retain the attempt for retry and never report success. Offer deliberate deletion of saved data. Avoid persisting practice attempts.
 
-For passage labels, compare timestamps with a small, tested tolerance. Prefer **Ganze Geschichte**, then a named or numbered chapter, then a range such as **Kapitel 2–4**. Use elapsed timestamps for any other passage.
+For passage labels, compare timestamps with a small, tested tolerance. Prefer **Ganze Geschichte**, then a single chapter such as **Abschnitt 3** with its optional title, then a range such as **Abschnitte 2–4**. Use elapsed timestamps for any other passage.

@@ -51,12 +51,18 @@ The player should keep the video in focus for children aged 6 to 10. Large contr
 | --- | --- |
 | React, strict TypeScript and TanStack Start in SPA mode | The player depends on browser media APIs. A shared HTML shell and route splitting let students open the player without fetching the editor UI. |
 | Vidstack and browser-native video playback | Vidstack provides media state and accessible control primitives we can style. Start with MP4 containing H.264 video and AAC audio for desktop compatibility. Probe actual playback before accepting a file. |
-| Authored cue points | Previous and Next follow story boundaries. Keep both disabled on unchaptered videos. The timeline always supports arbitrary seeking outside recording. |
+| Authored cue points | “Zurück” and “Vor” jump to chapter starts. The example marks each new screen of reading text so a child can repeat it without hunting on the timeline. Teachers can also mark longer sections. Keep both buttons disabled without chapters. The timeline supports free seeking outside recording. |
 | MediaRecorder and a React reducer | Capture microphone audio locally. Explicit recording transitions make interrupted and failed attempts testable. Vidstack owns playback state. |
 | Dexie and IndexedDB | Keep submitted audio and videos on the device. Query the dashboard separately from media bytes. [Decision and trade-offs](docs/adr/0001-local-first-persistence.md). |
 | Tailwind CSS, shadcn/ui with Base UI and Lucide | Shared tokens and customizable primitives let us size and label controls for children. Vidstack handles media-specific interactions. |
 | i18next and react-i18next | One eagerly loaded German catalogue keeps visible copy and accessible names together. |
 | Pinned pnpm, Vite+, Oxlint, Oxfmt and Knip | Reproducible installs and fast checks for formatting, accessibility, unused code and dependencies. Fall back to standalone Vite, Oxlint and Oxfmt if Vite+ blocks deployment for 30 minutes. |
+
+### Chapter navigation
+
+“Zurück” lets a child repeat the current screen with one press. Once three seconds of story time have elapsed in the chapter, it restarts that chapter. Before that point, it jumps to the previous chapter, or to the beginning of the story in the first chapter. The threshold uses the video timeline at both playback speeds.
+
+“Vor” jumps to the next chapter. Disable “Zurück” at the beginning of the story and “Vor” in the last chapter. Keep both controls visible but disabled during recording and in stories without chapters.
 
 ## Development
 

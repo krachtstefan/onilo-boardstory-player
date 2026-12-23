@@ -10,13 +10,13 @@ The [assignment](assignment.pdf) is the baseline. Use the [roadmap](../README.md
 ## Required workflow
 
 1. **Prepare.** In `/editor`, choose a local video or the example. Explain: "Für die Leseübung muss der Lesetext bereits im Video sichtbar sein." Allow general playback without text. Preview, add, optionally name, visit and remove cue points. Keep one active story and retain the media referenced by earlier submissions.
-2. **Watch.** `/player` opens the active story or the example without requiring setup. Provide play/pause, elapsed and total time, a clickable timeline, Previous/Next, volume and mute. Use authored story boundaries for navigation so a child can repeat a meaningful passage.
+2. **Watch.** `/player` opens the active story or the example without requiring setup. Provide play/pause, elapsed and total time, a clickable timeline, “Zurück” and “Vor”, volume and mute. Both buttons jump to chapter starts. Show “Abschnitt 3 von 24” with the title underneath only when supplied.
 3. **Record.** A student records microphone audio during playback and explicitly submits a take. The teacher can listen to it under `/recordings`.
 4. **Assess.** List all submissions in this browser profile. Teachers can select one of three qualitative levels and add an optional internal note. Distinguish unassessed entries and allow editing. No school grades or feedback delivery to children.
 
 ## Planned additions
 
-- `/` offers immediate access to the player plus links to the two teacher tasks. Use an example with curated chapters and readable text.
+- `/` offers immediate access to the player plus links to the two teacher tasks. In the example, place a cue point when a new screen of reading text appears. Ignore animation changes that leave the text unchanged. Teachers can choose different boundaries in the editor.
 - **Zuhören, Selbst lesen, Anhören.** Let children review one private attempt, retry or discard it. Offer an avatar and optional nickname at submission. Remember the choice for this session and provide a clear way to change student.
 - Replay the student's voice alongside the corresponding muted video passage. Keep every explicit submission independent, even when two cover the same passage. Never collect discarded takes or practice counts.
 
@@ -26,6 +26,6 @@ An assessment describes a selected performance. Teachers cannot infer how much p
 
 Target desktop Chrome and Safari in German. The shared browser demonstrates both roles. Anyone with access to that profile can open the teacher view. Use demonstration data only. Browser storage can be cleared or evicted.
 
-**Only if time remains:** chapter practice with automatic stopping, a countdown, or separate ten-second jump controls. Preserve the meaning and position of Previous/Next.
+**Only if time remains:** chapter practice with automatic stopping or a countdown. Preserve the meaning and position of “Zurück” and “Vor”.
 
 **Deferred beyond the assignment:** offline startup, service workers, asset precaching, background sync, accounts, a story library, mobile and tablet layouts, further languages, separate narration and timed text tracks. An uploaded video with a mixed soundtrack only allows changing the entire soundtrack. Text embedded in the image cannot be hidden.

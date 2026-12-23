@@ -12,13 +12,13 @@ The **Boardstory** the player ships with, so students can watch without any prep
 _Avoid_: demo video, test clip
 
 **Chapter**:
-An optionally named section of a **Boardstory**. Once the author divides the story, the first chapter begins at the start of the video.
+An optionally named section of a **Boardstory**, called an **Abschnitt** in German. A chapter can cover one screen of reading text or a longer part of the story.
 
 **Cue point**:
-A timestamp marking the start of a **chapter**. Previous and Next jump to chapter starts; the timeline can seek to any position.
+A timestamp marking the start of a **chapter**. When the author divides a story, the first chapter starts at the beginning of the video.
 
 **Passage**:
-A continuous interval of a **Boardstory**. It can cover part of a **chapter**, several chapters or the entire story.
+A continuous interval of a **Boardstory** that a student reads. It can start or end anywhere, even when the story has no **chapters**.
 
 **Student recording**:
 The student's voice captured while a **passage** plays.

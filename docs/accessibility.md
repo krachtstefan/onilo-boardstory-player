@@ -12,7 +12,7 @@ Target WCAG 2.2 AA for the interface. Check the actual experience of children ag
 
 - Navigate with Tab and Shift+Tab. Check visible, unobscured focus, logical order, activation, dismissal and focus return. Provide keyboard and click alternatives to dragging.
 - Give each control a name, role and state. Announce recording start, stop, permission errors and save results without announcing every playback tick. Pair color with text or another explicit cue.
-- Explain disabled chapter controls when the author supplied no chapters. During capture, keep Stop reachable and make unavailable navigation clear.
+- Keep “Zurück” and “Vor” in the accessible names. Explain disabled controls when the author supplied no chapters. Check that dense markers remain usable at zoom and that previews identify unnamed chapters without relying on thumbnails. During capture, keep Stop reachable and make unavailable navigation clear.
 - Check layout at 200% zoom and with reduced motion. Verify that error messages explain a recovery action. Keep labels and accessible names consistent in the German catalogue.
 
 ## Integrated review
