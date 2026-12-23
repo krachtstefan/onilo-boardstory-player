@@ -9,6 +9,7 @@ import { SoundKeys } from "@/player/sound-keys";
 import { StoryTimeline } from "@/player/story-timeline";
 import { TransportKeys } from "@/player/transport-keys";
 import { pauseAndSeek, usePassagePlayback } from "@/player/use-passage-playback";
+import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaState } from "@vidstack/react";
 import { MicIcon, SendHorizontalIcon, Trash2Icon } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
@@ -35,22 +36,27 @@ export function StudentScreen({
   const [settingsOpen, setSettingsOpen] = useState(false);
   return (
     <PlayerFrame story={exampleStory} policy={attempt} settingsOpen={settingsOpen}>
-      <StudentConsole
-        attempt={attempt}
-        change={change}
-        onNote={onNote}
-        onSettingsOpenChange={setSettingsOpen}
-      />
+      {(position) => (
+        <StudentConsole
+          position={position}
+          attempt={attempt}
+          change={change}
+          onNote={onNote}
+          onSettingsOpenChange={setSettingsOpen}
+        />
+      )}
     </PlayerFrame>
   );
 }
 
 function StudentConsole({
+  position,
   attempt,
   change,
   onNote,
   onSettingsOpenChange,
 }: {
+  position: StoryPosition;
   attempt: Attempt;
   change: (attempt: Attempt) => void;
   onNote: (note: string) => void;
@@ -58,7 +64,7 @@ function StudentConsole({
 }) {
   const player = useMediaPlayer();
   const canPlay = useMediaState("canPlay");
-  const currentTime = useMediaState("currentTime");
+  const currentTime = position.time;
   const console = useRef<HTMLElement>(null);
   const mainAction = useRef<HTMLButtonElement>(null);
   const { phase } = attempt;
@@ -86,8 +92,8 @@ function StudentConsole({
   } {
     if (attempt.phase === "listening") {
       return {
-        timeline: <StoryTimeline story={exampleStory} />,
-        keys: <TransportKeys sections={exampleStory.sections} />,
+        timeline: <StoryTimeline position={position} videoUrl={exampleStory.videoUrl} />,
+        keys: <TransportKeys position={position} />,
         main: {
           action: "record",
           label: "Vorlesen und aufnehmen",
@@ -100,7 +106,7 @@ function StudentConsole({
     }
     if (attempt.phase === "recording") {
       return {
-        timeline: <StoryTimeline story={exampleStory} readOnly />,
+        timeline: <StoryTimeline position={position} videoUrl={exampleStory.videoUrl} readOnly />,
         keys: <SimulatedRecordingStatus elapsed={(currentTime - attempt.start) / attempt.speed} />,
         main: { action: "stop", label: "Aufnahme stoppen", onClick: stop },
         announcement: "Die Aufnahme läuft.",

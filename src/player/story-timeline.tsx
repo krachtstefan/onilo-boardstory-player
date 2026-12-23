@@ -1,13 +1,12 @@
 import { formatTime, spokenTime } from "@/format-time";
-import { type Section, type Story, chapterAt, sectionIndexAt } from "@/sections";
+import { type Section, type StoryPosition, positionAt } from "@/sections";
 import {
   TimeSlider,
   type TimeSliderInstance,
   useMediaRemote,
-  useMediaState,
   useSliderStore,
 } from "@vidstack/react";
-import { type ReactNode, memo, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { homeAndEnd } from "./slider-keys";
 import { TimelineGrip, TimelineRow } from "./timeline";
 import { useValueText } from "./use-value-text";
@@ -16,18 +15,31 @@ const percent = (time: number, duration: number) =>
   `${duration > 0 ? (time / duration) * 100 : 0}%`;
 
 /** The story's timeline with its sections and chapters. `readOnly` shows progress without a grip. */
-export function StoryTimeline({ story, readOnly = false }: { story: Story; readOnly?: boolean }) {
-  const { sections } = story;
+export function StoryTimeline({
+  position,
+  videoUrl,
+  readOnly = false,
+}: {
+  position: StoryPosition;
+  videoUrl: string;
+  readOnly?: boolean;
+}) {
+  const { sections, time: currentTime, duration, index, chapter } = position;
   const remote = useMediaRemote();
-  const duration = useMediaState("duration");
-  const currentTime = useMediaState("currentTime");
   // The preview streams a second copy of the video, so it only mounts once someone needs it.
   const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    if (!preview || readOnly) return undefined;
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPreview(false);
+    };
+    window.addEventListener("keydown", dismissOnEscape);
+    return () => window.removeEventListener("keydown", dismissOnEscape);
+  }, [preview, readOnly]);
 
   const place = [
-    sections.length > 0 &&
-      `Abschnitt ${sectionIndexAt(sections, currentTime) + 1} von ${sections.length}`,
-    chapterAt(sections, currentTime, duration).title,
+    index >= 0 && `Abschnitt ${index + 1} von ${sections.length}`,
+    chapter.title,
     `${spokenTime(currentTime)} von ${spokenTime(duration)}`,
   ]
     .filter(Boolean)
@@ -45,7 +57,7 @@ export function StoryTimeline({ story, readOnly = false }: { story: Story; readO
             value={Math.min(currentTime, duration)}
             className="sr-only"
           />
-          <Rail sections={sections} duration={duration} currentTime={currentTime} />
+          <Rail position={position} />
         </div>
       </TimelineRow>
     );
@@ -64,30 +76,14 @@ export function StoryTimeline({ story, readOnly = false }: { story: Story; readO
           () => remote.seek(duration),
         )}
       >
-        <Rail sections={sections} duration={duration} currentTime={currentTime}>
-          <PreviewedChapter sections={sections} duration={duration} currentTime={currentTime} />
-        </Rail>
-        <TimelineGrip />
-        {preview && (
-          <SectionPreview story={story} duration={duration} onDismiss={() => setPreview(false)} />
-        )}
+        <InteractiveRail position={position} videoUrl={videoUrl} preview={preview} />
       </TimeSlider.Root>
     </TimelineRow>
   );
 }
 
-function Rail({
-  sections,
-  duration,
-  currentTime,
-  children,
-}: {
-  sections: readonly Section[];
-  duration: number;
-  currentTime: number;
-  children?: ReactNode;
-}) {
-  const chapter = chapterAt(sections, currentTime, duration);
+function Rail({ position, target }: { position: StoryPosition; target?: StoryPosition | null }) {
+  const { sections, duration, time: currentTime, chapter } = position;
   return (
     <>
       <span className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 overflow-hidden rounded-full border-2 border-primary bg-card">
@@ -99,7 +95,14 @@ function Rail({
             duration={duration}
           />
         )}
-        {children}
+        {target && target.chapter.start !== chapter.start && (
+          <Stretch
+            className="bg-chapter-preview"
+            from={target.chapter.start}
+            to={target.chapter.end}
+            duration={duration}
+          />
+        )}
         {/* The dark edge keeps orange and yellow apart when no grip marks the position. */}
         <Stretch
           className="border-r-2 border-primary bg-progress"
@@ -157,27 +160,29 @@ const SectionMarks = memo(function SectionMarks({
 });
 
 /** Story time under the pointer, or at the grip while the slider has keyboard focus. */
-function usePreviewTime(duration: number) {
-  const { pointing, dragging, focused, pointerRate, fillRate } = useSliderStore();
-  if (!duration || !(pointing || dragging || focused)) return null;
-  return (pointing || dragging ? pointerRate : fillRate) * duration;
-}
-
-/** Tints the chapter a click would lead to. The current chapter keeps its own colour. */
-function PreviewedChapter({
-  sections,
-  duration,
-  currentTime,
+function InteractiveRail({
+  position,
+  videoUrl,
+  preview,
 }: {
-  sections: readonly Section[];
-  duration: number;
-  currentTime: number;
+  position: StoryPosition;
+  videoUrl: string;
+  preview: boolean;
 }) {
-  const time = usePreviewTime(duration);
-  if (time === null || sections.length === 0) return null;
-  const { start, end } = chapterAt(sections, time, duration);
-  if (start === chapterAt(sections, currentTime, duration).start) return null;
-  return <Stretch className="bg-chapter-preview" from={start} to={end} duration={duration} />;
+  const { pointing, dragging, focused, pointerRate, fillRate } = useSliderStore();
+  const { duration, sections } = position;
+  const time = (pointing || dragging ? pointerRate : fillRate) * duration;
+  const target =
+    duration && (pointing || dragging || focused) ? positionAt(sections, time, duration) : null;
+  return (
+    <>
+      <Rail position={position} target={target} />
+      <TimelineGrip />
+      {preview && (
+        <SectionPreview videoUrl={videoUrl} target={target} showPointer={pointing && !dragging} />
+      )}
+    </>
+  );
 }
 
 /**
@@ -185,30 +190,19 @@ function PreviewedChapter({
  * Hidden from screen readers because the slider's own value says the same.
  */
 function SectionPreview({
-  story: { sections, videoUrl },
-  duration,
-  onDismiss,
+  videoUrl,
+  target,
+  showPointer,
 }: {
-  story: Story;
-  duration: number;
-  onDismiss: () => void;
+  videoUrl: string;
+  target: StoryPosition | null;
+  showPointer: boolean;
 }) {
-  const time = usePreviewTime(duration);
-  const { pointing, dragging } = useSliderStore();
-
-  useEffect(() => {
-    const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", dismissOnEscape);
-    return () => window.removeEventListener("keydown", dismissOnEscape);
-  }, [onDismiss]);
-
-  const { title } = chapterAt(sections, time ?? 0, duration);
-  const left = percent(time ?? 0, duration);
+  const title = target?.chapter.title;
+  const left = target ? percent(target.time, target.duration) : "0%";
   return (
-    <div aria-hidden="true" hidden={time === null}>
-      {pointing && !dragging && (
+    <div aria-hidden="true" hidden={!target}>
+      {showPointer && (
         <span
           className="absolute top-1/2 size-6 -translate-1/2 rounded-full border-3 border-primary bg-card"
           style={{ left }}
@@ -224,8 +218,10 @@ function SectionPreview({
           className="block aspect-video w-full rounded-sm bg-accent-strong object-contain"
         />
         <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
-          {sections.length > 0 && `Abschnitt ${sectionIndexAt(sections, time ?? 0) + 1}`}
-          <b className="ml-auto font-black text-foreground tabular-nums">{formatTime(time ?? 0)}</b>
+          {target && target.index >= 0 && `Abschnitt ${target.index + 1}`}
+          <b className="ml-auto font-black text-foreground tabular-nums">
+            {target && formatTime(target.time)}
+          </b>
         </span>
         {title && (
           <span className="mx-1 mt-0.5 block text-lg/5.5 font-extrabold text-balance italic">

@@ -1,5 +1,5 @@
 import { OniloLogo } from "@/components/onilo-logo";
-import { type Section, type Story, chapterAt, sectionIndexAt } from "@/sections";
+import { type Story, type StoryPosition, positionAt } from "@/sections";
 import { Link } from "@tanstack/react-router";
 import { useMediaState } from "@vidstack/react";
 import { HouseIcon } from "lucide-react";
@@ -20,7 +20,7 @@ export function PlayerFrame({
   story: Story;
   policy: PlaybackPolicy;
   settingsOpen: boolean;
-  children: ReactNode;
+  children: (position: StoryPosition) => ReactNode;
 }) {
   return (
     <div className="relative flex min-h-svh flex-col items-center pt-3.5 pb-3">
@@ -43,12 +43,7 @@ export function PlayerFrame({
           settingsOpen={settingsOpen}
           className="gap-2.5 rounded-3xl border-2 bg-card p-2.5 shadow-frame"
         >
-          <div className="flex min-h-11 items-center justify-between gap-6 px-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0">
-            <h1 className="type-title text-primary">{story.title}</h1>
-            <CurrentChapter sections={story.sections} />
-          </div>
-          <StoryVideo className="rounded-xl" />
-          <div className="@container rounded-xl bg-background px-4 pt-1.5 pb-2.5">{children}</div>
+          <StoryContent story={story}>{children}</StoryContent>
         </StoryPlayer>
       </main>
     </div>
@@ -56,15 +51,32 @@ export function PlayerFrame({
 }
 
 /** The chapter title stays until the next one starts. Without one, count the sections. */
-function CurrentChapter({ sections }: { sections: readonly Section[] }) {
+function StoryContent({
+  story,
+  children,
+}: {
+  story: Story;
+  children: (position: StoryPosition) => ReactNode;
+}) {
   const currentTime = useMediaState("currentTime");
   const duration = useMediaState("duration");
-  if (sections.length === 0) return null;
-  const { title } = chapterAt(sections, currentTime, duration);
+  const position = positionAt(story.sections, currentTime, duration);
   return (
-    <p className="max-w-full truncate type-chapter text-muted-foreground">
-      {title ?? `Abschnitt ${sectionIndexAt(sections, currentTime) + 1} von ${sections.length}`}
-    </p>
+    <>
+      <div className="flex min-h-11 items-center justify-between gap-6 px-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0">
+        <h1 className="type-title text-primary">{story.title}</h1>
+        {position.index >= 0 && (
+          <p className="max-w-full truncate type-chapter text-muted-foreground">
+            {position.chapter.title ??
+              `Abschnitt ${position.index + 1} von ${story.sections.length}`}
+          </p>
+        )}
+      </div>
+      <StoryVideo className="rounded-xl" />
+      <div className="@container rounded-xl bg-background px-4 pt-1.5 pb-2.5">
+        {children(position)}
+      </div>
+    </>
   );
 }
 
