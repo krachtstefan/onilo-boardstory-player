@@ -5,12 +5,12 @@ The [assignment](assignment.pdf) is the baseline. Use the [roadmap](../README.md
 ## Scope confirmed by Onilo
 
 - **Storage:** Onilo requested a browser-only prototype. Use one browser profile on one device for the entire workflow. Teachers will need access later from another device in a future product. Cross-device access is outside this assignment.
-- **Example material:** Onilo approved the use of any SDG Boardstory for this prototype. Start with the German version of [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13) with visible text. Check readability and chapter boundaries before selecting the clip. Credit the creators and source alongside the example. This permission applies to the prototype and grants no general reuse rights to others.
+- **Example material:** Onilo approved the use of any SDG Boardstory for this prototype. Start with the German version of [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13) with visible text. Check readability and section boundaries before selecting the clip. Credit the creators and source alongside the example. This permission applies to the prototype and grants no general reuse rights to others.
 
 ## Required workflow
 
 1. **Prepare.** In `/editor`, choose a local video or the example. Explain: "Für die Leseübung muss der Lesetext bereits im Video sichtbar sein." Allow general playback without text. Preview, add, optionally name, visit and remove cue points. Keep one active story and retain the media referenced by earlier submissions.
-2. **Watch.** `/player` opens the active story or the example without requiring setup. Provide play/pause, elapsed and total time, a clickable timeline, “Zurück” and “Vor”, volume and mute. Both buttons jump to chapter starts. Show “Abschnitt 3 von 24” with the title underneath only when supplied.
+2. **Watch.** `/player` opens the active story or the example without requiring setup. Provide play/pause, elapsed and total time, a clickable timeline, “Zurück” and “Vor”, volume and mute. Both buttons jump to section starts. Show the title of the current chapter, or “Abschnitt 3 von 24” where there is none.
 3. **Record.** Students choose “Normal” (1×, default) or “Langsamer” (0,75×) while listening. Recording keeps that speed until Stop. Students can review and explicitly submit a take. Teachers see the chosen speed under `/recordings`. Both hear the student's natural voice alongside the video at the chosen speed.
 4. **Assess.** List all submissions in this browser profile. Teachers can select one of three qualitative levels and add an optional internal note. Distinguish unassessed entries and allow editing. No school grades or feedback delivery to children.
 
@@ -26,6 +26,6 @@ An assessment describes a selected performance. Teachers cannot infer how much p
 
 Target desktop Chrome and Safari in German. The shared browser demonstrates both roles. Anyone with access to that profile can open the teacher view. Use demonstration data only. Browser storage can be cleared or evicted.
 
-**Only if time remains:** chapter practice with automatic stopping or a countdown. Preserve the meaning and position of “Zurück” and “Vor”.
+**Only if time remains:** practising a single section with automatic stopping or a countdown. Preserve the meaning and position of “Zurück” and “Vor”.
 
 **Deferred beyond the assignment:** offline startup, service workers, asset precaching, background sync, accounts, a story library, mobile and tablet layouts, further languages, separate narration and timed text tracks. An uploaded video with a mixed soundtrack only allows changing the entire soundtrack. Text embedded in the image cannot be hidden.

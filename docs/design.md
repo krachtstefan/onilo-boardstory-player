@@ -1,0 +1,127 @@
+# Player and teacher design
+
+Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3), built in React on a temporary `/design` route. The approved mockups live on the Onilo board in Paraframe. The small “Entwurf” menu in the bottom left corner switches between the screens and goes away with the route.
+
+| Zuhören | Aufnehmen | Anhören |
+| --- | --- | --- |
+| ![Listening: video, timeline with a section preview, and the settings under “Mehr”](screenshots/listening.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/review.jpg) |
+
+| Aufnahmen | Bewertung |
+| --- | --- |
+| ![Teacher table of submissions with search and filters](screenshots/dashboard.jpg) | ![Dialog with the recording on the left and the assessment on the right](screenshots/assessment.jpg) |
+
+Screenshots taken at 1280 × 800. Video stills: „SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Student names and four of the five story titles in the table are invented.
+
+## Visual direction
+
+The video is the biggest thing on the screen and is never cropped. Everything a child can press sits in one panel below it. The three student states share one mounted player, so the video, the timeline and the round main button stay where they are while the keys on the left change.
+
+Children get large raised keys with an icon and a word. The hard edge under each key makes it look pressable without relying on color. Teachers get the same colors and font in a flatter, denser layout, because they compare many rows and rarely need a big button.
+
+## Decisions
+
+- **One round button carries the current step.** It records, stops, then plays the recording. Red appears only on recording and deleting.
+- **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
+- **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
+- **The heading above the video is the chapter title** and stays until the next titled section. Before the first title it reads “Abschnitt 3 von 46”.
+- **Volume and playback speed share “Mehr”.** That keeps the row at three keys. While recording and in review the speed is locked, shown with a lock icon, and part of the button's accessible name.
+- **Story sound is off while recording** so the narrator doesn't end up on the microphone. The student can turn it on. Their earlier setting comes back afterwards.
+- **Review has its own timeline** that starts at zero and counts real recording time. At 0.75×, 30 seconds of story make a 40-second recording.
+- **The teacher dialog shows the speed** (“Langsamer · 0,75×”). The table leaves it out.
+- **“Löschen” instead of “Verwerfen”.** The approved mockup uses the simpler word.
+
+## Tokens
+
+[`src/styles.css`](../src/styles.css) holds every color, radius, shadow and type style. Components use the semantic names. Five colors come straight from the [Onilo guide](reference/Designgrundlagen_Onilo.pdf):
+
+| Guide color | Hex | Used for |
+| --- | --- | --- |
+| Heaven | `#58A8C3` | Edge under the keys. Too light for text or icons (2.69:1 on white) |
+| Sky | `#EAFBFE` | Page and control panel |
+| Fire | `#F26521` | Played part of the timeline |
+| Honey | `#FDC426` | Current chapter, “Abgeben” |
+| Ink | `#333333` | Text, focus ring |
+
+`primary` is Heaven darkened to `#1F6E8A` until white text on it passes. The recording red `#D3222A`, the delete red `#96141B` and the greys aren't in the guide.
+
+| Pair | Contrast | Needed |
+| --- | ---: | ---: |
+| Text on page / on white | 11.87 / 12.63 | 4.5 |
+| Muted text on page / on white | 7.94 / 8.45 | 4.5 |
+| Primary on page / white on primary | 5.40 / 5.74 | 4.5 |
+| Placeholder on white | 5.49 | 4.5 |
+| Label of a disabled key on page | 4.88 | none |
+| Icon of a disabled key on page | 2.83 | none |
+| Recording red on white / on page | 5.21 / 4.89 | 3 |
+| Delete red on page | 8.18 | 4.5 |
+| Input border on white / on page | 3.55 / 3.33 | 3 |
+| Primary icon on honey (“Abgeben”) | 3.58 | 3 |
+| Timeline progress on white | 3.15 | 3 |
+| Unplayed waveform on white | 3.21 | 3 |
+| Border of “Offen” on white | 3.05 | 3 |
+
+Progress orange next to chapter yellow only reaches 1.97:1, so a dark line separates them. Key edges and panel borders are decoration and carry no meaning.
+
+The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student text is 18px or larger, except 16px for the number and time in the timeline preview. Icons are Lucide throughout; the mockups used Heroicons.
+
+## Accessibility
+
+Built and checked against the [acceptance checks](accessibility.md):
+
+- Student controls are at least 48px in both directions. The 40px teacher buttons have an invisible margin that brings the click area to 48px in height, and a click anywhere in a table row opens it.
+- Every control has a German name. “Zurück” and “Vor” also say where they lead, for example “Vor zu Abschnitt 8”. The timeline reads “Abschnitt 7 von 46, Willkommen!, 48 Sekunden von 5 Minuten 37 Sekunden”.
+- Disabled keys stay focusable, so focus isn't lost when “Vor” reaches the last section. When the review keys disappear, focus moves to the round button. Closing the dialog returns it to the row, or to the search if a filter has hidden that row.
+- Start and end of a recording, and a saved assessment, are announced. The running timer isn't.
+- “Offen” has a dashed circle and a word, assessed rows have a check mark and the level.
+- With reduced motion the microphone bars stand still.
+- The layout reflows at 640 × 400, the space that 200% zoom leaves on a 1280 × 800 screen. Nothing scrolls sideways except the teacher table inside its own area.
+
+Player shortcuts work only while listening with “Mehr” closed. Vidstack's shortcuts act on the whole story, which is wrong for a recording or a review.
+
+## What works and what is simulated
+
+| Works | Simulated until its ticket |
+| --- | --- |
+| Playback, seeking, volume, mute, fullscreen and both speeds, with the real example video | Microphone level (#7). Nothing is captured |
+| “Zurück” and “Vor” with the three-second rule, timeline preview, chapter titles | The child's voice in review and in the dialog (#7). You hear the story's narration instead |
+| Locks during recording against shortcuts, seek, pause and speed requests | “Abgeben” and “Löschen” in review change the screen but store nothing (#7) |
+| Start, stop, review of exactly that passage, and retry from the same start | Submissions and students (#8). Rows of other stories play the example video |
+| Search, filters, validation and saving in the dialog, until the page reloads | “Aufnahme löschen” in the dialog (#8) shows a note |
+
+The cue points in `src/example-story.ts` are a draft. #6 reviews them.
+
+These states have no screen yet:
+
+- **Story without sections:** “Zurück” and “Vor” are disabled and explain why, the marks and the heading disappear. The components support this, `/design` doesn't show it.
+- **Microphone denied:** stay in listening, say what happened and how to allow it, and keep the round button for another try (#7).
+- **Leaving with an unsaved recording:** warn first (#7).
+- **“Abgeben”:** ask for an avatar and an optional nickname, remember them for the session, and offer to change student (#7).
+
+## Vidstack 1.15.7
+
+What got in the way, and where the workaround lives:
+
+- Slider values are announced in English with no option to translate them (`use-value-text.ts`).
+- Sliders ignore Home and End (`slider-keys.ts`).
+- A request such as seek or pause can only be cancelled by a handler attached before Vidstack's own. `player-frame.tsx` attaches them from the first render and checks the lock inside.
+- A pause event that arrives during a seek gets dropped, and a paused video then counts as playing. `pauseAndSeek` waits for the pause.
+- After two seconds of playback, idle controls hide and lose focus. `story-player.tsx` turns that off.
+- `clipStartTime` and `clipEndTime` reload the video and count in story time, which is wrong at 0.75×. `use-passage-playback.ts` keeps the whole video and converts the times.
+- The default theme has no cascade layer and overrides Tailwind. `/player` still uses it, so `default-layout.css` puts it in a layer.
+- The timeline preview streams a second copy of the video. It loads on first use. Small thumbnails would be cheaper if #6 has time.
+
+## Differences from the mockups
+
+- A dark line ends the orange progress, for contrast.
+- Near the ends of the timeline the preview card stops at the panel's edge while its arrow follows the pointer. The volume grip also stays inside its track.
+- The current chapter keeps its yellow while the pointer previews it.
+- “Ton aus” appears pressed during recording, because the sound is off.
+- “Wiedergabetempo” replaces “Abspieltempo” and “Tempo” everywhere.
+- *Mutmurmeln* isn't cleared for this prototype, so the screens show the SDG 13 story.
+- The logo in the teacher view isn't a link. “Startseite” sits right below it.
+
+## Checked and not checked
+
+Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 × 768 and 1440 × 900. Playback, locks, keyboard use, focus and fullscreen were tested there. The screens also load and the video plays in Playwright's WebKit 27.2, which is close to Safari but isn't Safari. axe reports no violations on any of the five.
+
+Still open for #7 to #9: Safari itself, a screen reader, the browser's own zoom, hardware media keys, and anything with a real microphone.

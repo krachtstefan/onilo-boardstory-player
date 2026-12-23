@@ -11,14 +11,18 @@ An animated, narrated digital picture book for primary school children.
 The **Boardstory** the player ships with, so students can watch without any preparation.
 _Avoid_: demo video, test clip
 
+**Section**:
+The part of a **Boardstory** between two **cue points**, called an **Abschnitt** in German. Students jump from section to section. It can cover one screen of reading text or a longer part of the story, and can have a title.
+
 **Chapter**:
-An optionally named section of a **Boardstory**, called an **Abschnitt** in German. A chapter can cover one screen of reading text or a longer part of the story.
+A titled **section** together with the untitled ones after it, up to the next title. Students see the title above the video. The interface has no German word for it.
+_Avoid_: using it for a single **section**
 
 **Cue point**:
-A timestamp marking the start of a **chapter**. When the author divides a story, the first chapter starts at the beginning of the video.
+A timestamp marking the start of a **section**. When the author divides a story, the first section starts at the beginning of the video.
 
 **Passage**:
-A continuous interval of a **Boardstory** that a student reads. It can start or end anywhere, even when the story has no **chapters**.
+A continuous interval of a **Boardstory** that a student reads. It can start or end anywhere, even when the story has no **sections**.
 
 **Student recording**:
 The student's voice captured while a **passage** plays.
