@@ -13,6 +13,7 @@ const TOLERANCE = 0.1;
 /**
  * Stops playback and moves to `time`. Vidstack drops a pause event that arrives while a seek is
  * loading and then shows a paused video as playing, so the seek has to wait for the pause.
+ * Returns a function that cancels a seek still waiting.
  */
 export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
   const seek = () => {
@@ -20,10 +21,11 @@ export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
   };
   if (player.paused) {
     seek();
-    return;
+    return () => {};
   }
   player.addEventListener("pause", seek, { once: true });
   void player.pause();
+  return () => player.removeEventListener("pause", seek);
 }
 
 /**
@@ -40,12 +42,16 @@ export function usePassagePlayback(passage: Passage | null) {
   const currentTime = useMediaState("currentTime");
 
   useEffect(() => {
-    if (passage && canPlay && player) pauseAndSeek(player, passage.start);
+    if (!passage || !canPlay || !player) return undefined;
+    const cancelSeek = pauseAndSeek(player, passage.start);
+    const stopWatching = player.subscribe((state) => {
+      if (!state.paused && state.currentTime >= passage.end) void player.pause();
+    });
+    return () => {
+      stopWatching();
+      cancelSeek();
+    };
   }, [canPlay, player, passage]);
-
-  useEffect(() => {
-    if (passage && !paused && currentTime >= passage.end) remote.pause();
-  }, [currentTime, passage, paused, remote]);
 
   if (!passage) return null;
   const { start, end } = passage;
