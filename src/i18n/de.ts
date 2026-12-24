@@ -1,6 +1,7 @@
 /**
- * All German copy outside `src/design`, visible text and accessible names alike. Story titles stay
- * with the story data. Children read "Geschichte" and "du", teachers read "Boardstory" and "Sie".
+ * The German copy outside `src/design`, visible text and accessible names alike. Two exceptions:
+ * story data such as titles stays with the story, and the temporary content of `/editor` stays in
+ * its route until #5 replaces it. Children read "Geschichte" and "du", teachers read "Boardstory" and "Sie".
  */
 export const de = {
   app: {
@@ -79,8 +80,8 @@ export const de = {
     search: "Suche",
     searchPlaceholder: "Name oder Boardstory",
     all: "Alle",
-    count_one: "{{count}} Aufnahme · {{open}} offen",
-    count_other: "{{count}} Aufnahmen · {{open}} offen",
+    count_one: "{{count}} Aufnahme · {{unassessed}} offen",
+    count_other: "{{count}} Aufnahmen · {{unassessed}} offen",
     caption: "Abgegebene Aufnahmen, neueste zuerst",
     student: "Schüler/in",
     noName: "Ohne Namen",
@@ -89,14 +90,14 @@ export const de = {
     duration: "Dauer",
     recordedOn: "Aufgenommen am",
     action: "Aktion",
-    open: "Öffnen",
-    openName: "Öffnen: {{recording}}, {{story}}, {{section}}, {{date}}",
+    openRecording: "Öffnen",
+    openRecordingName: "Öffnen: {{recording}}, {{story}}, {{section}}, {{date}}",
     titleWithName: "Aufnahme von {{student}}",
     titleWithoutName: "Aufnahme ohne Namen",
   },
   assessment: {
     label: "Bewertung",
-    open: "Offen",
+    unassessed: "Offen",
     practise: "Noch üben",
     good: "Gut",
     veryGood: "Sehr gut",

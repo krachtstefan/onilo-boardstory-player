@@ -23,7 +23,7 @@ export const openButtonId = (id: string) => `open-${id}`;
 
 const statuses: { value: SubmissionFilters["status"]; label: string }[] = [
   { value: "all", label: t("recordings.all") },
-  { value: "open", label: t("assessment.open") },
+  { value: "open", label: t("assessment.unassessed") },
   ...assessmentLevels,
 ];
 
@@ -40,7 +40,7 @@ export function RecordingsTable({
   const [filters, setFilters] = useState(noFilters);
   const change = (changed: Partial<SubmissionFilters>) => setFilters({ ...filters, ...changed });
   const visible = filterSubmissions(submissions, filters);
-  const open = visible.filter(({ assessment }) => !assessment).length;
+  const unassessed = visible.filter(({ assessment }) => !assessment).length;
   const stories = [...new Map(submissions.map(({ story }) => [story.id, story.title]))].toSorted(
     ([, a], [, b]) => a.localeCompare(b, "de"),
   );
@@ -105,7 +105,7 @@ export function RecordingsTable({
           )}
         </Field>
         <output className="ml-auto text-sm/10 whitespace-nowrap text-muted-foreground">
-          {t("recordings.count", { count: visible.length, open })}
+          {t("recordings.count", { count: visible.length, unassessed })}
         </output>
       </search>
       <div className="-mx-6 mt-4 overflow-auto px-6 lg:min-h-0 lg:flex-1">
@@ -195,7 +195,7 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           variant="outline"
           size="sm"
           aria-haspopup="dialog"
-          aria-label={t("recordings.openName", {
+          aria-label={t("recordings.openRecordingName", {
             recording: recordingTitle(submission),
             story: story.title,
             section: passageLabel,
@@ -204,7 +204,7 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           onClick={() => onOpen(id)}
           className="static text-primary group-hover/row:border-primary group-hover/row:bg-accent after:inset-0"
         >
-          {t("recordings.open")}
+          {t("recordings.openRecording")}
         </Button>
       </td>
     </tr>

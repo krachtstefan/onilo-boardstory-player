@@ -13,7 +13,7 @@ export function AssessmentBadge({ level }: { level: AssessmentLevel | undefined 
   ) : (
     <span className={`${badge} border-pending-border bg-pending`}>
       <CircleDashedIcon aria-hidden="true" />
-      {t("assessment.open")}
+      {t("assessment.unassessed")}
     </span>
   );
 }
