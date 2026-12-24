@@ -124,6 +124,11 @@ const colors = {
 /** Each style with words and the color from where the screens use it. */
 const typeStyles = [
   {
+    style: "type-headline text-primary",
+    text: "Hör zu und lies selbst vor!",
+    use: "Überschrift der Startseite",
+  },
+  {
     style: "type-title text-primary",
     text: "SDG 13: Maßnahmen zum Klimaschutz",
     use: "Titel der Geschichte im Player",
