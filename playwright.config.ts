@@ -1,9 +1,9 @@
 import { defineConfig } from "@playwright/test";
 import process from "node:process";
 
-// CI tests the production build. Locally a running dev server is reused.
 const ci = Boolean(process.env["CI"]);
-const url = ci ? "http://localhost:4173" : "http://localhost:3000";
+const port = 4173;
+const url = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -14,10 +14,13 @@ export default defineConfig({
   // Each test loads its page and video at four sizes.
   timeout: 60_000,
   reporter: ci ? [["list"], ["github"]] : "list",
+  // Tests the files Vercel serves. CI has already built them. Never reuses a running server,
+  // because it could belong to another checkout.
   webServer: {
-    command: ci ? "pnpm preview --port 4173 --strictPort" : "pnpm dev",
+    command: `${ci ? "" : "pnpm build && "}node e2e/static-server.ts`,
+    env: { PORT: String(port) },
     url,
-    reuseExistingServer: !ci,
+    reuseExistingServer: false,
   },
   // Installed Chrome, because Playwright's Chromium can't play the H.264 video.
   use: { baseURL: url, channel: "chrome", locale: "de-DE", trace: "retain-on-failure" },

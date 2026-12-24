@@ -79,8 +79,8 @@ pnpm check        # Formatting, lint including jsx-a11y, and strict types
 pnpm knip         # Unused files, exports and dependencies
 pnpm test         # Vitest
 pnpm build        # SPA shell and assets in dist/client
-pnpm preview      # Serve the build locally
-pnpm test:a11y    # axe on every page, in your installed Chrome. Starts the dev server if needed
+pnpm preview      # Serve the build locally, rendering each page on the server
+pnpm test:a11y    # Build, then run all Playwright tests, including axe, in your installed Chrome
 ```
 
 Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with the `*.vercel.app` alias as a fallback. Every PR gets a Vercel preview. Vercel serves `dist/client` and rewrites every path without a matching file to `_shell.html`, so deep links and refreshes work. Missing files under `/assets/` still return 404. It needs `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment variables to install with the pinned pnpm 12; without it, Vercel picks pnpm 9 or 10 from the lockfile. Vercel reads only `engines.node`, so it uses its current Node 24 release, which can differ from CI's 24.22.1 in the patch version.
@@ -97,7 +97,7 @@ The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](htt
 
 ## Verification and delivery
 
-GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright runs axe on every page and the main states of the build at four window sizes, and fails on any violation. Add new pages and states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts). Vitest will cover section boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright will also exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
+GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright tests the files in `dist/client` with the rewrite from `vercel.json`, both locally and in CI, because `pnpm preview` hides errors that only occur with the static shell. It uses port 4173 and never reuses a running server. It runs axe on every page and the main states at four window sizes, and fails on any violation. It also fails on any uncaught error while a page loads. Add new pages and states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts), and new pages to [`e2e/page-errors.spec.ts`](e2e/page-errors.spec.ts) too. Vitest will cover section boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright will also exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
 
 Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
 
