@@ -17,7 +17,7 @@ test("the current page stays on screen until a slow page has loaded", async ({ p
   const requested = page.waitForRequest("**/*.js");
   await page.getByRole("link", { name: "Geschichte vorbereiten" }).click();
   await requested;
-  // By default, the router replaces the page with the pending component after one second.
+  // By default, the router waits one second before it may replace the page with a loading state.
   await page.waitForTimeout(2_000);
   await expect(heading).toHaveText("Boardstory Player");
 
