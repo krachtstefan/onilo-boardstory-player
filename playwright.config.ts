@@ -11,7 +11,7 @@ export default defineConfig({
   forbidOnly: ci,
   // The example video comes from Onilo's server, which may be slow once.
   retries: ci ? 1 : 0,
-  // Each test loads its page and video at four sizes.
+  // Each axe test loads its page and video at four sizes.
   timeout: 60_000,
   reporter: ci ? [["list"], ["github"]] : "list",
   // Tests the files Vercel serves. CI has already built them. Never reuses a running server,

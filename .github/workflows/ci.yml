@@ -32,5 +32,5 @@ jobs:
       - run: vp test
       - run: vp build
 
-      # Page errors and axe on the static files Vercel serves, in the runner's own Chrome.
+      # Page errors, slow page changes and axe on the static files Vercel serves, in the runner's own Chrome.
       - run: vp exec playwright test

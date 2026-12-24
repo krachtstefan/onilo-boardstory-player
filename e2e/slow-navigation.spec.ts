@@ -1,27 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-test("a slow page change keeps the current page on screen", async ({ page }) => {
-  const editorCode = "**/assets/editor-*.js";
+test("the current page stays on screen until a slow page has loaded", async ({ page }) => {
+  await page.goto("/");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Boardstory Player");
+
+  // From here on, the network holds back all further code.
   let release!: () => void;
   const released = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route(editorCode, async (route) => {
+  await page.route("**/*.js", async (route) => {
     await released;
     await route.continue();
   });
-
-  await page.goto("/");
-  const heading = page.getByRole("heading", { level: 1 });
-  const home = await heading.innerText();
-  const requested = page.waitForRequest(editorCode);
-  await page.locator('a[href="/editor"]').click();
+  const requested = page.waitForRequest("**/*.js");
+  await page.getByRole("link", { name: "Geschichte vorbereiten" }).click();
   await requested;
   // By default, the router replaces the page with the pending component after one second.
   await page.waitForTimeout(2_000);
-  await expect(heading).toHaveText(home);
+  await expect(heading).toHaveText("Boardstory Player");
 
   release();
-  await expect(heading).not.toHaveText(home);
-  await expect(page).toHaveURL("/editor");
+  await expect(heading).toHaveText("Geschichte vorbereiten");
 });
