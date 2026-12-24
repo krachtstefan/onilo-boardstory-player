@@ -101,7 +101,7 @@ The cue points in `src/example-story.ts` are a draft. #6 reviews them.
 
 These states have no screen yet:
 
-- **Story without sections:** “Zurück” and “Vor” are disabled and explain why, the marks and the heading disappear. The components support this, `/design` doesn't show it.
+- **Story without sections:** “Zurück” and “Vor” are disabled and explain why in a tooltip, the marks and the heading disappear. “Designsystem” shows the keys and the timeline in this state.
 - **Microphone denied:** stay in listening, say what happened and how to allow it, and keep the round button for another try (#7).
 - **Leaving with an unsaved recording:** warn first (#7).
 - **“Abgeben”:** ask for an avatar and an optional nickname, remember them for the session, and offer to change student (#7).
