@@ -110,9 +110,3 @@ The assignment brief defines what to build. Onilo supplied its color guide and t
 - [Assignment brief](docs/assignment.pdf)
 - [Onilo color guide](docs/reference/Designgrundlagen_Onilo.pdf)
 - [Onilo tech stack](docs/reference/Onilo%20Techstack.jpeg)
-
-## Credits
-
-„SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Onilo approved its use in this prototype ([scope](docs/scope.md)). The screenshots in `docs/screenshots` show stills from it.
-
-Font: [Nunito](https://github.com/googlefonts/nunito), SIL Open Font License 1.1. Icons: [Lucide](https://lucide.dev), ISC License.
