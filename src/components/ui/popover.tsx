@@ -22,7 +22,16 @@ export function PopoverContent({
   Pick<PopoverPrimitive.Positioner.Props, "side" | "sideOffset">) {
   return (
     <PopoverPrimitive.Portal container={container}>
-      <PopoverPrimitive.Positioner side={side} sideOffset={sideOffset} className="z-40">
+      <PopoverPrimitive.Positioner
+        side={side}
+        sideOffset={sideOffset}
+        // Base UI measures the first position as fixed. Applied as absolute inside the player, it is off
+        // for a frame, and Chrome scrolls there because the focus moves in.
+        positionMethod="fixed"
+        // Above or below, never beside the trigger: the arrow only points up or down.
+        collisionAvoidance={{ fallbackAxisSide: "none" }}
+        className="z-40"
+      >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
