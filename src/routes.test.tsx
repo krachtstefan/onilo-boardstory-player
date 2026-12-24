@@ -97,6 +97,7 @@ test("an unknown address leads back to the start page", async () => {
 
   fireEvent.click(screen.getByRole("link", { name: "Startseite" }));
   await screen.findByRole("heading", { level: 1, name: "Hör zu und lies selbst vor!" });
+  await waitFor(() => expect(document.title).toBe("Onilo Boardstory Player"));
 });
 
 test.each([
@@ -104,6 +105,7 @@ test.each([
   ["/editor", "Boardstory vorbereiten · Onilo"],
   ["/recordings", "Aufnahmen · Onilo"],
   ["/player", "SDG 13: Maßnahmen zum Klimaschutz · Onilo"],
+  ["/gibt-es-nicht", "Diese Seite gibt es nicht. · Onilo"],
 ])("%s has its own browser title", async (path, title) => {
   await visit(path);
   await waitFor(() => expect(document.title).toBe(title));

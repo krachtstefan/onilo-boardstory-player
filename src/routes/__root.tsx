@@ -7,11 +7,17 @@ import styles from "@/styles.css?url";
 import { useHeadingFocus } from "@/use-heading-focus";
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: t("app.name") },
+      {
+        // Every page, including "/", matches a child route. Only unknown addresses stop here.
+        title:
+          matches.length === 1
+            ? t("app.pageTitle", { page: t("app.unknownAddress") })
+            : t("app.name"),
+      },
     ],
     links: [
       { rel: "stylesheet", href: styles },
