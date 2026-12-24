@@ -134,6 +134,6 @@ What got in the way, and where the workaround lives:
 
 ## Checked and not checked
 
-Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 × 768 and 1440 × 900. Playback, locks, keyboard use, focus and fullscreen were tested there. The screens also load and the video plays in Playwright's WebKit 27.2. The maintainer confirmed that Safari and 200% browser zoom work. axe reports no violations on any of the five.
+Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 × 768 and 1440 × 900. Playback, locks, keyboard use, focus and fullscreen were tested there. The screens also load and the video plays in Playwright's WebKit 27.2. The maintainer confirmed that Safari and 200% browser zoom work. axe reports no violations on any of the five or on the Designsystem page, and `pnpm test:a11y` repeats that check in CI.
 
 Still open for #7 to #9: a screen reader, hardware media keys and a real microphone.

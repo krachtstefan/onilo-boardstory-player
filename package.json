@@ -8,6 +8,7 @@
     "preview": "vp preview",
     "check": "vp check",
     "test": "vp test",
+    "test:a11y": "playwright test",
     "knip": "knip"
   },
   "dependencies": {
@@ -23,6 +24,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/react": "16.3.3",
     "@types/node": "^24",

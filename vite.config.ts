@@ -20,7 +20,8 @@ export default defineConfig({
     },
     options: { typeAware: true, typeCheck: true },
   },
-  test: { environment: "jsdom" },
+  // Playwright runs the tests in e2e.
+  test: { environment: "jsdom", dir: "src" },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() => [
     tailwindcss(),
