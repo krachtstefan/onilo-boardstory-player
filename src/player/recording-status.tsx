@@ -1,4 +1,5 @@
 import { formatTime, spokenTime } from "@/format-time";
+import { MicIcon } from "lucide-react";
 
 /** Shows that the microphone is live. `levels` run from 0 to 1, oldest first. */
 export function RecordingStatus({
@@ -31,7 +32,10 @@ export function RecordingStatus({
           {formatTime(elapsed)}
         </time>
       </div>
-      Du nimmst auf
+      <span className="flex items-center gap-1.5">
+        <MicIcon aria-hidden="true" className="size-5 text-record [&_rect]:fill-current" />
+        Du nimmst auf
+      </span>
     </div>
   );
 }
