@@ -147,7 +147,7 @@ function StudentConsole({
           />
           <PlayerKey
             tone="submit"
-            icon={<SendHorizontalIcon className="fill-current [&_path:last-child]:stroke-submit" />}
+            icon={<SendHorizontalIcon className="fill-current stroke-none" />}
             label="Abgeben"
             onClick={() => {
               leaveReview();
