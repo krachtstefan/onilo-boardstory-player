@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 const light = "bg-card raised-hover:bg-accent-strong";
 
 /**
- * The look of everything a child can press: a face on a hard edge. Put `group/raised` on the button
+ * Shared raised controls have a face on a hard edge. Put `group/raised` on the button
  * or link and these classes on the face inside it. Pressing sinks the face. It stays down while
  * the control is on or has its popover open. The `raised-*` variants live in styles.css.
  */

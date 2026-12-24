@@ -1,9 +1,9 @@
 import still from "@/assets/example-story.webp";
 import { OniloLogo } from "@/components/onilo-logo";
 import { StoryCredit } from "@/components/story-credit";
+import { raised } from "@/components/ui/raised";
 import { exampleStory } from "@/example-story";
 import { t } from "@/i18n";
-import { raised } from "@/player/raised";
 import { teacherTasks } from "@/teacher/tasks";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { cn } from "cn";

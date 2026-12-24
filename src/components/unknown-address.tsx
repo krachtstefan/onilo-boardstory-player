@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
-import { HomeLink } from "@/player/home-link";
 import { CompassIcon } from "lucide-react";
+import { HomeLink } from "./home-link";
 import { OniloLogo } from "./onilo-logo";
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from "./ui/empty";
 

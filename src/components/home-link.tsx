@@ -2,7 +2,7 @@ import { t } from "@/i18n";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { HouseIcon } from "lucide-react";
-import { raised } from "./raised";
+import { raised } from "./ui/raised";
 
 /** The way back to the start page, as a raised key. */
 export function HomeLink() {

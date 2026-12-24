@@ -127,7 +127,7 @@
 }
 
 /*
- * States of a raised control (src/player/raised.ts), for the face inside `group/raised`. Later ones
+ * States of a raised control (src/components/ui/raised.ts), for the face inside `group/raised`. Later ones
  * win: a control that is on keeps its colour under the mouse. Disabled controls don't react.
  */
 @custom-variant raised-hover {

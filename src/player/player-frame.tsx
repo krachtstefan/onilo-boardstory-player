@@ -1,9 +1,9 @@
+import { HomeLink } from "@/components/home-link";
 import { OniloLogo } from "@/components/onilo-logo";
 import { t } from "@/i18n";
 import { type Story, type StoryPosition, positionAt } from "@/sections";
 import { useMediaState } from "@vidstack/react";
 import type { ReactNode } from "react";
-import { HomeLink } from "./home-link";
 import type { PlaybackPolicy } from "./playback-policy";
 import { StoryPlayer, StoryVideo } from "./story-player";
 
