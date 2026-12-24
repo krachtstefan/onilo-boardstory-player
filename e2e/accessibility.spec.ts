@@ -24,6 +24,11 @@ const states: { name: string; path: string; ready: (page: Page) => Promise<unkno
   { name: "editor", path: "/editor", ready: heading(/./) },
   { name: "recordings", path: "/recordings", ready: heading(/./) },
   { name: "player", path: "/player", ready: videoReady },
+  {
+    name: "unknown address",
+    path: "/gibt-es-nicht",
+    ready: heading("Diese Seite gibt es nicht."),
+  },
   { name: "listening", path: "/design?screen=listening", ready: videoReady },
   {
     name: "listening with “Mehr” open",

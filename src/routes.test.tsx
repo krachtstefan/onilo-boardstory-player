@@ -1,5 +1,5 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { exampleStory } from "./example-story";
 import { routeTree } from "./routeTree.gen";
@@ -95,4 +95,38 @@ test.each([
   const sidebar = within(screen.getByRole("navigation", { name: "Hauptnavigation" }));
   const current = sidebar.getByRole("link", { current: "page" });
   expect(current.textContent).toBe(page.name);
+});
+
+test("an unknown address leads back to the start page", async () => {
+  const { heading } = await visit("/gibt-es-nicht");
+  expect(heading.textContent).toBe("Diese Seite gibt es nicht.");
+
+  fireEvent.click(screen.getByRole("link", { name: "Startseite" }));
+  await screen.findByRole("heading", { level: 1, name: "Hör zu und lies selbst vor!" });
+});
+
+test.each([
+  ["/", "Onilo Boardstory Player"],
+  ["/editor", "Boardstory vorbereiten · Onilo"],
+  ["/recordings", "Aufnahmen · Onilo"],
+  ["/player", "SDG 13: Maßnahmen zum Klimaschutz · Onilo"],
+])("%s has its own browser title", async (path, title) => {
+  await visit(path);
+  await waitFor(() => expect(document.title).toBe(title));
+});
+
+test("focus moves to the heading of a new page only", async () => {
+  const { router, heading } = await visit("/");
+  await waitFor(() => expect(router.state.status).toBe("idle"));
+  expect(document.activeElement).not.toBe(heading);
+
+  fireEvent.click(screen.getByRole("link", { name: "Aufnahmen" }));
+  const next = await screen.findByRole("heading", { level: 1, name: "Aufnahmen" });
+  await waitFor(() => expect(document.activeElement).toBe(next));
+
+  const link = screen.getByRole("link", { name: "Startseite" });
+  link.focus();
+  act(() => router.history.push("/recordings?suche=leni"));
+  await waitFor(() => expect(router.state.resolvedLocation?.search).toEqual({ suche: "leni" }));
+  expect(document.activeElement).toBe(link);
 });

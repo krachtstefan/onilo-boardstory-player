@@ -1,13 +1,10 @@
 import { OniloLogo } from "@/components/onilo-logo";
 import { t } from "@/i18n";
 import { type Story, type StoryPosition, positionAt } from "@/sections";
-import { Link } from "@tanstack/react-router";
 import { useMediaState } from "@vidstack/react";
-import { cn } from "cn";
-import { HouseIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { HomeLink } from "./home-link";
 import type { PlaybackPolicy } from "./playback-policy";
-import { raised } from "./raised";
 import { StoryPlayer, StoryVideo } from "./story-player";
 
 /**
@@ -29,15 +26,7 @@ export function PlayerFrame({
     <div className="relative flex min-h-svh flex-col items-center pt-3.5 pb-3">
       <header className="mx-4 mb-4 flex items-center gap-4 self-start min-[1201px]:absolute min-[1201px]:top-7.5 min-[1201px]:left-4 min-[1201px]:m-0 min-[1201px]:flex-col min-[1201px]:items-start">
         <OniloLogo />
-        <Link
-          to="/"
-          className="group/raised type-control whitespace-nowrap focus-visible:outline-none"
-        >
-          <span className={cn(raised(), "gap-2 pr-3 pl-2.5")}>
-            <HouseIcon aria-hidden="true" className="size-5.5" />
-            <span className="text-foreground">{t("nav.home")}</span>
-          </span>
-        </Link>
+        <HomeLink />
       </header>
       {/* As large as the window allows with the controls in view, but never too narrow for them. */}
       <main className="w-[max(min(100vw-32px,800px),min(1120px,100vw-32px,(100svh-360px)*16/9+24px))] min-[1201px]:w-[max(800px,min(1120px,100vw-344px,(100svh-292px)*16/9+24px))]">
