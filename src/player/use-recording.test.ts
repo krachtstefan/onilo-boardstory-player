@@ -1,6 +1,7 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vite-plus/test";
-import { type Attempt, useAttempt, useRecording } from "./use-attempt";
+import type { Attempt } from "./attempt";
+import { useRecording } from "./use-recording";
 
 const retry = {
   phase: "recording",
@@ -48,20 +49,5 @@ test("a failed retry returns to the previous passage", async () => {
   });
   await waitFor(() => expect(change).toHaveBeenCalledWith(retry.fallback));
   expect(note).toHaveBeenCalledOnce();
-  unmount();
-});
-
-test("the switcher seeds direct visits without overwriting a real take", () => {
-  const show = vi.fn<(phase: Attempt["phase"]) => void>();
-  const { result, rerender, unmount } = renderHook(
-    (screen: Attempt["phase"]) => useAttempt(screen, show),
-    { initialProps: "listening" },
-  );
-  act(() => result.current.change(retry));
-  expect(show).toHaveBeenCalledWith("recording");
-  rerender("recording");
-  expect(result.current.attempt).toEqual(retry);
-  rerender("listening");
-  expect(result.current.attempt).toEqual({ phase: "listening", speed: 1 });
   unmount();
 });

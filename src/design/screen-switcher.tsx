@@ -3,7 +3,15 @@ import { Link } from "@tanstack/react-router";
 import { type Screen, screens } from "./screens";
 
 /** Switches between the approved screens. Goes away with the design route. */
-export function ScreenSwitcher({ screen, note }: { screen: Screen; note: string }) {
+export function ScreenSwitcher({
+  screen,
+  note,
+  onVisit,
+}: {
+  screen: Screen;
+  note: string;
+  onVisit: (screen: Screen) => void;
+}) {
   return (
     // In the empty margin on desktop. Smaller windows have no margin, so it sticks to the bottom edge
     // until the end of the page, where it has its own space below the controls.
@@ -17,6 +25,7 @@ export function ScreenSwitcher({ screen, note }: { screen: Screen; note: string 
               key={id}
               to="/design"
               search={{ screen: id }}
+              onClick={() => onVisit(id)}
               aria-current={id === screen ? "page" : undefined}
               className="block rounded-sm px-2 py-1.5 hover:bg-accent aria-[current=page]:font-extrabold aria-[current=page]:text-primary"
             >

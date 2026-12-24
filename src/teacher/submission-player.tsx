@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
 import type { Passage } from "@/passage";
-import { usePassagePlayback } from "@/player/use-passage-playback";
+import { passageControls, usePassageBounds } from "@/player/use-passage-playback";
 import { VolumeSlider } from "@/player/volume-slider";
 import { useMediaRemote, useMediaState } from "@vidstack/react";
 import {
@@ -58,9 +58,14 @@ function Controls({
   const volume = useMediaState("volume");
   const fullscreen = useMediaState("fullscreen");
   const silent = muted || volume === 0;
-  const review = usePassagePlayback(passage);
-  if (!review) return null;
-  const { duration, elapsed, playing, seek, toggle } = review;
+  const currentTime = useMediaState("currentTime");
+  const paused = useMediaState("paused");
+  usePassageBounds(passage);
+  const { duration, elapsed, playing, seek, toggle } = passageControls(passage, {
+    currentTime,
+    paused,
+    remote,
+  });
   return (
     <section aria-label="Wiedergabe" className="border-t px-4 pt-2.5 pb-3">
       <RecordingTimeline

@@ -1,48 +1,13 @@
-import type { Passage } from "@/passage";
-import type { PlaybackSpeed } from "@/player/playback-speed";
 import type { MediaPlayerInstance } from "@vidstack/react";
-import { useEffect, useEffectEvent, useState } from "react";
-import { demoPassage } from "./fixtures";
-
-type Listening = { phase: "listening"; speed: PlaybackSpeed };
-type Review = { phase: "review"; passage: Passage };
-type Recording = {
-  phase: "recording";
-  start: number;
-  speed: PlaybackSpeed;
-  fallback: Listening | Review;
-};
-export type Attempt = Listening | Recording | Review;
-
-/** Only explicit visits through the design switcher need example data. */
-function preview(phase: Attempt["phase"]): Attempt {
-  const listening: Listening = { phase: "listening", speed: 1 };
-  if (phase === "listening") return listening;
-  if (phase === "review") return { phase, passage: demoPassage };
-  return { phase, start: demoPassage.start, speed: demoPassage.speed, fallback: listening };
-}
-
-export function useAttempt(screen: Attempt["phase"], show: (phase: Attempt["phase"]) => void) {
-  const [attempt, setAttempt] = useState(() => preview(screen));
-  const [previousScreen, setPreviousScreen] = useState(screen);
-  if (screen !== previousScreen) {
-    setPreviousScreen(screen);
-    if (attempt.phase !== screen) setAttempt(preview(screen));
-  }
-
-  function change(next: Attempt) {
-    setAttempt(next);
-    if (next.phase !== attempt.phase) show(next.phase);
-  }
-
-  return { attempt, change };
-}
+import { useEffect, useEffectEvent } from "react";
+import type { Attempt, Listening, Recording, Review } from "./attempt";
 
 type RecordingPlayer = Pick<
   MediaPlayerInstance,
   "muted" | "volume" | "currentTime" | "play" | "pause" | "addEventListener" | "removeEventListener"
 >;
 
+/** Plays the story for a take while `recording` is set. Returns the function that finishes it. */
 export function useRecording(
   player: RecordingPlayer | null,
   recording: Recording | null,

@@ -1,7 +1,7 @@
 import {
   type MediaPlayerInstance,
+  type MediaRemoteControl,
   useMediaPlayer,
-  useMediaRemote,
   useMediaState,
 } from "@vidstack/react";
 import { useEffect } from "react";
@@ -29,45 +29,57 @@ export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
 }
 
 /**
- * Plays one passage and counts in recording time, starting at zero.
+ * Moves to the start of a passage and stops playback at its end. Does nothing without a passage.
  *
  * Vidstack's `clipStartTime` and `clipEndTime` would reload the video and count in story time,
- * which is wrong at 0.75×. So the player keeps the whole story and this hook maps the times.
+ * which is wrong at 0.75×. So the player keeps the whole story and `passageControls` maps the times.
  */
-export function usePassagePlayback(passage: Passage | null) {
+export function usePassageBounds(passage: Passage | null) {
   const player = useMediaPlayer();
-  const remote = useMediaRemote();
   const canPlay = useMediaState("canPlay");
-  const paused = useMediaState("paused");
-  const currentTime = useMediaState("currentTime");
+  // Compare the times, not the object: an equal passage loaded again must not restart playback.
+  const start = passage?.start;
+  const end = passage?.end;
 
   useEffect(() => {
-    if (!passage || !canPlay || !player) return undefined;
-    const cancelSeek = pauseAndSeek(player, passage.start);
+    if (start === undefined || end === undefined || !canPlay || !player) return undefined;
+    const cancelSeek = pauseAndSeek(player, start);
     const stopWatching = player.subscribe((state) => {
-      if (!state.paused && state.currentTime >= passage.end) void player.pause();
+      if (!state.paused && state.currentTime >= end) void player.pause();
     });
     return () => {
       stopWatching();
       cancelSeek();
     };
-  }, [canPlay, player, passage]);
+  }, [canPlay, player, start, end]);
+}
 
-  if (!passage) return null;
+/** Controls for one passage that count in recording time, starting at zero. */
+export function passageControls(
+  passage: Passage,
+  {
+    currentTime,
+    paused,
+    remote,
+  }: {
+    currentTime: number;
+    paused: boolean;
+    remote: Pick<MediaRemoteControl, "play" | "pause" | "seek">;
+  },
+) {
   const { start, end } = passage;
-  const duration = passageDuration(passage);
-  const elapsed = elapsedAt(passage, currentTime);
-
-  const seek = (seconds: number) => remote.seek(storyTimeAt(passage, seconds));
-
-  const toggle = () => {
-    if (!paused) {
-      remote.pause();
-      return;
-    }
-    if (currentTime < start - TOLERANCE || currentTime >= end - TOLERANCE) remote.seek(start);
-    remote.play();
+  return {
+    duration: passageDuration(passage),
+    elapsed: elapsedAt(passage, currentTime),
+    playing: !paused,
+    seek: (seconds: number) => remote.seek(storyTimeAt(passage, seconds)),
+    toggle: () => {
+      if (!paused) {
+        remote.pause();
+        return;
+      }
+      if (currentTime < start - TOLERANCE || currentTime >= end - TOLERANCE) remote.seek(start);
+      remote.play();
+    },
   };
-
-  return { duration, elapsed, playing: !paused, seek, toggle };
 }
