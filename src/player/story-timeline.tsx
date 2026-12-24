@@ -16,57 +16,60 @@ import { useValueText } from "./use-value-text";
 const percent = (time: number, duration: number) =>
   `${duration > 0 ? (time / duration) * 100 : 0}%`;
 
-/** The story's timeline with its sections and chapters. `readOnly` shows progress without a grip. */
+/** The position in words, for screen readers. */
+function spokenPosition({ sections, time, duration, index, chapter }: StoryPosition) {
+  return [
+    index >= 0 && `Abschnitt ${index + 1} von ${sections.length}`,
+    chapter.title,
+    `${spokenTime(time)} von ${spokenTime(duration)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** The story's timeline without a grip, for a running recording. */
+export function StoryProgress({ position }: { position: StoryPosition }) {
+  const { time, duration } = position;
+  return (
+    <TimelineRow current={time} total={duration}>
+      <div className="relative h-12">
+        <progress
+          aria-label="Fortschritt der Geschichte"
+          aria-valuetext={spokenPosition(position)}
+          max={duration || 1}
+          value={Math.min(time, duration)}
+          className="sr-only"
+        />
+        <Rail position={position} />
+      </div>
+    </TimelineRow>
+  );
+}
+
+/** The story's seekable timeline with its sections and chapters. */
 export function StoryTimeline({
   position,
   videoUrl,
-  readOnly = false,
 }: {
   position: StoryPosition;
   videoUrl: string;
-  readOnly?: boolean;
 }) {
-  const { sections, time: currentTime, duration, index, chapter } = position;
+  const { time, duration } = position;
   const remote = useMediaRemote();
+  const slider = useValueText<TimeSliderInstance>(spokenPosition(position));
   // The preview streams a second copy of the video, so it only mounts once someone needs it.
   const [preview, setPreview] = useState(false);
   useEffect(() => {
-    if (!preview || readOnly) return undefined;
+    if (!preview) return undefined;
     const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setPreview(false);
     };
     window.addEventListener("keydown", dismissOnEscape);
     return () => window.removeEventListener("keydown", dismissOnEscape);
-  }, [preview, readOnly]);
-
-  const place = [
-    index >= 0 && `Abschnitt ${index + 1} von ${sections.length}`,
-    chapter.title,
-    `${spokenTime(currentTime)} von ${spokenTime(duration)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const slider = useValueText<TimeSliderInstance>(place);
-
-  if (readOnly) {
-    return (
-      <TimelineRow current={currentTime} total={duration}>
-        <div className="relative h-12">
-          <progress
-            aria-label="Fortschritt der Geschichte"
-            aria-valuetext={place}
-            max={duration || 1}
-            value={Math.min(currentTime, duration)}
-            className="sr-only"
-          />
-          <Rail position={position} />
-        </div>
-      </TimelineRow>
-    );
-  }
+  }, [preview]);
 
   return (
-    <TimelineRow current={currentTime} total={duration}>
+    <TimelineRow current={time} total={duration}>
       <TimeSlider.Root
         ref={slider}
         aria-label="Zeitleiste"

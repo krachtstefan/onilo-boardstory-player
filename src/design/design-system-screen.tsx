@@ -20,7 +20,7 @@ import { RecordingStatus } from "@/player/recording-status";
 import { TransportKeys } from "@/player/transport-keys";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
-import { StoryTimeline } from "@/player/story-timeline";
+import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
 import { VolumeSlider } from "@/player/volume-slider";
 import { positionAt } from "@/sections";
 import { AssessmentBadge } from "@/teacher/assessment-badge";
@@ -230,15 +230,11 @@ function MediaParts({
             videoUrl={videoUrl}
           />
         </Sample>
-        <Sample label="StoryTimeline, nur Anzeige (während der Aufnahme)">
-          <StoryTimeline
-            readOnly
-            position={positionAt(sections, 120, duration)}
-            videoUrl={videoUrl}
-          />
+        <Sample label="StoryProgress (während der Aufnahme)">
+          <StoryProgress position={positionAt(sections, 120, duration)} />
         </Sample>
-        <Sample label="StoryTimeline ohne Abschnitte">
-          <StoryTimeline readOnly position={positionAt([], 120, duration)} videoUrl={videoUrl} />
+        <Sample label="StoryProgress ohne Abschnitte">
+          <StoryProgress position={positionAt([], 120, duration)} />
         </Sample>
         <Sample label="TransportKeys ohne Abschnitte">
           <TransportKeys position={positionAt([], currentTime, duration)} />

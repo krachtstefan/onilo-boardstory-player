@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * Vidstack 1.15.7 writes slider values in English ("5 seconds out of …") on every change and has no
- * option to translate them. This puts the German text back. Attach the ref to the slider's root.
+ * option to translate them. This puts the German text back. Attach the ref to the slider's root and
+ * call this in a component that always renders the slider, or a remounted slider stays English.
  */
 export function useValueText<Instance extends SliderInstance | TimeSliderInstance>(text: string) {
   const ref = useRef<Instance>(null);

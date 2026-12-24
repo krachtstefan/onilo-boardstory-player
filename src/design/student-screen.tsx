@@ -6,7 +6,7 @@ import { PlayerKey, PlayerKeys } from "@/player/player-key";
 import { RecordingStatus } from "@/player/recording-status";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { SoundKeys } from "@/player/sound-keys";
-import { StoryTimeline } from "@/player/story-timeline";
+import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
 import { TransportKeys } from "@/player/transport-keys";
 import { pauseAndSeek, usePassagePlayback } from "@/player/use-passage-playback";
 import type { StoryPosition } from "@/sections";
@@ -106,7 +106,7 @@ function StudentConsole({
     }
     if (attempt.phase === "recording") {
       return {
-        timeline: <StoryTimeline position={position} videoUrl={exampleStory.videoUrl} readOnly />,
+        timeline: <StoryProgress position={position} />,
         keys: <SimulatedRecordingStatus elapsed={(currentTime - attempt.start) / attempt.speed} />,
         main: { action: "stop", label: "Aufnahme stoppen", onClick: stop },
         announcement: "Die Aufnahme läuft.",
