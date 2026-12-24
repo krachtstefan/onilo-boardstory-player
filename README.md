@@ -2,7 +2,7 @@
 
 A desktop prototype for reading practice in primary school. A teacher prepares a video and divides it into sections. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: design phase, 23 December 2026.** `/design` shows the five approved screens with real playback. Recording and submissions are simulated. The [design notes](docs/design.md) have screenshots, decisions and open points. The other routes are still the plain demo from the [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2).
+**Status: 24 December 2026.** The starting page opens the example story and links to the two teacher pages. `/editor` and `/recordings` have their sidebar and intro, but no function yet. `/player` still has Vidstack's default controls. `/design` shows the five approved screens with real playback, while recording and submissions are simulated. The [design notes](docs/design.md) have screenshots, decisions and open points.
 
 ## Roadmap and original estimate
 
@@ -57,7 +57,7 @@ Open the [design system](https://boardstory.stefan.wtf/design?screen=design-syst
 | MediaRecorder and a React reducer | Capture microphone audio locally. Explicit recording transitions make interrupted and failed attempts testable. Vidstack owns playback state. |
 | Dexie and IndexedDB | Keep submitted audio and videos on the device. Query the dashboard separately from media bytes. [Decision and trade-offs](docs/adr/0001-local-first-persistence.md). |
 | Tailwind CSS, shadcn/ui with Base UI and Lucide | Shared tokens and customizable primitives let us size and label controls for children. Vidstack handles media-specific interactions. |
-| i18next and react-i18next | One eagerly loaded German catalogue keeps visible copy and accessible names together. |
+| i18next and react-i18next | One eagerly loaded German catalogue, [`src/i18n/de.ts`](src/i18n/de.ts), keeps visible copy and accessible names together. TypeScript knows its keys, so a misspelled one fails `pnpm check`. |
 | Pinned pnpm, Vite+, Oxlint, Oxfmt and Knip | Reproducible installs and fast checks for formatting, accessibility, unused code and dependencies. Fall back to standalone Vite, Oxlint and Oxfmt if Vite+ blocks deployment for 30 minutes. |
 
 ### Section navigation
@@ -94,6 +94,13 @@ https://erasmus-production.cfea.gos3.io/boardstories/legacy_data/686bf5940aa46bb
 ```
 
 The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](https://digital-esd.eu/de/lehrmaterialien/SDG13), find the new MP4 of the `withText` render in the browser's network panel, check that it is H.264 with AAC audio and sends `Access-Control-Allow-Origin`, and update `videoUrl`. If no public URL remains, ask Onilo for the file.
+
+The starting page shows a still from this video at 0:15, `src/assets/example-story.webp`. To replace it, run:
+
+```sh
+ffmpeg -ss 15 -i <videoUrl> -frames:v 1 still.png
+cwebp -q 82 -m 6 -sharp_yuv still.png -o src/assets/example-story.webp
+```
 
 ## Verification and delivery
 

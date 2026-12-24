@@ -5,7 +5,7 @@ The player lets primary school students watch Boardstories and make recordings d
 ## Language
 
 **Boardstory**:
-An animated, narrated digital picture book for primary school children.
+An animated, narrated digital picture book for primary school children. The interface calls it a **Geschichte** where children read and a **Boardstory** where teachers read.
 
 **Example story**:
 The **Boardstory** the player ships with, so students can watch without any preparation.
