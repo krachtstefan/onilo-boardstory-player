@@ -51,7 +51,8 @@ export function AssessmentDialog({
         finalFocus={finalFocus}
         className="max-w-270 [@media(max-height:480px)]:overflow-auto"
       >
-        <DialogForm {...props} playButton={playButton} />
+        {/* Each submission starts with its own saved assessment, even if the dialog stays open. */}
+        <DialogForm key={props.submission.id} {...props} playButton={playButton} />
       </DialogContent>
     </Dialog>
   );

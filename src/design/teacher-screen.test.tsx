@@ -75,3 +75,16 @@ test("focus moves to the search when the saved row no longer matches the filter"
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("searchbox")));
   expect(screen.getByText("3 Aufnahmen · 3 offen")).toBeTruthy();
 });
+
+test("switching submissions in an open dialog drops the unsaved note", async () => {
+  const dialog = await openEmil();
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Nur für Emil" } });
+
+  // The open dialog hides the table, but a link to a submission will switch the same way.
+  const [leni] = screen.getAllByRole("button", { name: /Aufnahme von Leni/, hidden: true });
+  if (!leni) throw new Error("Leni's recording is missing");
+  fireEvent.click(leni);
+
+  await dialog.findByRole("heading", { name: "Aufnahme von Leni" });
+  expect(dialog.getByRole<HTMLTextAreaElement>("textbox").value).toBe("");
+});
