@@ -1,14 +1,11 @@
 import { OniloLogo } from "@/components/onilo-logo";
 import { t } from "@/i18n";
 import { Link } from "@tanstack/react-router";
-import { BookOpenIcon, HouseIcon, MicIcon } from "lucide-react";
+import { HouseIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { teacherTasks } from "./tasks";
 
-const destinations = [
-  { to: "/", label: t("nav.home"), icon: HouseIcon },
-  { to: "/editor", label: t("nav.editor"), icon: BookOpenIcon },
-  { to: "/recordings", label: t("nav.recordings"), icon: MicIcon },
-] as const;
+const destinations = [{ to: "/", label: t("nav.home"), icon: HouseIcon }, ...teacherTasks] as const;
 
 /** Sidebar and page panel for everything teachers do. Below 1024px the sidebar moves on top. */
 export function TeacherLayout({
@@ -17,7 +14,7 @@ export function TeacherLayout({
   intro,
   children,
 }: {
-  current: (typeof destinations)[number]["to"];
+  current: (typeof teacherTasks)[number]["to"];
   title: string;
   intro: string;
   children: ReactNode;

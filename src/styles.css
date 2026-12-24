@@ -141,6 +141,9 @@
 @custom-variant raised-on (&:is(:where(.group\/raised):not([data-disabled]):is([aria-pressed="true"], [aria-expanded="true"]) *));
 
 /* Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above. */
+@utility type-headline {
+  font: italic 900 2.25rem/2.75rem var(--font-sans);
+}
 @utility type-title {
   font: italic 900 1.4375rem/1.75rem var(--font-sans);
 }
@@ -207,8 +210,5 @@
   }
   a:not([class]) {
     @apply text-primary underline;
-  }
-  li > a:not([class]) {
-    @apply inline-flex min-h-12 items-center;
   }
 }
