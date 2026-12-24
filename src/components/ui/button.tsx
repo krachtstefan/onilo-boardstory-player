@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover",
         outline: "border-input bg-card text-foreground hover:bg-accent",
         ghost: "border-transparent text-primary hover:bg-accent",
-        destructive: "border-input bg-card text-destructive hover:bg-destructive-soft",
+        destructive: "border-destructive bg-card text-destructive hover:bg-destructive-soft",
       },
       size: {
         default: "h-10 gap-2 px-4 type-action [&_svg]:size-4.5",

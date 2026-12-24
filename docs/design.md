@@ -119,7 +119,7 @@ What got in the way, and where the workaround lives:
 - The current chapter keeps its yellow while the pointer previews it.
 - “Ton aus” appears pressed during recording, because the sound is off.
 - “Mehr” sinks while its popover is open. The mockup only colors it.
-- “Aufnahme löschen” has a border, so it reads as a button next to “Abbrechen”. The mockup shows only red text.
+- “Aufnahme löschen” has a red border, so it reads as a button next to “Abbrechen”. The mockup shows only red text.
 - “Öffnen” has no play icon, because it opens the assessment and plays nothing.
 - “Wiedergabetempo” replaces “Abspieltempo” and “Tempo” everywhere.
 - *Mutmurmeln* isn't cleared for this prototype, so the screens show the SDG 13 story.
