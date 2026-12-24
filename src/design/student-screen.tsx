@@ -1,7 +1,7 @@
 import { exampleStory } from "@/example-story";
 import type { Attempt, Listening } from "@/player/attempt";
 import { MainAction } from "@/player/main-action";
-import type { PlaybackSpeed } from "@/player/playback-speed";
+import type { PlaybackSpeed } from "@/playback-speed";
 import { PlayerControls, PlayerFrame } from "@/player/player-frame";
 import { PlayerKey, PlayerKeys } from "@/player/player-key";
 import { RecordingStatus } from "@/player/recording-status";

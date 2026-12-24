@@ -1,5 +1,3 @@
-import { MEDIA_KEY_SHORTCUTS } from "@vidstack/react";
-
 export const playbackSpeeds = [
   { value: 1, label: "Normal" },
   { value: 0.75, label: "Langsamer" },
@@ -12,6 +10,3 @@ export function speedLabel(speed: PlaybackSpeed) {
   if (!option) throw new RangeError(`Unsupported playback speed: ${speed}`);
   return option.label;
 }
-
-/** Vidstack's < and > shortcuts otherwise bypass the two available speeds. */
-export const playerShortcuts = { ...MEDIA_KEY_SHORTCUTS, slowDown: [], speedUp: [] };

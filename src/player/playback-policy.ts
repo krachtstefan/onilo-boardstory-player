@@ -1,5 +1,5 @@
 import type { Passage } from "@/passage";
-import type { PlaybackSpeed } from "./playback-speed";
+import type { PlaybackSpeed } from "@/playback-speed";
 
 export type PlaybackPolicy =
   | { phase: "listening"; speed: PlaybackSpeed }

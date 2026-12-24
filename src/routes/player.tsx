@@ -4,7 +4,8 @@ import { MediaPlayer, MediaProvider } from "@vidstack/react";
 import { DefaultVideoLayout, defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
 import { StoryCredit } from "../components/story-credit";
 import { exampleStory } from "../example-story";
-import { playbackSpeeds, playerShortcuts } from "../player/playback-speed";
+import { playbackSpeeds } from "../playback-speed";
+import { playerShortcuts } from "../player/player-shortcuts";
 
 export const Route = createFileRoute("/player")({ component: Player });
 

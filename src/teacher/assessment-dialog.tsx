@@ -10,7 +10,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { formatTime } from "@/format-time";
-import { speedLabel } from "@/player/playback-speed";
+import { speedLabel } from "@/playback-speed";
 import { passageDuration } from "@/passage";
 import { Trash2Icon, XIcon } from "lucide-react";
 import { type ComponentProps, useId, useRef, useState } from "react";

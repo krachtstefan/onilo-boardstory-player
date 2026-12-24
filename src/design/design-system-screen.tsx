@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { exampleStory } from "@/example-story";
 import { MainAction } from "@/player/main-action";
 import { PlaybackSettings } from "@/player/playback-settings";
-import type { PlaybackSpeed } from "@/player/playback-speed";
+import type { PlaybackSpeed } from "@/playback-speed";
 import { PlayerKey } from "@/player/player-key";
 import { RecordingStatus } from "@/player/recording-status";
 import { TransportKeys } from "@/player/transport-keys";

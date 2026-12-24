@@ -3,6 +3,7 @@ import { RecordingTimeline } from "@/player/recording-timeline";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
 import type { Passage } from "@/passage";
 import { passageControls, usePassageBounds } from "@/player/use-passage-playback";
+import { usePlayerToggles } from "@/player/use-player-toggles";
 import { VolumeSlider } from "@/player/volume-slider";
 import { useMediaRemote, useMediaState } from "@vidstack/react";
 import {
@@ -54,10 +55,7 @@ function Controls({
   playRef: Ref<HTMLButtonElement>;
 }) {
   const remote = useMediaRemote();
-  const muted = useMediaState("muted");
-  const volume = useMediaState("volume");
-  const fullscreen = useMediaState("fullscreen");
-  const silent = muted || volume === 0;
+  const { silent, toggleSound, fullscreen, toggleFullscreen } = usePlayerToggles();
   const currentTime = useMediaState("currentTime");
   const paused = useMediaState("paused");
   usePassageBounds(passage);
@@ -102,12 +100,12 @@ function Controls({
             variant="ghost"
             size="icon"
             aria-label={silent ? "Ton einschalten" : "Ton ausschalten"}
-            onClick={() => (silent ? remote.unmute() : remote.mute())}
+            onClick={toggleSound}
           >
             {silent ? <VolumeXIcon /> : <Volume2Icon />}
           </Button>
           <VolumeSlider compact className="mr-4 w-22" />
-          <Button variant="outline" size="compact" onClick={() => remote.toggleFullscreen()}>
+          <Button variant="outline" size="compact" onClick={toggleFullscreen}>
             {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
             {fullscreen ? "Verkleinern" : "Vollbild"}
           </Button>

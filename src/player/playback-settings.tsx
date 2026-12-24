@@ -3,7 +3,7 @@ import { RadioGroup } from "@/components/ui/radio-group";
 import { Radio } from "@base-ui/react/radio";
 import { LockIcon, SlidersHorizontalIcon } from "lucide-react";
 import { type RefObject, useId } from "react";
-import { type PlaybackSpeed, playbackSpeeds, speedLabel } from "./playback-speed";
+import { type PlaybackSpeed, playbackSpeeds, speedLabel } from "@/playback-speed";
 import { PlayerKey } from "./player-key";
 import { VolumeSlider } from "./volume-slider";
 

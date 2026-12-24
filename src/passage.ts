@@ -1,4 +1,4 @@
-import type { PlaybackSpeed } from "./player/playback-speed";
+import type { PlaybackSpeed } from "./playback-speed";
 
 /** A completed recording. Start and end are positions in the story, in seconds. */
 export type Passage = { start: number; end: number; speed: PlaybackSpeed };

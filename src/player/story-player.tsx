@@ -2,7 +2,7 @@ import { MediaPlayer, type MediaPlayerInstance, MediaProvider } from "@vidstack/
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { type PlaybackPolicy, playbackProps } from "./playback-policy";
-import { playerShortcuts } from "./playback-speed";
+import { playerShortcuts } from "./player-shortcuts";
 
 /**
  * Two seconds into playback Vidstack hides idle controls: it takes the focus away from them and
