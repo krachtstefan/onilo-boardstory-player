@@ -25,7 +25,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 - **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
 - **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
 - **The heading above the video is the chapter title** and stays until the next titled section. Before the first title it reads “Abschnitt 3 von 46”.
-- **Volume and playback speed share “Mehr”.** That keeps the row at three keys. While recording and in review the speed is locked, shown with a lock icon, and part of the button's accessible name.
+- **Volume and playback speed share “Mehr”.** That keeps the row at three keys. While recording and in review the speed is locked, shown with a lock icon, and part of the button's accessible name. “Normal” and “Langsamer” are two buttons rather than a radio group, so Tab reaches both and nobody needs to know about the arrow keys.
 - **Story sound is off while recording** so the narrator doesn't end up on the microphone. The student can turn it on. Their earlier setting comes back afterwards.
 - **Review has its own timeline** that starts at zero and counts real recording time. At 0.75×, 30 seconds of story make a 40-second recording.
 - **The teacher dialog shows the speed** (“Langsamer · 0,75×”). The table leaves it out.
