@@ -313,6 +313,12 @@ function TeacherButtons() {
                 Abspielen
               </Button>
             </Sample>
+            <Sample label={disabled ? "sm, gesperrt" : "sm"}>
+              <Button variant="outline" size="sm" disabled={disabled}>
+                <PlayIcon />
+                Öffnen
+              </Button>
+            </Sample>
             <Sample label={disabled ? "icon, gesperrt" : "icon"}>
               <Button variant="ghost" size="icon" aria-label="Schließen" disabled={disabled}>
                 <XIcon />

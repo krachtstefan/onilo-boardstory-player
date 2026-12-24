@@ -1,5 +1,6 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "cn";
+import { callout } from "./callout";
 
 export function Popover(props: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
@@ -25,14 +26,14 @@ export function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "rounded-lg border-3 border-primary bg-card shadow-popover transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
+            callout.box,
+            "transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
             className,
           )}
           {...props}
         >
           {children}
-          {/* Measured from the outer edge. Overlaps the 4px shadow by 1px, so no gap can show. */}
-          <PopoverPrimitive.Arrow className="-bottom-3 border-9 border-b-0 border-transparent border-t-primary" />
+          <PopoverPrimitive.Arrow className={callout.arrow} />
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>

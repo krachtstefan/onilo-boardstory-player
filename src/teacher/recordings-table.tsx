@@ -189,17 +189,18 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
         <AssessmentBadge level={assessment?.level} />
       </td>
       <td>
-        <button
+        <Button
           id={openButtonId(id)}
-          type="button"
+          variant="outline"
+          size="sm"
           aria-haspopup="dialog"
           aria-label={`Öffnen: ${recordingTitle(submission)}, ${story}, ${passageLabel}, ${date}`}
           onClick={() => onOpen(id)}
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-card px-2.5 type-small-strong text-primary group-hover/row:border-primary group-hover/row:bg-accent after:absolute after:inset-0"
+          className="static text-primary group-hover/row:border-primary group-hover/row:bg-accent after:inset-0"
         >
-          <PlayIcon aria-hidden="true" className="size-3.5" />
+          <PlayIcon />
           Öffnen
-        </button>
+        </Button>
       </td>
     </tr>
   );

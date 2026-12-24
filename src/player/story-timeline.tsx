@@ -1,3 +1,4 @@
+import { callout } from "@/components/ui/callout";
 import { formatTime, spokenTime } from "@/format-time";
 import { type Section, type StoryPosition, positionAt } from "@/sections";
 import {
@@ -6,6 +7,7 @@ import {
   useMediaRemote,
   useSliderStore,
 } from "@vidstack/react";
+import { cn } from "cn";
 import { memo, useEffect, useState } from "react";
 import { homeAndEnd } from "./slider-keys";
 import { TimelineGrip, TimelineRow } from "./timeline";
@@ -208,31 +210,30 @@ function SectionPreview({
           style={{ left }}
         />
       )}
-      <div
-        className="absolute bottom-14 z-10 w-49 -translate-x-1/2 rounded-lg border-3 border-primary bg-card p-1.5 pb-2.5 shadow-popover"
-        // Near the ends the card stays above the console while its arrow follows the time.
-        style={{ left: `clamp(32px, ${left}, calc(100% - 32px))` }}
-      >
-        <TimeSlider.Video
-          src={videoUrl}
-          className="block aspect-video w-full rounded-sm bg-accent-strong object-contain"
-        />
-        <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
-          {target && target.index >= 0 && `Abschnitt ${target.index + 1}`}
-          <b className="ml-auto font-black text-foreground tabular-nums">
-            {target && formatTime(target.time)}
-          </b>
-        </span>
-        {title && (
-          <span className="mx-1 mt-0.5 block text-lg/5.5 font-extrabold text-balance italic">
-            {title}
+      <div className="absolute inset-x-0 bottom-14 z-10">
+        <div
+          className={cn(callout.box, "absolute bottom-0 w-49 -translate-x-1/2 p-1.5 pb-2.5")}
+          // Near the ends the card stays above the console while its arrow follows the time.
+          style={{ left: `clamp(32px, ${left}, calc(100% - 32px))` }}
+        >
+          <TimeSlider.Video
+            src={videoUrl}
+            className="block aspect-video w-full rounded-sm bg-accent-strong object-contain"
+          />
+          <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
+            {target && target.index >= 0 && `Abschnitt ${target.index + 1}`}
+            <b className="ml-auto font-black text-foreground tabular-nums">
+              {target && formatTime(target.time)}
+            </b>
           </span>
-        )}
+          {title && (
+            <span className="mx-1 mt-0.5 block text-lg/5.5 font-extrabold text-balance italic">
+              {title}
+            </span>
+          )}
+        </div>
+        <span className={cn(callout.arrow, "-translate-x-1/2")} style={{ left }} />
       </div>
-      <span
-        className="absolute bottom-[43px] z-10 -translate-x-1/2 border-9 border-b-0 border-transparent border-t-primary"
-        style={{ left }}
-      />
     </div>
   );
 }
