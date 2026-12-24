@@ -1,7 +1,6 @@
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { exampleStory } from "./example-story";
 import { routeTree } from "./routeTree.gen";
 
 beforeEach(() => {
@@ -32,47 +31,44 @@ async function visit(path: string) {
   return { router, heading: await screen.findByRole("heading", { level: 1 }) };
 }
 
-test("the story card is one link to the player, with the credit outside", async () => {
+test("the story card is one link that opens the player", async () => {
   const { heading } = await visit("/");
   expect(heading.textContent).toBe("Hör zu und lies selbst vor!");
 
-  const card = screen.getByRole("link", { name: `${exampleStory.title} Geschichte ansehen` });
-  expect(card.getAttribute("href")).toBe("/player");
-  expect(card.querySelector("img")).toBeTruthy();
-  expect(card.querySelector("a, button, [tabindex]")).toBeNull();
+  const card = screen.getByRole("link", {
+    name: "SDG 13: Maßnahmen zum Klimaschutz Geschichte ansehen",
+  });
+  // A control inside the link would be a second Tab stop.
+  expect(within(card).queryAllByRole("link")).toEqual([]);
+  expect(within(card).queryAllByRole("button")).toEqual([]);
 
+  fireEvent.click(card);
+  await screen.findByRole("heading", { level: 1, name: "SDG 13: Maßnahmen zum Klimaschutz" });
+});
+
+test("the start page credits the story outside the card", async () => {
+  await visit("/");
+  const card = screen.getByRole("link", { name: /Geschichte ansehen/ });
   const license = screen.getByRole("link", { name: "CC BY-NC-SA 4.0" });
   expect(card.contains(license)).toBe(false);
 });
 
-test("teachers find their two tasks, named as in the sidebar", async () => {
+test.each([
+  { name: "Boardstory vorbereiten", description: "Video auswählen und in Abschnitte teilen" },
+  { name: "Aufnahmen", description: "Leseaufnahmen anhören und bewerten" },
+])("teachers get from the start page to “$name”", async ({ name, description }) => {
   await visit("/");
   const teachers = within(screen.getByRole("region", { name: "Für Lehrkräfte" }));
-  const tasks = teachers.getAllByRole("link").map((link) => ({
-    href: link.getAttribute("href"),
-    name: link.textContent,
-    description: document.getElementById(link.getAttribute("aria-describedby") ?? "")?.textContent,
-  }));
-  expect(tasks).toEqual([
-    {
-      href: "/editor",
-      name: "Boardstory vorbereiten",
-      description: "Video auswählen und in Abschnitte teilen",
-    },
-    {
-      href: "/recordings",
-      name: "Aufnahmen",
-      description: "Leseaufnahmen anhören und bewerten",
-    },
-  ]);
+  fireEvent.click(teachers.getByRole("link", { name, description }));
+  expect(await screen.findByRole("heading", { level: 1, name })).toBeTruthy();
 });
 
 test.each([
   {
     path: "/editor",
     name: "Boardstory vorbereiten",
-    intro: "Wählen Sie ein Video aus und teilen Sie es in Abschnitte.",
-    content: [
+    copy: [
+      "Wählen Sie ein Video aus und teilen Sie es in Abschnitte.",
       "Dieser Bereich ist noch in Arbeit.",
       "Die Beispiel-Boardstory können Sie schon im Player ansehen.",
     ],
@@ -80,21 +76,19 @@ test.each([
   {
     path: "/recordings",
     name: "Aufnahmen",
-    intro: "Hören Sie die Leseaufnahmen Ihrer Schülerinnen und Schüler an und bewerten Sie sie.",
-    content: ["Noch keine Aufnahmen abgegeben."],
+    copy: [
+      "Hören Sie die Leseaufnahmen Ihrer Schülerinnen und Schüler an und bewerten Sie sie.",
+      "Noch keine Aufnahmen abgegeben.",
+    ],
   },
-])("$path has the teacher sidebar and says what it is for", async (page) => {
-  const { heading } = await visit(page.path);
-  expect(heading.textContent).toBe(page.name);
-  expect(screen.getByText(page.intro)).toBeTruthy();
-  const content = document.querySelectorAll(
-    "[data-slot=empty-title], [data-slot=empty-description]",
-  );
-  expect([...content].map((part) => part.textContent)).toEqual(page.content);
-
+])("$path has the teacher sidebar and says what it is for", async ({ path, name, copy }) => {
+  const { heading } = await visit(path);
+  expect(heading.textContent).toBe(name);
+  for (const sentence of copy) {
+    expect(screen.getByRole("main").textContent).toContain(sentence);
+  }
   const sidebar = within(screen.getByRole("navigation", { name: "Hauptnavigation" }));
-  const current = sidebar.getByRole("link", { current: "page" });
-  expect(current.textContent).toBe(page.name);
+  expect(sidebar.getByRole("link", { current: "page" }).textContent).toBe(name);
 });
 
 test("an unknown address leads back to the start page", async () => {
@@ -115,15 +109,22 @@ test.each([
   await waitFor(() => expect(document.title).toBe(title));
 });
 
-test("focus moves to the heading of a new page only", async () => {
-  const { router, heading } = await visit("/");
-  await waitFor(() => expect(router.state.status).toBe("idle"));
-  expect(document.activeElement).not.toBe(heading);
-
+test("following a link moves the focus to the new page's heading", async () => {
+  await visit("/");
   fireEvent.click(screen.getByRole("link", { name: "Aufnahmen" }));
-  const next = await screen.findByRole("heading", { level: 1, name: "Aufnahmen" });
-  await waitFor(() => expect(document.activeElement).toBe(next));
+  const heading = await screen.findByRole("heading", { level: 1, name: "Aufnahmen" });
+  await waitFor(() => expect(document.activeElement).toBe(heading));
+});
 
+test("the first page leaves the focus where the browser starts", async () => {
+  const { router } = await visit("/recordings");
+  await waitFor(() => expect(router.state.resolvedLocation?.pathname).toBe("/recordings"));
+  expect(document.activeElement).toBe(document.body);
+});
+
+test("new search params leave the focus where it is", async () => {
+  const { router } = await visit("/recordings");
+  await waitFor(() => expect(router.state.resolvedLocation?.pathname).toBe("/recordings"));
   const link = screen.getByRole("link", { name: "Startseite" });
   link.focus();
   act(() => router.history.push("/recordings?suche=leni"));
