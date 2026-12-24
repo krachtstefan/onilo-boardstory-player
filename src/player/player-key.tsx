@@ -17,19 +17,20 @@ export function PlayerKey({ icon, label, tone, className, ...props }: PlayerKeyP
       // Disabled keys stay focusable, so focus isn't lost when "Vor" reaches the last section.
       focusableWhenDisabled
       className={cn(
-        "group/raised flex w-17 flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:text-disabled-foreground",
+        "group/raised flex w-20 flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:text-disabled-foreground",
         tone === "destructive" && "text-destructive",
         className,
       )}
       {...props}
     >
       {/* The size excludes padding and border, so the icon's own size can't change the key's. */}
-      <span className={cn(raised({ tone }), "box-content h-7 w-16 [&_svg]:size-7")}>{icon}</span>
+      <span className={cn(raised({ tone }), "box-content h-7 w-19 [&_svg]:size-7")}>{icon}</span>
       {label}
     </Button>
   );
 }
 
+/** A key is wide enough for its word, so the gap between the boxes is the gap a child sees. */
 export function PlayerKeys({ children }: { children: ReactNode }) {
-  return <div className="flex items-end gap-6">{children}</div>;
+  return <div className="flex items-end gap-3">{children}</div>;
 }

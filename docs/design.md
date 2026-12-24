@@ -22,6 +22,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 - **One round button carries the current step.** It records, stops, then plays the recording. Red appears only on recording and deleting.
 - **Raised controls sink when pressed** and spring back. “Ton aus” and “Vollbild” stay down while they are on, “Mehr” while its popover is open, and all three turn blue. Under the mouse, white faces turn light blue and colored ones get darker. [`raised.ts`](../src/player/raised.ts) holds this look for the keys, the round button and “Startseite”.
+- **Keys are 80px wide and 12px apart in every state.** Narrower keys let the words stick out by different amounts, so the gaps looked uneven. Only “Abspielen” is still wider than its key, by 3px on each side. 88px keys would fit it, but push “Vollbild” out of the panel on small laptops. The recording status is as wide as the three keys it replaces.
 - **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
 - **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
 - **The heading above the video is the chapter title** and stays until the next titled section. Before the first title it reads “Abschnitt 3 von 46”.
@@ -126,6 +127,7 @@ What got in the way, and where the workaround lives:
 - The current chapter keeps its yellow while the pointer previews it.
 - “Ton aus” appears pressed during recording, because the sound is off.
 - “Mehr” sinks while its popover is open. The mockup only colors it.
+- Keys are 80px wide with 12px between them instead of 68px and 24px. The panel has 12px at the sides instead of 16px, so the keys line up with the story title.
 - “Aufnahme löschen” has a red border, so it reads as a button next to “Abbrechen”. The mockup shows only red text.
 - “Öffnen” has no play icon, because it opens the assessment and plays nothing.
 - “Wiedergabetempo” replaces “Abspieltempo” and “Tempo” everywhere.

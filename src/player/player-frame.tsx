@@ -77,7 +77,7 @@ function StoryContent({
         )}
       </div>
       <StoryVideo className="rounded-xl" />
-      <div className="@container rounded-xl bg-background px-4 pt-1.5 pb-2.5">
+      <div className="@container rounded-xl bg-background px-3 pt-1.5 pb-2.5">
         {children(position)}
       </div>
     </>
@@ -95,9 +95,9 @@ export function PlayerControls({
   end: ReactNode;
 }) {
   return (
-    <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-end @max-[720px]:grid-cols-[1fr_auto] @max-[720px]:gap-y-4">
+    <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-end @max-[745px]:grid-cols-[1fr_auto] @max-[745px]:gap-y-4">
       <div className="justify-self-start">{start}</div>
-      <div className="@max-[720px]:order-first @max-[720px]:col-span-2 @max-[720px]:justify-self-center">
+      <div className="@max-[745px]:order-first @max-[745px]:col-span-2 @max-[745px]:justify-self-center">
         {main}
       </div>
       <div className="justify-self-end">{end}</div>

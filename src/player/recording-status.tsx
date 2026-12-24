@@ -10,7 +10,8 @@ export function RecordingStatus({
   elapsed: number;
 }) {
   return (
-    <div className="flex w-63 flex-col items-center gap-1.5 type-control">
+    // As wide as the three keys it replaces.
+    <div className="flex w-66 flex-col items-center gap-1.5 type-control">
       <div className="-mb-1 flex h-14 w-full items-center justify-between rounded-lg border-2 bg-card px-3">
         <span aria-hidden="true" className="flex h-9 items-center gap-0.75">
           {levels.map((level, index) => (
