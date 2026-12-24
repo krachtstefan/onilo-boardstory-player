@@ -95,7 +95,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 Progress orange next to chapter yellow only reaches 1.97:1, so a dark line separates them. Key edges and panel borders are decoration and carry no meaning.
 
-The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student text is 18px or larger, except 16px for the number and time in the timeline preview. Icons are Lucide throughout; the mockups used Heroicons.
+The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student text is 18px or larger, except 16px for the number and time in the timeline preview. The license credit on the starting page is 14px, because it is for adults. Icons are Lucide throughout; the mockups used Heroicons.
 
 ## Accessibility
 

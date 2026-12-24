@@ -140,7 +140,10 @@
 @custom-variant raised-down (&:is(:where(.group\/raised):not([data-disabled]):is(:active, [aria-pressed="true"], [aria-expanded="true"]) *));
 @custom-variant raised-on (&:is(:where(.group\/raised):not([data-disabled]):is([aria-pressed="true"], [aria-expanded="true"]) *));
 
-/* Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above. */
+/*
+ * Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above.
+ * The license credit on the starting page is smaller, because it is for adults.
+ */
 @utility type-headline {
   font: italic 900 2.25rem/2.75rem var(--font-sans);
 }
