@@ -119,6 +119,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "tdd": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "thermo-nuclear-code-quality-review": {
       "commit": "0e62c9820c8b4a4b755e5fd3d7942635298fdd4d",
       "computedHash": "705eb32106f0fec9c9e9b4afccb6156f17f6e8829368e54cd5b53f10e4374340",
