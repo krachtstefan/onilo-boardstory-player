@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vite-plus/test";
 import type { Attempt } from "./attempt";
-import { useRecording } from "./use-recording";
+import { takeStart, useRecording } from "./use-recording";
 
 const retry = {
   phase: "recording",
@@ -28,6 +28,7 @@ test.each(["stop", "ended"])("%s closes the take and restores both sound setting
   const { player, change, result, unmount } = setup();
   expect(player.currentTime).toBe(190);
   expect(player.muted).toBe(true);
+  player.dispatchEvent(new Event("seeked"));
   player.volume = 0.1;
   player.currentTime = 205;
   if (reason === "ended") player.dispatchEvent(new Event("ended"));
@@ -50,4 +51,20 @@ test("a failed retry returns to the previous passage", async () => {
   await waitFor(() => expect(change).toHaveBeenCalledWith(retry.fallback));
   expect(note).toHaveBeenCalledOnce();
   unmount();
+});
+
+test("stopping before the video has jumped back returns to the previous passage", () => {
+  const { player, change, result, unmount } = setup();
+  // Vidstack reports the old position until the seek lands.
+  player.currentTime = 212;
+  result.current();
+  expect(change).toHaveBeenCalledExactlyOnceWith(retry.fallback);
+  unmount();
+});
+
+test("a take at the end of the story starts from the beginning", () => {
+  expect(takeStart(337.28, 337.28)).toBe(0);
+  expect(takeStart(336.5, 337.28)).toBe(0);
+  expect(takeStart(330, 337.28)).toBe(330);
+  expect(takeStart(0, 0)).toBe(0);
 });

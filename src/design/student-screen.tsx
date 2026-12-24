@@ -10,7 +10,7 @@ import { SoundKeys } from "@/player/sound-keys";
 import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
 import { TransportKeys } from "@/player/transport-keys";
 import { pauseAndSeek, passageControls, usePassageBounds } from "@/player/use-passage-playback";
-import { useRecording } from "@/player/use-recording";
+import { takeStart, useRecording } from "@/player/use-recording";
 import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
@@ -110,7 +110,12 @@ function StudentConsole({
           action: "record",
           label: "Vorlesen und aufnehmen",
           onClick: () =>
-            changeAndFocus({ phase: "recording", start: position.time, speed, fallback: attempt }),
+            changeAndFocus({
+              phase: "recording",
+              start: takeStart(position.time, position.duration),
+              speed,
+              fallback: attempt,
+            }),
         },
         announcement: "",
         speed,
