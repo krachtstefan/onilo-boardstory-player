@@ -10,10 +10,12 @@ import { FieldError } from "@/components/ui/field-error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { formatTime } from "@/format-time";
+import { t } from "@/i18n";
 import { speedLabel } from "@/playback-speed";
 import { passageDuration } from "@/passage";
 import { Trash2Icon, XIcon } from "lucide-react";
 import { type ComponentProps, useId, useRef, useState } from "react";
+import { Trans } from "react-i18next";
 import { StudentAvatar } from "./student-avatar";
 import { SubmissionPlayer } from "./submission-player";
 import {
@@ -92,18 +94,20 @@ function DialogForm({
           </DialogDescription>
         </div>
         <dl className="mr-5 ml-auto flex gap-7 max-[960px]:order-1 max-[960px]:mx-0 max-[960px]:w-full max-[960px]:flex-wrap max-[960px]:gap-y-1.5">
-          <Fact term="Abschnitt">{passageLabel}</Fact>
-          <Fact term="Dauer">{formatTime(passageDuration(passage))} Min.</Fact>
-          <Fact term="Aufgenommen am">
+          <Fact term={t("recordings.section")}>{passageLabel}</Fact>
+          <Fact term={t("recordings.duration")}>
+            {t("time.duration", { time: formatTime(passageDuration(passage)) })}
+          </Fact>
+          <Fact term={t("recordings.recordedOn")}>
             {date}, {time}
           </Fact>
-          <Fact term="Wiedergabetempo">
+          <Fact term={t("player.speed")}>
             {speedLabel(passage.speed)}
             {passage.speed !== 1 && ` · ${passage.speed.toLocaleString("de-DE")}×`}
           </Fact>
         </dl>
         <DialogClose
-          aria-label="Dialog schließen"
+          aria-label={t("assessment.close")}
           render={
             <Button variant="ghost" size="icon">
               <XIcon />
@@ -130,16 +134,17 @@ function DialogForm({
           }}
         >
           <h3 id={`${id}-level`} className="type-section-title">
-            Bewertung
+            {t("assessment.label")}
           </h3>
           <p id={`${id}-saved`} className="mt-0.5 mb-3 type-small text-muted-foreground">
             {assessment ? (
-              <>
-                Gespeichert: <b className="text-foreground">{levelLabel(assessment.level)}</b>. Sie
-                können die Bewertung ändern.
-              </>
+              <Trans
+                i18nKey="assessment.saved"
+                values={{ level: levelLabel(assessment.level) }}
+                components={{ b: <b className="text-foreground" /> }}
+              />
             ) : (
-              "Noch nicht bewertet."
+              t("assessment.notYet")
             )}
           </p>
           <RadioGroup
@@ -165,11 +170,13 @@ function DialogForm({
             ))}
           </RadioGroup>
           <FieldError id={`${id}-missing`}>
-            {missingLevel && "Wählen Sie eine Bewertung aus und speichern Sie dann noch einmal."}
+            {missingLevel && t("assessment.missingLevel")}
           </FieldError>
           <label htmlFor={`${id}-note`} className="mt-6 type-section-title">
-            Interne Notiz{" "}
-            <span className="text-sm font-semibold text-muted-foreground">(optional)</span>
+            {t("assessment.note")}{" "}
+            <span className="text-sm font-semibold text-muted-foreground">
+              {t("assessment.optional")}
+            </span>
           </label>
           <Textarea
             id={`${id}-note`}
@@ -179,18 +186,18 @@ function DialogForm({
             className="mt-2 min-h-24 flex-1 resize-none"
           />
           <p id={`${id}-private`} className="mt-3 type-small text-muted-foreground">
-            Bewertung und Notiz werden den Kindern im Player nicht angezeigt.
+            {t("assessment.private")}
           </p>
         </form>
       </div>
       <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-divider px-6 py-4">
         <Button variant="destructive" className="mr-auto" onClick={onDelete}>
           <Trash2Icon />
-          Aufnahme löschen
+          {t("assessment.deleteRecording")}
         </Button>
-        <DialogClose render={<Button variant="outline">Abbrechen</Button>} />
+        <DialogClose render={<Button variant="outline">{t("assessment.cancel")}</Button>} />
         <Button type="submit" form={`${id}-form`}>
-          Bewertung speichern
+          {t("assessment.save")}
         </Button>
       </footer>
     </>

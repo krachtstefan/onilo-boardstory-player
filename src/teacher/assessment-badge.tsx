@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { CheckIcon, CircleDashedIcon } from "lucide-react";
 import { type AssessmentLevel, levelLabel } from "./submissions";
 
@@ -12,7 +13,7 @@ export function AssessmentBadge({ level }: { level: AssessmentLevel | undefined 
   ) : (
     <span className={`${badge} border-pending-border bg-pending`}>
       <CircleDashedIcon aria-hidden="true" />
-      Offen
+      {t("assessment.unassessed")}
     </span>
   );
 }

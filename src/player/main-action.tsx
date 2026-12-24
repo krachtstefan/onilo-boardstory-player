@@ -1,8 +1,8 @@
+import { raised } from "@/components/ui/raised";
 import { cn } from "cn";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import type { Ref } from "react";
 import { FilledMicIcon } from "./icons";
-import { raised } from "./raised";
 
 const actions = {
   record: {

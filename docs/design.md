@@ -43,7 +43,8 @@ Children get large raised keys with an icon and a word. The hard edge under each
 ## Decisions
 
 - **One round button carries the current step.** It records, stops, then plays the recording. Red appears only on recording and deleting.
-- **Raised controls sink when pressed** and spring back. “Ton aus” and “Vollbild” stay down while they are on, “Mehr” while its popover is open, and all three turn blue. Under the mouse, white faces turn light blue and colored ones get darker. [`raised.ts`](../src/player/raised.ts) holds this look for the keys, the round button and “Startseite”.
+- **Raised controls sink when pressed** and spring back. “Ton aus” and “Vollbild” stay down while they are on, “Mehr” while its popover is open, and all three turn blue. Under the mouse, white faces turn light blue and colored ones get darker. [`raised.ts`](../src/components/ui/raised.ts) holds this look for the keys, the round button, “Startseite” and “Geschichte ansehen”.
+- **The starting page belongs to the children.** The story is one large white card, and the whole card is a single link. “Geschichte ansehen” is only drawn as a button inside it, so a child can press anywhere and Tab stops once. The two teacher tasks sit below it, small and flat.
 - **Keys are 80px wide and 12px apart in every state.** Narrower keys let the words stick out by different amounts, so the gaps looked uneven. Only “Abspielen” is still wider than its key, by 3px on each side. 88px keys would fit it, but push “Vollbild” out of the panel on small laptops. The recording status is as wide as the three keys it replaces.
 - **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
 - **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
@@ -94,7 +95,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 Progress orange next to chapter yellow only reaches 1.97:1, so a dark line separates them. Key edges and panel borders are decoration and carry no meaning.
 
-The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student text is 18px or larger, except 16px for the number and time in the timeline preview. Icons are Lucide throughout; the mockups used Heroicons.
+The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student text is 18px or larger, except 16px for the number and time in the timeline preview. The license credit on the starting page is 14px, because it is for adults. Icons are Lucide throughout; the mockups used Heroicons.
 
 ## Accessibility
 
@@ -103,6 +104,7 @@ Built and checked against the [acceptance checks](accessibility.md):
 - Student controls are at least 48px in both directions. The 40px teacher buttons have an invisible margin that brings the click area to 48px in height, and a click anywhere in a table row opens it.
 - Every control has a German name. “Zurück” and “Vor” also say where they lead, for example “Vor zu Abschnitt 8”. The timeline reads “Abschnitt 7 von 46, Willkommen!, 48 Sekunden von 5 Minuten 37 Sekunden”.
 - Disabled keys stay focusable, so focus isn't lost when “Vor” reaches the last section. When the review keys disappear, focus moves to the round button. Closing the dialog returns it to the row, or to the search if a filter has hidden that row.
+- Following a link moves focus to the new page's heading. Back returns focus to the link when available, since the restored scroll position can put the heading offscreen. Focus stays put on the first load and when only the search params change. [`use-heading-focus.ts`](../src/use-heading-focus.ts) does this for all routes.
 - Start and end of a recording, and a saved assessment, are announced. The running timer isn't.
 - “Offen” has a dashed circle and a word, assessed rows have a check mark and the level.
 - With reduced motion the microphone bars stand still.

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
 import type { Passage } from "@/passage";
@@ -65,10 +66,10 @@ function Controls({
     remote,
   });
   return (
-    <section aria-label="Wiedergabe" className="border-t px-4 pt-2.5 pb-3">
+    <section aria-label={t("playback.label")} className="border-t px-4 pt-2.5 pb-3">
       <RecordingTimeline
         compact
-        label="Zeitleiste der Aufnahme"
+        label={t("playback.timeline")}
         levels={levels}
         elapsed={elapsed}
         duration={duration}
@@ -77,29 +78,31 @@ function Controls({
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Button ref={playRef} size="compact" className="min-w-31" onClick={toggle}>
           {playing ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
-          {playing ? "Pause" : "Abspielen"}
+          {playing ? t("playback.pause") : t("playback.play")}
         </Button>
         <Button
           variant="outline"
           size="compact"
-          aria-label="5 Sek. zurück"
+          aria-label={t("playback.skipBack")}
           onClick={() => seek(elapsed - 5)}
         >
-          <RotateCcwIcon />5 Sek.
+          <RotateCcwIcon />
+          {t("playback.skip")}
         </Button>
         <Button
           variant="outline"
           size="compact"
-          aria-label="5 Sek. vor"
+          aria-label={t("playback.skipForward")}
           onClick={() => seek(elapsed + 5)}
         >
-          <RotateCwIcon />5 Sek.
+          <RotateCwIcon />
+          {t("playback.skip")}
         </Button>
         <div className="ml-auto flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
-            aria-label={silent ? "Ton einschalten" : "Ton ausschalten"}
+            aria-label={silent ? t("playback.unmute") : t("playback.mute")}
             onClick={toggleSound}
           >
             {silent ? <VolumeXIcon /> : <Volume2Icon />}
@@ -107,7 +110,7 @@ function Controls({
           <VolumeSlider compact className="mr-4 w-22" />
           <Button variant="outline" size="compact" onClick={toggleFullscreen}>
             {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
-            {fullscreen ? "Verkleinern" : "Vollbild"}
+            {fullscreen ? t("playback.exitFullscreen") : t("playback.fullscreen")}
           </Button>
         </div>
       </div>

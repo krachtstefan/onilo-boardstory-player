@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** 65 → "1:05" */
 export function formatTime(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds));
@@ -10,8 +12,8 @@ export function spokenTime(seconds: number) {
   const minutes = Math.floor(whole / 60);
   const rest = whole % 60;
   const parts = [
-    minutes > 0 && `${minutes} ${minutes === 1 ? "Minute" : "Minuten"}`,
-    (rest > 0 || minutes === 0) && `${rest} ${rest === 1 ? "Sekunde" : "Sekunden"}`,
+    minutes > 0 && t("time.minutes", { count: minutes }),
+    (rest > 0 || minutes === 0) && t("time.seconds", { count: rest }),
   ];
   return parts.filter(Boolean).join(" ");
 }

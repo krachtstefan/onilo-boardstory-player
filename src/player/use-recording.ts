@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { MediaPlayerInstance } from "@vidstack/react";
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { Attempt, Listening, Recording, Review } from "./attempt";
@@ -39,7 +40,7 @@ export function useRecording(
   const onEnded = useEffectEvent(finish);
   const onFailure = useEffectEvent((fallback: Listening | Review) => {
     change(fallback);
-    onNote("Die Aufnahme konnte nicht starten. Versuche es noch einmal.");
+    onNote(t("player.recordingFailed"));
   });
   useEffect(() => {
     if (!player || !recording) return undefined;

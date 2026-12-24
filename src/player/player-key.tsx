@@ -1,8 +1,8 @@
+import { raised } from "@/components/ui/raised";
 import { Button } from "@base-ui/react/button";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { raised } from "./raised";
 
 type PlayerKeyProps = Omit<Button.Props, "children"> &
   Pick<VariantProps<typeof raised>, "tone"> & {

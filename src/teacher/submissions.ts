@@ -1,14 +1,20 @@
+import { t } from "@/i18n";
 import type { Passage } from "@/passage";
 import type { Story } from "@/sections";
 import type { Animal } from "./student-avatar";
 
-export const assessmentLevels = [
-  { value: "practise", label: "Noch üben" },
-  { value: "good", label: "Gut" },
-  { value: "very-good", label: "Sehr gut" },
-] as const;
+const levels = ["practise", "good", "very-good"] as const;
 
-export type AssessmentLevel = (typeof assessmentLevels)[number]["value"];
+export type AssessmentLevel = (typeof levels)[number];
+
+const levelLabels: Record<AssessmentLevel, string> = {
+  practise: t("assessment.practise"),
+  good: t("assessment.good"),
+  "very-good": t("assessment.veryGood"),
+};
+
+export const assessmentLevels = levels.map((value) => ({ value, label: levelLabels[value] }));
+
 export type Assessment = { level: AssessmentLevel; note: string };
 
 type SubmittedStory = Pick<Story, "title" | "videoUrl"> & { id: string };
@@ -46,7 +52,9 @@ export function filterSubmissions(
   const words = query.toLocaleLowerCase("de").split(/\s+/).filter(Boolean);
   return submissions.filter((submission) => {
     const text =
-      `${submission.student ?? "Ohne Namen"} ${submission.story.title}`.toLocaleLowerCase("de");
+      `${submission.student ?? t("recordings.noName")} ${submission.story.title}`.toLocaleLowerCase(
+        "de",
+      );
     return (
       words.every((word) => text.includes(word)) &&
       (status === "all" || (submission.assessment?.level ?? "open") === status) &&
@@ -56,11 +64,11 @@ export function filterSubmissions(
 }
 
 export function levelLabel(level: AssessmentLevel) {
-  return assessmentLevels.find(({ value }) => value === level)?.label;
+  return levelLabels[level];
 }
 
 export function recordingTitle({ student }: Submission) {
-  return student ? `Aufnahme von ${student}` : "Aufnahme ohne Namen";
+  return student ? t("recordings.titleWithName", { student }) : t("recordings.titleWithoutName");
 }
 
 const date = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
@@ -68,5 +76,5 @@ const time = new Intl.DateTimeFormat("de-DE", { timeStyle: "short" });
 
 export function recordedOn({ recordedAt }: Submission) {
   const moment = new Date(recordedAt);
-  return { date: date.format(moment), time: `${time.format(moment)} Uhr` };
+  return { date: date.format(moment), time: t("time.clock", { time: time.format(moment) }) };
 }

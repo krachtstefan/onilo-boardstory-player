@@ -16,9 +16,14 @@ export const videoReady = (page: Page) =>
   });
 
 export const pages: PageCase[] = [
-  { name: "home", path: "/", ready: heading("Boardstory Player") },
-  { name: "editor", path: "/editor", ready: heading("Geschichte vorbereiten") },
-  { name: "recordings", path: "/recordings", ready: heading("Aufnahmen anhören") },
+  { name: "home", path: "/", ready: heading("Hör zu und lies selbst vor!") },
+  { name: "editor", path: "/editor", ready: heading("Boardstory vorbereiten") },
+  { name: "recordings", path: "/recordings", ready: heading("Aufnahmen") },
   { name: "player", path: "/player", ready: videoReady },
+  {
+    name: "unknown address",
+    path: "/gibt-es-nicht",
+    ready: heading("Diese Seite gibt es nicht."),
+  },
   { name: "listening", path: "/design", ready: videoReady },
 ];

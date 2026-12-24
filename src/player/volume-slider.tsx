@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { VolumeSlider as MediaVolumeSlider, useMediaRemote } from "@vidstack/react";
 import { cn } from "cn";
 import { homeAndEnd } from "./slider-keys";
@@ -12,7 +13,7 @@ export function VolumeSlider({
   const remote = useMediaRemote();
   return (
     <MediaVolumeSlider.Root
-      aria-label="Lautstärke"
+      aria-label={t("player.volume")}
       onKeyDown={homeAndEnd(
         () => remote.changeVolume(0),
         () => remote.changeVolume(1),
