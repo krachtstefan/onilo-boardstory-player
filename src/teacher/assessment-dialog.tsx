@@ -187,8 +187,6 @@ function DialogForm({
       <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-divider px-6 py-4">
         <Button
           variant="destructive"
-          size="compact"
-          className="-ml-3"
           onClick={() => setDeleteNote("Im Entwurf ohne Funktion. Das Löschen folgt mit #8.")}
         >
           <Trash2Icon />

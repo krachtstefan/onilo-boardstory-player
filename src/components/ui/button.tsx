@@ -11,13 +11,13 @@ const buttonVariants = cva(
         default: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover",
         outline: "border-input bg-card text-foreground hover:bg-accent",
         ghost: "border-transparent text-primary hover:bg-accent",
-        destructive: "border-transparent text-destructive hover:bg-destructive-soft",
+        destructive: "border-input bg-card text-destructive hover:bg-destructive-soft",
       },
       size: {
         default: "h-10 gap-2 px-4 type-action [&_svg]:size-4.5",
         compact: "h-10 gap-2 px-3 type-action [&_svg]:size-4.5",
         // For table rows. Its own target is only 40px high, so let the whole row open it.
-        sm: "h-8 gap-1.5 px-2.5 type-small-strong [&_svg]:size-3.5",
+        sm: "h-8 px-2.5 type-small-strong",
         icon: "size-10 after:-inset-x-[5px] [&_svg]:size-5",
       },
     },

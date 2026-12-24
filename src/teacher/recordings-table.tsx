@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatTime } from "@/format-time";
 import { passageDuration } from "@/passage";
-import { ArrowDownIcon, PlayIcon, SearchIcon } from "lucide-react";
+import { ArrowDownIcon, SearchIcon } from "lucide-react";
 import { type ReactNode, type RefObject, useId, useState } from "react";
 import { AssessmentBadge } from "./assessment-badge";
 import { StudentAvatar } from "./student-avatar";
@@ -198,7 +198,6 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           onClick={() => onOpen(id)}
           className="static text-primary group-hover/row:border-primary group-hover/row:bg-accent after:inset-0"
         >
-          <PlayIcon />
           Öffnen
         </Button>
       </td>
