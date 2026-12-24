@@ -43,7 +43,9 @@ Onilo requested a browser-only prototype. Use the same browser profile, device a
 
 ### Accessibility and design
 
-The player should keep the video in focus for children aged 6 to 10. Large controls stay in predictable positions. Teachers get denser views for editing and assessment. Both use the Onilo palette with contrast checked for each use. See the [design notes](docs/design.md) for screenshots and tokens. The [accessibility plan](docs/accessibility.md) defines acceptance checks from the first UI PR.
+I chose [Toy console](docs/design.md#three-directions-for-listening) because its big, raised keys look fun to press. That felt like a good fit for children aged 6 to 10. I refined the controls in [Paraframe](https://paraframe.app/), an AI design tool, and adapted the colors to Onilo’s palette. Teachers get a denser layout for comparing submissions.
+
+Open the [design system](https://boardstory.stefan.wtf/design?screen=design-system) to see the controls and their states. On a PR preview or local build, use `/design?screen=design-system`. The [color and contrast tables](docs/design.md#tokens) and [accessibility checks](docs/accessibility.md) stay in the repo after the temporary route goes away.
 
 ### Technology choices
 

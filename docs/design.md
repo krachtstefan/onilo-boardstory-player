@@ -1,6 +1,6 @@
 # Player and teacher design
 
-Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3), built in React on a temporary `/design` route. The approved mockups live on the Onilo board in Paraframe. The small “Entwurf” menu in the bottom left corner switches between the screens and goes away with the route. Its last entry, “Designsystem”, lists the shared parts in all their states. Player parts sit there on the same light blue panel as in the player.
+These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) running in React at `/design`. Use “Entwurf” in the bottom left to switch screens. Its last entry, “Designsystem”, shows the shared components in their different states.
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |
@@ -11,6 +11,28 @@ Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boar
 | ![Teacher table of submissions with search and filters](screenshots/dashboard.jpg) | ![Dialog with the recording on the left and the assessment on the right](screenshots/assessment.jpg) |
 
 Screenshots taken at 1280 × 800. Video stills: „SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Student names and four of the five story titles in the table are invented.
+
+## Three directions for listening
+
+I used deliberately different AI prompts to generate three takes on the same listening screen. Calm classic put familiar playback controls in a compact toolbar. Leseecke framed the story in dark blue and gave listening and reading aloud separate panels. The third, **Toy console**, reminded me of a toy with chunky keys that invite you to press them. For children aged 6 to 10, I thought that made the player more fun to explore. That’s the one I picked.
+
+I used [Paraframe](https://paraframe.app/), an AI design tool, to try different arrangements of the controls and refine the colors.
+
+![Three concepts lead to Toy console in Onilo’s colors. Hovering over the timeline previews a section. Pressing “Mehr” opens volume and speed settings. The central button records, stops and plays back a take.](screenshots/design-process.png)
+
+*The four mockups use the same SDG 13 frame at 2:58 for comparison. I adjusted the titles, times and timeline positions. The chapter counts are examples. The final diagram uses screenshots of the React player.*
+
+### Adapting Toy console to the brief
+
+I kept the raised keys, switched the cream background to Onilo’s light blue and used a darker blue for [contrast](#tokens). I moved the choice between listening and reading aloud into the header. That freed up space below the video for the chapter title and playback controls.
+
+The first timeline had six numbered stops. The example story has 46 sections. I tried smaller marks and a thumbnail so children could recognize a page before jumping to it, even without a section title.
+
+### Refining the design across player states
+
+I worked through listening, recording and reviewing a take together. The story stays in place while the controls change to match what the child can do next. I replaced the mode switch with a central microphone labeled “Vorlesen und aufnehmen”. The same button stops the recording and then plays it back.
+
+Once I could switch between all three states, I adjusted the key widths and gaps to fit the German labels. The recording timer and microphone level now take up exactly the space of the three playback keys, so the controls around them stay put.
 
 ## Visual direction
 
