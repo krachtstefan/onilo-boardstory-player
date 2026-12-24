@@ -1,11 +1,16 @@
-import "@vidstack/react/player/styles/default/theme.css";
-import "@vidstack/react/player/styles/default/layouts/video.css";
+import "../player/default-layout.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { MediaPlayer, MediaProvider } from "@vidstack/react";
 import { DefaultVideoLayout, defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
+import { StoryCredit } from "../components/story-credit";
 import { exampleStory } from "../example-story";
+import { playbackSpeeds } from "../playback-speed";
+import { playerShortcuts } from "../player/player-shortcuts";
 
 export const Route = createFileRoute("/player")({ component: Player });
+
+// Vidstack derives the slider minimum, maximum and step from ascending rates.
+const speeds = playbackSpeeds.map(({ value }) => value).toSorted((a, b) => a - b);
 
 function Player() {
   return (
@@ -14,15 +19,12 @@ function Player() {
       <MediaPlayer
         title={exampleStory.title}
         src={{ src: exampleStory.videoUrl, type: "video/mp4" }}
+        keyShortcuts={playerShortcuts}
       >
         <MediaProvider />
-        <DefaultVideoLayout icons={defaultLayoutIcons} />
+        <DefaultVideoLayout icons={defaultLayoutIcons} playbackRates={speeds} />
       </MediaPlayer>
-      <p>
-        „{exampleStory.title}“ · Onilo · Illustration: Blue Carrot ·{" "}
-        <a href={exampleStory.pageUrl}>digital-esd.eu</a> ·{" "}
-        <a href={exampleStory.licenseUrl}>CC BY-NC-SA 4.0</a>
-      </p>
+      <StoryCredit />
     </main>
   );
 }

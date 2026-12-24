@@ -31,3 +31,6 @@ jobs:
       - run: vp exec knip
       - run: vp test
       - run: vp build
+
+      # axe on every page of the build, in the runner's own Chrome.
+      - run: vp exec playwright test

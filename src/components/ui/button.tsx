@@ -1,0 +1,43 @@
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
+
+const disabledBox = "disabled:border-disabled-border disabled:bg-disabled";
+
+// 40px controls carry a transparent margin, so the pointer target still reaches 48px.
+const buttonVariants = cva(
+  "relative inline-flex shrink-0 items-center justify-center rounded-md border whitespace-nowrap transition-colors after:absolute after:-inset-y-[5px] after:inset-x-0 disabled:cursor-not-allowed disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 disabled:[&_svg]:text-disabled-icon",
+  {
+    variants: {
+      variant: {
+        default: `border-primary bg-primary text-primary-foreground hover:bg-primary-hover ${disabledBox}`,
+        outline: `border-input bg-card text-foreground hover:bg-accent ${disabledBox}`,
+        ghost: "border-transparent text-primary hover:bg-accent disabled:bg-transparent",
+        destructive: `border-destructive bg-card text-destructive hover:bg-destructive-soft ${disabledBox}`,
+      },
+      size: {
+        default: "h-10 gap-2 px-4 type-action [&_svg]:size-4.5",
+        compact: "h-10 gap-2 px-3 type-action [&_svg]:size-4.5",
+        // For table rows. Its own target is only 40px high, so let the whole row open it.
+        sm: "h-8 px-2.5 type-small-strong",
+        icon: "size-10 after:-inset-x-[5px] [&_svg]:size-5",
+      },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  },
+);
+
+export function Button({
+  className,
+  variant,
+  size,
+  ...props
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  );
+}

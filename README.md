@@ -1,8 +1,8 @@
 # Onilo Boardstory Player
 
-A desktop prototype for reading practice in primary school. A teacher prepares a video and marks chapters. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
+A desktop prototype for reading practice in primary school. A teacher prepares a video and divides it into sections. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: unstyled demo, 22 December 2026.** The [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) adds the four routes and plays the example story. The design phase starts once the PR preview and production at [boardstory.stefan.wtf](https://boardstory.stefan.wtf) both work.
+**Status: design phase, 23 December 2026.** `/design` shows the five approved screens with real playback. Recording and submissions are simulated. The [design notes](docs/design.md) have screenshots, decisions and open points. The other routes are still the plain demo from the [deployment](https://github.com/krachtstefan/onilo-boardstory-player/issues/2).
 
 ## Roadmap and original estimate
 
@@ -12,10 +12,10 @@ Three eight-hour days. Estimates include feature tests, documentation and PR rev
 | --- | --- | ---: | ---: |
 | [1](https://github.com/krachtstefan/onilo-boardstory-player/issues/1) | Reviewable plan, estimate and diagrams before implementation | 1.5 | 1.5 |
 | [2](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) | Playable Vidstack demo on Vercel with CI and PR previews | 2.5 | 1 |
-| [3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) | Player mockups and visual direction for children and teachers | 2 | |
+| [3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) | Player mockups and visual direction for children and teachers | 2 | 5 |
 | [4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) | German starting page with shared controls and navigation | 0.5 | |
-| [5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) | Select a local video, add chapters and reopen it | 2.5 | |
-| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and chapter controls | 2.5 | |
+| [5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) | Select a local video, add sections and reopen it | 2.5 | |
+| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | |
 | [7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) | Record, replay and submit a passage | 4 | |
 | [8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) | Listen to submissions and save assessments | 2 | |
 | [9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) | Verified classroom workflow and regression tests | 1.5 | |
@@ -43,7 +43,9 @@ Onilo requested a browser-only prototype. Use the same browser profile, device a
 
 ### Accessibility and design
 
-The player should keep the video in focus for children aged 6 to 10. Large controls stay in predictable positions. Teachers get denser views for editing and assessment. Both use the Onilo palette with contrast checked for each use. The [accessibility plan](docs/accessibility.md) defines acceptance checks from the first UI PR.
+I chose [Toy console](docs/design.md#three-directions-for-listening) because its big, raised keys look fun to press. That felt like a good fit for children aged 6 to 10. I refined the controls in [Paraframe](https://paraframe.app/), an AI design tool, and adapted the colors to Onilo’s palette. Teachers get a denser layout for comparing submissions.
+
+Open the [design system](https://boardstory.stefan.wtf/design?screen=design-system) to see the controls and their states. On a PR preview or local build, use `/design?screen=design-system`. The [color and contrast tables](docs/design.md#tokens) and [accessibility checks](docs/accessibility.md) stay in the repo after the temporary route goes away.
 
 ### Technology choices
 
@@ -51,12 +53,20 @@ The player should keep the video in focus for children aged 6 to 10. Large contr
 | --- | --- |
 | React, strict TypeScript and TanStack Start in SPA mode | The player depends on browser media APIs. A shared HTML shell and route splitting let students open the player without fetching the editor UI. |
 | Vidstack and browser-native video playback | Vidstack provides media state and accessible control primitives we can style. Start with MP4 containing H.264 video and AAC audio for desktop compatibility. Probe actual playback before accepting a file. |
-| Authored cue points | Previous and Next follow story boundaries. Keep both disabled on unchaptered videos. The timeline always supports arbitrary seeking outside recording. |
+| Authored cue points | “Zurück” and “Vor” jump to section starts. The example marks each new screen of reading text so a child can repeat it without hunting on the timeline. Teachers can also mark longer sections. Keep both buttons disabled without sections. The timeline supports free seeking outside recording. |
 | MediaRecorder and a React reducer | Capture microphone audio locally. Explicit recording transitions make interrupted and failed attempts testable. Vidstack owns playback state. |
 | Dexie and IndexedDB | Keep submitted audio and videos on the device. Query the dashboard separately from media bytes. [Decision and trade-offs](docs/adr/0001-local-first-persistence.md). |
 | Tailwind CSS, shadcn/ui with Base UI and Lucide | Shared tokens and customizable primitives let us size and label controls for children. Vidstack handles media-specific interactions. |
 | i18next and react-i18next | One eagerly loaded German catalogue keeps visible copy and accessible names together. |
 | Pinned pnpm, Vite+, Oxlint, Oxfmt and Knip | Reproducible installs and fast checks for formatting, accessibility, unused code and dependencies. Fall back to standalone Vite, Oxlint and Oxfmt if Vite+ blocks deployment for 30 minutes. |
+
+### Section navigation
+
+“Zurück” lets a child repeat the current screen with one press. Once three seconds of story time have elapsed in the section, it restarts that section. Before that point, it jumps to the previous section, or to the beginning of the story in the first section. The threshold uses the video timeline at both playback speeds.
+
+“Vor” jumps to the next section. Disable “Zurück” at the beginning of the story and “Vor” in the last section. In stories without sections, both stay visible but disabled. During recording, the microphone level and the elapsed time take their place.
+
+A section can have a title. The title stays above the video until the next titled section starts, so a longer chapter can contain several untitled sections.
 
 ## Development
 
@@ -70,6 +80,7 @@ pnpm knip         # Unused files, exports and dependencies
 pnpm test         # Vitest
 pnpm build        # SPA shell and assets in dist/client
 pnpm preview      # Serve the build locally
+pnpm test:a11y    # axe on every page, in your installed Chrome. Starts the dev server if needed
 ```
 
 Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with the `*.vercel.app` alias as a fallback. Every PR gets a Vercel preview. Vercel serves `dist/client` and rewrites every path without a matching file to `_shell.html`, so deep links and refreshes work. Missing files under `/assets/` still return 404. It needs `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment variables to install with the pinned pnpm 12; without it, Vercel picks pnpm 9 or 10 from the lockfile. Vercel reads only `engines.node`, so it uses its current Node 24 release, which can differ from CI's 24.22.1 in the patch version.
@@ -86,7 +97,7 @@ The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](htt
 
 ## Verification and delivery
 
-GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests and build. Vitest will cover chapter boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright with axe will exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
+GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright runs axe on every page and the main states of the build at four window sizes, and fails on any violation. Add new pages and states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts). Vitest will cover section boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright will also exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
 
 Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
 
@@ -99,7 +110,3 @@ The assignment brief defines what to build. Onilo supplied its color guide and t
 - [Assignment brief](docs/assignment.pdf)
 - [Onilo color guide](docs/reference/Designgrundlagen_Onilo.pdf)
 - [Onilo tech stack](docs/reference/Onilo%20Techstack.jpeg)
-
-## Credits
-
-„SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Onilo approved its use in this prototype ([scope](docs/scope.md)).

@@ -6,3 +6,5 @@ dist
 .tanstack
 .vercel
 .vitest/
+test-results/
+playwright-report/
