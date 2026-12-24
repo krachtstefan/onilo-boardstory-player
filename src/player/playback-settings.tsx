@@ -1,6 +1,8 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { Radio } from "@base-ui/react/radio";
 import { LockIcon, SlidersHorizontalIcon } from "lucide-react";
-import type { RefObject } from "react";
+import { type RefObject, useId } from "react";
 import { type PlaybackSpeed, playbackSpeeds, speedLabel } from "./playback-speed";
 import { PlayerKey } from "./player-key";
 import { VolumeSlider } from "./volume-slider";
@@ -18,6 +20,7 @@ export function PlaybackSettings({
   /** An element inside the player. A popover on the body would be invisible in fullscreen. */
   container: RefObject<HTMLElement | null>;
 }) {
+  const speedLabelId = useId();
   const locked = !onSpeedChange;
   return (
     <Popover onOpenChange={onOpenChange}>
@@ -32,31 +35,32 @@ export function PlaybackSettings({
       >
         <span aria-hidden="true">Lautstärke</span>
         <VolumeSlider className="mb-1.5" />
-        {/* Separate buttons, not radios: children shouldn't have to know about the arrow keys. */}
-        <fieldset disabled={locked}>
-          <legend className="flex items-center gap-1.5">
-            Wiedergabetempo
-            {locked && (
-              <>
-                <LockIcon aria-hidden="true" className="size-4.5 text-primary" />
-                <span className="sr-only">gesperrt</span>
-              </>
-            )}
-          </legend>
-          <div className="mt-1.5 flex rounded-lg border-2 border-primary p-0.5">
-            {playbackSpeeds.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={value === speed}
-                onClick={() => onSpeedChange?.(value)}
-                className="h-12 flex-auto rounded-md px-2 not-aria-pressed:enabled:hover:bg-accent-strong not-aria-pressed:disabled:text-disabled-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:cursor-not-allowed"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <span id={speedLabelId} className="flex items-center gap-1.5">
+          Wiedergabetempo
+          {locked && (
+            <>
+              <LockIcon aria-hidden="true" className="size-4.5 text-primary" />
+              <span className="sr-only">gesperrt</span>
+            </>
+          )}
+        </span>
+        <RadioGroup
+          aria-labelledby={speedLabelId}
+          value={speed}
+          disabled={locked}
+          onValueChange={(value) => onSpeedChange?.(value)}
+          className="mt-1.5 flex rounded-lg border-2 border-primary p-0.5"
+        >
+          {playbackSpeeds.map(({ value, label }) => (
+            <Radio.Root
+              key={value}
+              value={value}
+              className="flex h-12 flex-auto cursor-pointer items-center justify-center rounded-md px-2 data-checked:bg-primary data-checked:text-primary-foreground data-disabled:cursor-not-allowed data-disabled:not-data-checked:text-disabled-foreground"
+            >
+              {label}
+            </Radio.Root>
+          ))}
+        </RadioGroup>
       </PopoverContent>
     </Popover>
   );
