@@ -79,7 +79,7 @@ pnpm check        # Formatting, lint including jsx-a11y, and strict types
 pnpm knip         # Unused files, exports and dependencies
 pnpm test         # Vitest
 pnpm build        # SPA shell and assets in dist/client
-pnpm preview      # Serve the build locally, rendering each page on the server
+pnpm preview      # Serve the build locally through TanStack Start
 pnpm test:a11y    # Build, then run all Playwright tests, including axe, in your installed Chrome
 ```
 
@@ -97,7 +97,7 @@ The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](htt
 
 ## Verification and delivery
 
-GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright tests the files in `dist/client` with the rewrite from `vercel.json`, both locally and in CI, because `pnpm preview` hides errors that only occur with the static shell. It uses port 4173 and never reuses a running server. It runs axe on every page and the main states at four window sizes, and fails on any violation. It also fails on any uncaught error while a page loads, and if a slow page change blanks the screen. Add new pages and states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts), and new pages to [`e2e/page-errors.spec.ts`](e2e/page-errors.spec.ts) too. Vitest will cover section boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright will also exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
+GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright serves `dist/client` with the rewrite from `vercel.json` so local and CI tests exercise the same static shell as Vercel. It uses port 4173 and never reuses a running server. It runs axe on every page and the main states at four window sizes, checks for uncaught errors until each page is ready, and checks that the current page is still visible after holding up the next page for two seconds. Add new pages to [`e2e/pages.ts`](e2e/pages.ts) and additional accessibility states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts). Vitest will cover section boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright will also exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
 
 Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
 

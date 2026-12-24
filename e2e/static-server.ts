@@ -2,8 +2,7 @@ import process from "node:process";
 import { preview } from "vite-plus";
 import vercel from "../vercel.json" with { type: "json" };
 
-// `pnpm preview` renders each page on the server, which Vercel doesn't do. This serves the files
-// in the output directory as they are and applies the rewrites from vercel.json to other paths.
+// Serve the build files directly, as Vercel does, and apply its rewrites to other paths.
 const rewrites = vercel.rewrites.map(({ source, destination }) => ({
   source: new RegExp(`^${source}$`),
   destination,
