@@ -197,6 +197,10 @@
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Headings get the focus after navigation. The ring should hug the words, not the whole line. */
+  h1:focus-visible {
+    width: fit-content;
+  }
   button:not(:disabled, [aria-disabled="true"]) {
     cursor: pointer;
   }

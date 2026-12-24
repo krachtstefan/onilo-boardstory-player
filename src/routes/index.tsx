@@ -18,8 +18,8 @@ function Home() {
       <header>
         <OniloLogo />
       </header>
-      <main>
-        <h1 className="mt-5 mb-4 type-headline text-primary">{t("home.headline")}</h1>
+      <main className="mt-5">
+        <h1 className="mb-4 type-headline text-primary">{t("home.headline")}</h1>
         <StoryCard />
         <div className="mt-4 type-small text-muted-foreground">
           <StoryCredit />
