@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { type Page, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { type PageCase, heading, pages, videoReady } from "./pages";
 
 // The last size is what 200% zoom leaves of a 1280 × 800 window.
 const sizes = [
@@ -9,27 +10,8 @@ const sizes = [
   { width: 640, height: 400 },
 ];
 
-const heading = (name: string | RegExp) => (page: Page) =>
-  expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-
-const videoReady = (page: Page) =>
-  page.waitForFunction(() => {
-    const video = document.querySelector("video");
-    return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking;
-  });
-
-/** Every page and state to check. `ready` brings the page there and waits until it shows. */
-const states: { name: string; path: string; ready: (page: Page) => Promise<unknown> }[] = [
-  { name: "home", path: "/", ready: heading(/./) },
-  { name: "editor", path: "/editor", ready: heading(/./) },
-  { name: "recordings", path: "/recordings", ready: heading(/./) },
-  { name: "player", path: "/player", ready: videoReady },
-  {
-    name: "unknown address",
-    path: "/gibt-es-nicht",
-    ready: heading("Diese Seite gibt es nicht."),
-  },
-  { name: "listening", path: "/design?screen=listening", ready: videoReady },
+const states: PageCase[] = [
+  ...pages,
   {
     name: "listening with “Mehr” open",
     path: "/design?screen=listening",

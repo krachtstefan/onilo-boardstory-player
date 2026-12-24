@@ -18,6 +18,6 @@ Target WCAG 2.2 AA for the interface. Check the actual experience of children ag
 
 ## Integrated review
 
-`pnpm test:a11y` runs axe on all routes and design screens, and CI repeats it on every PR. Add recording review, permission errors and assessment once they work in the real routes. axe can't judge whether a name makes sense or how a page works with a keyboard or screen reader. Manually complete the keyboard journey and test names, sliders, focus and status announcements with a desktop screen reader. Check readability against light and dark scenes. Document browser, assistive technology, findings and remaining gaps in the verification issue.
+`pnpm test:a11y` builds the app and runs axe on all routes and design screens, using the same static files and rewrite as Vercel. CI repeats it on every PR. Add recording review, permission errors and assessment once they work in the real routes. axe can't judge whether a name makes sense or how a page works with a keyboard or screen reader. Manually complete the keyboard journey and test names, sliders, focus and status announcements with a desktop screen reader. Check readability against light and dark scenes. Document browser, assistive technology, findings and remaining gaps in the verification issue.
 
 Reading text embedded in a video is unavailable to screen readers and may omit dialogue or sound cues. Check the example separately for captions and other alternatives. Document the limits of user-supplied media.

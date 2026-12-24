@@ -1,4 +1,4 @@
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import { ClientOnly, HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import favicon from "@/assets/favicon.svg";
 import { UnknownAddress } from "@/components/unknown-address";
@@ -30,7 +30,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        {/* _shell.html is empty, so React's first render has to be empty too. If the page's code
+            has already loaded, React would otherwise render the page and fail with error #418. */}
+        <ClientOnly>{children}</ClientOnly>
         <Scripts />
       </body>
     </html>
