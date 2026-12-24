@@ -1,4 +1,4 @@
-import { ComponentsScreen } from "@/design/components-screen";
+import { DesignSystemScreen } from "@/design/design-system-screen";
 import { ScreenSwitcher } from "@/design/screen-switcher";
 import { type Screen, screens } from "@/design/screens";
 import { StudentScreen } from "@/design/student-screen";
@@ -28,8 +28,8 @@ function Design() {
   );
   return (
     <>
-      {screen === "components" ? (
-        <ComponentsScreen />
+      {screen === "design-system" ? (
+        <DesignSystemScreen />
       ) : screen === "dashboard" || screen === "assessment" ? (
         <TeacherScreen
           {...submissions}

@@ -5,7 +5,7 @@ export const screens = [
   { id: "review", label: "Anhören" },
   { id: "dashboard", label: "Aufnahmen" },
   { id: "assessment", label: "Bewertung" },
-  { id: "components", label: "Bausteine" },
+  { id: "design-system", label: "Designsystem" },
 ] as const;
 
 export type Screen = (typeof screens)[number]["id"];

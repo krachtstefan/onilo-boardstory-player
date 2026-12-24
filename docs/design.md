@@ -1,6 +1,6 @@
 # Player and teacher design
 
-Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3), built in React on a temporary `/design` route. The approved mockups live on the Onilo board in Paraframe. The small “Entwurf” menu in the bottom left corner switches between the screens and goes away with the route. Its last entry, “Bausteine”, lists the shared parts in all their states, with a proposal for hover and press at the top.
+Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3), built in React on a temporary `/design` route. The approved mockups live on the Onilo board in Paraframe. The small “Entwurf” menu in the bottom left corner switches between the screens and goes away with the route. Its last entry, “Designsystem”, lists the shared parts in all their states.
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 ## Decisions
 
 - **One round button carries the current step.** It records, stops, then plays the recording. Red appears only on recording and deleting.
+- **Raised controls sink when pressed** and spring back. “Ton aus” and “Vollbild” stay down while they are on, “Mehr” while its popover is open, and all three turn blue. Under the mouse, white faces turn light blue and colored ones get darker. [`raised.ts`](../src/player/raised.ts) holds this look for the keys, the round button and “Startseite”.
 - **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
 - **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
 - **The heading above the video is the chapter title** and stays until the next titled section. Before the first title it reads “Abschnitt 3 von 46”.
@@ -55,7 +56,8 @@ Children get large raised keys with an icon and a word. The hard edge under each
 | Recording red on white / on page | 5.21 / 4.89 | 3 |
 | Delete red on page | 8.18 | 4.5 |
 | Input border on white / on page | 3.55 / 3.33 | 3 |
-| Primary icon on honey (“Abgeben”) | 3.58 | 3 |
+| Primary icon on honey (“Abgeben”) / under the mouse | 3.58 / 3.12 | 3 |
+| Primary / recording red on a light blue face under the mouse | 4.92 / 4.46 | 3 |
 | Timeline progress on white | 3.15 | 3 |
 | Unplayed waveform on white | 3.21 | 3 |
 | Border of “Offen” on white | 3.05 | 3 |
@@ -116,6 +118,7 @@ What got in the way, and where the workaround lives:
 - Near the ends of the timeline the preview card stops at the panel's edge while its arrow follows the pointer. The volume grip also stays inside its track.
 - The current chapter keeps its yellow while the pointer previews it.
 - “Ton aus” appears pressed during recording, because the sound is off.
+- “Mehr” sinks while its popover is open. The mockup only colors it.
 - “Wiedergabetempo” replaces “Abspieltempo” and “Tempo” everywhere.
 - *Mutmurmeln* isn't cleared for this prototype, so the screens show the SDG 13 story.
 - The logo in the teacher view isn't a link. “Startseite” sits right below it.

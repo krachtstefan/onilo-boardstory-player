@@ -39,23 +39,19 @@ import {
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { microphoneLevels, voiceLevels } from "./fixtures";
-import { KeyFeedback } from "./key-feedback";
 
-/** Every shared part in every state, to inspect the design system. Goes away with the route. */
-export function ComponentsScreen() {
+/** Every shared part in every state. Goes away with the design route. */
+export function DesignSystemScreen() {
   return (
     <main className="mx-auto flex max-w-300 flex-col gap-5 px-4 py-6 min-[1201px]:pl-36">
       <header>
         <OniloLogo />
-        <h1 className="mt-4 type-heading text-primary">Bausteine</h1>
+        <h1 className="mt-4 type-heading text-primary">Designsystem</h1>
         <p className="text-muted-foreground">
-          Alle gemeinsamen Teile mit ihren Zuständen. Hover und Fokus zeigen sich mit Maus und
-          Tabulatortaste.
+          Alle gemeinsamen Teile mit ihren Zuständen. Hover, Klick und Fokus zeigen sich mit Maus
+          und Tabulatortaste.
         </p>
       </header>
-      <Section title="Vorschlag: Tasten reagieren auf Maus und Klick" surface="player">
-        <KeyFeedback />
-      </Section>
       <PlayerKeyStates />
       <PlayerParts />
       <TeacherButtons />
@@ -157,7 +153,7 @@ function PlayerKeyStates() {
                 className="[&>span]:outline-3 [&>span]:outline-offset-4 [&>span]:outline-ring"
               />
             </Sample>
-            <Sample label="Eingerastet">
+            <Sample label="Eingeschaltet">
               <PlayerKey icon={muteIcon} label="Ton aus" aria-pressed />
             </Sample>
             <Sample label="Geöffnet">
@@ -464,6 +460,7 @@ const colors = {
     "record",
     "record-depth",
     "submit",
+    "submit-hover",
     "wave-idle",
   ],
   Lehrkräfte: ["row-hover", "pending", "pending-border"],
