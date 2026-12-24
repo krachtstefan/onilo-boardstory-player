@@ -2,9 +2,11 @@ import { OniloLogo } from "@/components/onilo-logo";
 import { type Story, type StoryPosition, positionAt } from "@/sections";
 import { Link } from "@tanstack/react-router";
 import { useMediaState } from "@vidstack/react";
+import { cn } from "cn";
 import { HouseIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PlaybackPolicy } from "./playback-policy";
+import { raised } from "./raised";
 import { StoryPlayer, StoryVideo } from "./story-player";
 
 /**
@@ -28,10 +30,12 @@ export function PlayerFrame({
         <OniloLogo />
         <Link
           to="/"
-          className="flex h-12 items-center gap-2 rounded-lg border-2 border-primary bg-card pr-3 pl-2.5 type-control whitespace-nowrap shadow-key"
+          className="group/raised type-control whitespace-nowrap focus-visible:outline-none"
         >
-          <HouseIcon aria-hidden="true" className="size-5.5 text-primary" />
-          Startseite
+          <span className={cn(raised(), "gap-2 pr-3 pl-2.5")}>
+            <HouseIcon aria-hidden="true" className="size-5.5" />
+            <span className="text-foreground">Startseite</span>
+          </span>
         </Link>
       </header>
       {/* As large as the window allows with the controls in view, but never too narrow for them. */}

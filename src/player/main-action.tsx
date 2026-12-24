@@ -1,29 +1,30 @@
 import { cn } from "cn";
 import { MicIcon, PauseIcon, PlayIcon } from "lucide-react";
 import type { Ref } from "react";
+import { raised } from "./raised";
 
 const actions = {
   record: {
-    disc: "border-2 border-primary bg-card text-record shadow-key group-hover/action:text-record-depth",
+    tone: "record",
     icon: <MicIcon className="size-10.5 [&_rect]:fill-current" />,
   },
   stop: {
-    disc: "border-4 border-record bg-card shadow-key-record",
+    tone: "stop",
     icon: (
-      <span className="flex size-15.5 items-center justify-center rounded-full bg-record group-hover/action:bg-record-depth">
+      <span className="flex size-15.5 items-center justify-center rounded-full bg-record raised-hover:bg-record-depth">
         <span className="size-6.5 rounded-[5px] bg-card" />
       </span>
     ),
   },
   play: {
-    disc: "bg-primary text-primary-foreground shadow-key group-hover/action:bg-primary-hover",
+    tone: "primary",
     icon: <PlayIcon className="ml-1 size-10 fill-current" />,
   },
   pause: {
-    disc: "bg-primary text-primary-foreground shadow-key group-hover/action:bg-primary-hover",
+    tone: "primary",
     icon: <PauseIcon className="size-10 fill-current" />,
   },
-};
+} as const;
 
 /**
  * The one next step, always in the same place. Keep a single instance mounted while the action
@@ -40,21 +41,15 @@ export function MainAction({
   onClick: () => void;
   ref?: Ref<HTMLButtonElement>;
 }) {
-  const { disc, icon } = actions[action];
+  const { tone, icon } = actions[action];
   return (
     <button
       ref={ref}
       type="button"
       onClick={onClick}
-      className="group/action flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none"
+      className="group/raised flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-20 items-center justify-center rounded-full group-focus-visible/action:outline-3 group-focus-visible/action:outline-offset-4 group-focus-visible/action:outline-ring",
-          disc,
-        )}
-      >
+      <span aria-hidden="true" className={cn(raised({ shape: "disc", tone }))}>
         {icon}
       </span>
       {label}

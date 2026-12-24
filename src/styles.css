@@ -53,6 +53,7 @@
   --record: #d3222a;
   --record-depth: #96141b;
   --submit: var(--honey);
+  --submit-hover: #f2b50c;
   --wave-idle: #6b96a6;
 
   /* Teacher view */
@@ -96,6 +97,7 @@
   --color-record: var(--record);
   --color-record-depth: var(--record-depth);
   --color-submit: var(--submit);
+  --color-submit-hover: var(--submit-hover);
   --color-wave-idle: var(--wave-idle);
   --color-row-hover: var(--row-hover);
   --color-pending: var(--pending);
@@ -121,6 +123,20 @@
   --shadow-frame: 0 6px 0 var(--border);
   --shadow-dialog: 0 12px 32px rgb(18 52 66 / 20%);
 }
+
+/*
+ * States of a raised control (src/player/raised.ts), for the face inside `group/raised`. Later ones
+ * win: a control that is on keeps its colour under the mouse. Disabled controls don't react.
+ */
+@custom-variant raised-hover {
+  @media (hover: hover) {
+    &:is(:where(.group\/raised):not([data-disabled]):hover *) {
+      @slot;
+    }
+  }
+}
+@custom-variant raised-down (&:is(:where(.group\/raised):not([data-disabled]):is(:active, [aria-pressed="true"], [aria-expanded="true"]) *));
+@custom-variant raised-on (&:is(:where(.group\/raised):not([data-disabled]):is([aria-pressed="true"], [aria-expanded="true"]) *));
 
 /* Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above. */
 @utility type-title {
