@@ -1,4 +1,9 @@
-import { MediaPlayer, type MediaPlayerInstance, MediaProvider } from "@vidstack/react";
+import {
+  MediaPlayer,
+  type MediaPlayerInstance,
+  MediaProvider,
+  type MediaSeekedEvent,
+} from "@vidstack/react";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { type PlaybackPolicy, playbackProps } from "./playback-policy";
@@ -10,6 +15,15 @@ import { playerShortcuts } from "./player-shortcuts";
  */
 function keepControls(player: MediaPlayerInstance | null) {
   if (player) player.controls.canIdle = false;
+}
+
+/**
+ * Vidstack 1.15.7 reports the end as the position while a video counts as ended, and checks that
+ * same position to see whether a seek has left the end. So it would stay there until playback.
+ */
+function leaveEnd(time: number, { target: player }: MediaSeekedEvent) {
+  const { ended, duration } = player.$state;
+  if (ended() && time < duration() - 0.1) ended.set(false);
 }
 
 /** Vidstack's player with what every screen here needs: steady controls and room for them. */
@@ -31,6 +45,7 @@ export function StoryPlayer({
   return (
     <MediaPlayer
       ref={keepControls}
+      onSeeked={leaveEnd}
       title={title}
       keyShortcuts={playerShortcuts}
       {...playbackProps(policy, settingsOpen)}

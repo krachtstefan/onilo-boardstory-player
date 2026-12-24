@@ -116,6 +116,7 @@ What got in the way, and where the workaround lives:
 - `playback-policy.ts` supplies request handlers from the first render, before Vidstack registers its own. Media Session requests aren't cancelable, so blocked requests also stop before reaching Vidstack's listener.
 - A pause event that arrives during a seek gets dropped, and a paused video then counts as playing. `pauseAndSeek` waits for the pause.
 - After two seconds of playback, idle controls hide and lose focus. `story-player.tsx` turns that off.
+- After the video ends, a seek leaves the reported position at the end until playback starts. `story-player.tsx` clears the ended state.
 - `clipStartTime` and `clipEndTime` reload the video and count in story time, which is wrong at 0.75×. `use-passage-playback.ts` keeps the whole video and converts the times.
 - The default theme has no cascade layer and overrides Tailwind. `/player` still uses it, so `default-layout.css` puts it in a layer.
 - The timeline preview streams a second copy of the video. It loads on first use. Small thumbnails would be cheaper if #6 has time.
