@@ -17,6 +17,7 @@ import { PlaybackSettings } from "@/player/playback-settings";
 import type { PlaybackSpeed } from "@/player/playback-speed";
 import { PlayerKey } from "@/player/player-key";
 import { RecordingStatus } from "@/player/recording-status";
+import { TransportKeys } from "@/player/transport-keys";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
 import { StoryTimeline } from "@/player/story-timeline";
@@ -242,6 +243,9 @@ function MediaParts({
         </Sample>
         <Sample label="StoryTimeline ohne Abschnitte">
           <StoryTimeline readOnly position={positionAt([], 120, duration)} videoUrl={videoUrl} />
+        </Sample>
+        <Sample label="TransportKeys ohne Abschnitte">
+          <TransportKeys position={positionAt([], currentTime, duration)} />
         </Sample>
         <Sample label="RecordingTimeline">
           <RecordingTimeline

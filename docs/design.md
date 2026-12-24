@@ -122,6 +122,6 @@ What got in the way, and where the workaround lives:
 
 ## Checked and not checked
 
-Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 × 768 and 1440 × 900. Playback, locks, keyboard use, focus and fullscreen were tested there. The screens also load and the video plays in Playwright's WebKit 27.2, which is close to Safari but isn't Safari. axe reports no violations on any of the five.
+Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 × 768 and 1440 × 900. Playback, locks, keyboard use, focus and fullscreen were tested there. The screens also load and the video plays in Playwright's WebKit 27.2. The maintainer confirmed that Safari and 200% browser zoom work. axe reports no violations on any of the five.
 
-Still open for #7 to #9: Safari itself, a screen reader, the browser's own zoom, hardware media keys, and anything with a real microphone.
+Still open for #7 to #9: a screen reader, hardware media keys and a real microphone.
