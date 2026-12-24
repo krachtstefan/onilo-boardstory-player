@@ -55,6 +55,14 @@ const states: { name: string; path: string; ready: (page: Page) => Promise<unkno
     path: "/design?screen=design-system",
     ready: heading("Designsystem"),
   },
+  {
+    name: "design system with the example dialog open",
+    path: "/design?screen=design-system",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Dialog öffnen" }).click();
+      await expect(page.getByRole("dialog", { name: "Beispiel" })).toBeVisible();
+    },
+  },
 ];
 
 for (const { name, path, ready } of states) {
