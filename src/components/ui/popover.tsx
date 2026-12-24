@@ -31,8 +31,8 @@ export function PopoverContent({
           {...props}
         >
           {children}
-          {/* Sits below the 3px border and the 4px shadow */}
-          <PopoverPrimitive.Arrow className="-bottom-4 border-9 border-b-0 border-transparent border-t-primary" />
+          {/* Measured from the outer edge. Overlaps the 4px shadow by 1px, so no gap can show. */}
+          <PopoverPrimitive.Arrow className="-bottom-3 border-9 border-b-0 border-transparent border-t-primary" />
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
