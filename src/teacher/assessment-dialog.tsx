@@ -28,9 +28,8 @@ import {
 
 type AssessmentDialogProps = {
   submission: Submission;
-  videoUrl: string;
-  levels: readonly number[];
   onSave: (assessment: Assessment) => void;
+  onDelete: () => void;
 };
 
 /** Listen to one submission and assess it. Closing without saving drops the changes. */
@@ -61,16 +60,14 @@ export function AssessmentDialog({
 
 function DialogForm({
   submission,
-  videoUrl,
-  levels,
   onSave,
+  onDelete,
   playButton,
 }: AssessmentDialogProps & { playButton: ComponentProps<typeof SubmissionPlayer>["playRef"] }) {
-  const { avatar, story, passage, passageLabel, assessment } = submission;
+  const { avatar, story, passage, passageLabel, levels, assessment } = submission;
   const [level, setLevel] = useState<AssessmentLevel | null>(assessment?.level ?? null);
   const [note, setNote] = useState(assessment?.note ?? "");
   const [missingLevel, setMissingLevel] = useState(false);
-  const [deleteNote, setDeleteNote] = useState("");
   const id = useId();
   const levelGroup = useRef<HTMLDivElement>(null);
   const { date, time } = recordedOn(submission);
@@ -91,7 +88,7 @@ function DialogForm({
         <div className="max-[960px]:min-w-0 max-[960px]:flex-1">
           <DialogTitle>{recordingTitle(submission)}</DialogTitle>
           <DialogDescription className="font-extrabold text-primary italic">
-            {story}
+            {story.title}
           </DialogDescription>
         </div>
         <dl className="mr-5 ml-auto flex gap-7 max-[960px]:order-1 max-[960px]:mx-0 max-[960px]:w-full max-[960px]:flex-wrap max-[960px]:gap-y-1.5">
@@ -117,8 +114,8 @@ function DialogForm({
       <div className="grid min-h-0 grid-cols-[minmax(0,660fr)_minmax(280px,340fr)] gap-8 overflow-auto px-6 py-5 max-[799px]:grid-cols-1 max-[799px]:gap-6 [@media(max-height:480px)]:shrink-0 [@media(max-height:480px)]:overflow-visible">
         <div className="self-start">
           <SubmissionPlayer
-            title={story}
-            videoUrl={videoUrl}
+            title={story.title}
+            videoUrl={story.videoUrl}
             passage={passage}
             levels={levels}
             playRef={playButton}
@@ -187,14 +184,10 @@ function DialogForm({
         </form>
       </div>
       <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-divider px-6 py-4">
-        <Button
-          variant="destructive"
-          onClick={() => setDeleteNote("Im Entwurf ohne Funktion. Das Löschen folgt mit #8.")}
-        >
+        <Button variant="destructive" className="mr-auto" onClick={onDelete}>
           <Trash2Icon />
           Aufnahme löschen
         </Button>
-        <output className="mr-auto type-small text-muted-foreground">{deleteNote}</output>
         <DialogClose render={<Button variant="outline">Abbrechen</Button>} />
         <Button type="submit" form={`${id}-form`}>
           Bewertung speichern

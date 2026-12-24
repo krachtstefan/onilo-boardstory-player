@@ -1,10 +1,9 @@
-import { exampleStory } from "@/example-story";
 import { AssessmentDialog } from "@/teacher/assessment-dialog";
 import { RecordingsTable, openButtonId } from "@/teacher/recordings-table";
 import { type Assessment, type Submission, recordingTitle } from "@/teacher/submissions";
 import { TeacherLayout } from "@/teacher/teacher-layout";
 import { useRef, useState } from "react";
-import { assessedSubmissionId, submissions as fixtures, voiceLevels } from "./fixtures";
+import { assessedSubmissionId, submissions as fixtures } from "./fixtures";
 
 /** The design route keeps assessments while the switcher visits student screens. */
 export function useDemoSubmissions() {
@@ -60,9 +59,9 @@ export function TeacherScreen({
           // A saved assessment can filter the row away.
           finalFocus={() => document.getElementById(openButtonId(selectedId)) ?? search.current}
           submission={selected}
-          videoUrl={exampleStory.videoUrl}
-          levels={voiceLevels}
           onSave={save}
+          // Does nothing until submissions are stored (#8).
+          onDelete={() => {}}
         />
       )}
     </TeacherLayout>

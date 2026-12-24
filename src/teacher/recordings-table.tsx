@@ -40,8 +40,8 @@ export function RecordingsTable({
   const change = (changed: Partial<SubmissionFilters>) => setFilters({ ...filters, ...changed });
   const visible = filterSubmissions(submissions, filters);
   const open = visible.filter(({ assessment }) => !assessment).length;
-  const stories = [...new Set(submissions.map(({ story }) => story))].toSorted((a, b) =>
-    a.localeCompare(b, "de"),
+  const stories = [...new Map(submissions.map(({ story }) => [story.id, story.title]))].toSorted(
+    ([, a], [, b]) => a.localeCompare(b, "de"),
   );
 
   return (
@@ -91,12 +91,14 @@ export function RecordingsTable({
           {(id) => (
             <NativeSelect
               id={id}
-              value={filters.story}
-              onChange={(event) => change({ story: event.target.value })}
+              value={filters.storyId}
+              onChange={(event) => change({ storyId: event.target.value })}
             >
               <option value="">Alle</option>
-              {stories.map((story) => (
-                <option key={story}>{story}</option>
+              {stories.map(([storyId, title]) => (
+                <option key={storyId} value={storyId}>
+                  {title}
+                </option>
               ))}
             </NativeSelect>
           )}
@@ -178,7 +180,7 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           )}
         </span>
       </th>
-      <td>{story}</td>
+      <td>{story.title}</td>
       <td className="tabular-nums">{passageLabel}</td>
       <td className="text-right tabular-nums">{formatTime(passageDuration(passage))} Min.</td>
       <td className="pl-2.5! tabular-nums">
@@ -194,7 +196,7 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           variant="outline"
           size="sm"
           aria-haspopup="dialog"
-          aria-label={`Öffnen: ${recordingTitle(submission)}, ${story}, ${passageLabel}, ${date}`}
+          aria-label={`Öffnen: ${recordingTitle(submission)}, ${story.title}, ${passageLabel}, ${date}`}
           onClick={() => onOpen(id)}
           className="static text-primary group-hover/row:border-primary group-hover/row:bg-accent after:inset-0"
         >

@@ -9,15 +9,17 @@ import {
 
 const submission = (
   id: string,
-  story: string,
+  title: string,
   student?: string,
   level?: AssessmentLevel,
 ): Submission => ({
   id,
-  story,
+  // Two stories can share a title, so the id decides.
+  story: { id: `story-of-${id}`, title, videoUrl: "/story.mp4" },
   avatar: "cat",
   passageLabel: "Abschnitt 1",
   passage: { start: 0, end: 10, speed: 1 },
+  levels: [],
   recordedAt: "2026-12-18T09:15",
   ...(student && { student }),
   ...(level && { assessment: { level, note: "" } }),
@@ -43,5 +45,6 @@ test("search matches names and titles in any case and word order", () => {
 test("filters combine with the search", () => {
   expect(ids({ status: "open" })).toEqual(["leni-2", "anonymous-1"]);
   expect(ids({ status: "practise", query: "leni" })).toEqual(["leni-1"]);
-  expect(ids({ story: "Eine Laterne für Mila", status: "good" })).toEqual([]);
+  expect(ids({ storyId: "story-of-leni-1" })).toEqual(["leni-1"]);
+  expect(ids({ storyId: "story-of-leni-1", status: "good" })).toEqual([]);
 });

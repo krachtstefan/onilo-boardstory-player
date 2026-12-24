@@ -1,3 +1,4 @@
+import { exampleStory } from "@/example-story";
 import type { Passage } from "@/passage";
 import type { Submission } from "@/teacher/submissions";
 
@@ -6,113 +7,6 @@ export const assessedSubmissionId = "leni-2";
 
 /** Used when a screen opens directly, without a recording made a moment ago. */
 export const demoPassage: Passage = { start: 98, end: 140, speed: 1 };
-
-const sdg = "SDG 13: Maßnahmen zum Klimaschutz";
-
-/**
- * Invented students. The four other titles have no video here, so their recordings play a passage
- * of the example story with the same length.
- */
-export const submissions: Submission[] = [
-  {
-    id: "emil-2",
-    student: "Emil",
-    avatar: "bird",
-    story: "Der Drache im Schulgarten",
-    passageLabel: "Abschnitte 4–5",
-    passage: { start: 47, end: 154, speed: 1 },
-    recordedAt: "2026-12-18T09:15",
-  },
-  {
-    id: "leni-3",
-    student: "Leni",
-    avatar: "rabbit",
-    story: sdg,
-    passageLabel: "Abschnitte 25–30",
-    passage: { start: 174, end: 210, speed: 0.75 },
-    recordedAt: "2026-12-18T08:50",
-  },
-  {
-    id: "jonte-2",
-    student: "Jonte",
-    avatar: "cat",
-    story: sdg,
-    passageLabel: "Abschnitte 1–6",
-    passage: { start: 0, end: 47, speed: 0.75 },
-    recordedAt: "2026-12-17T11:05",
-  },
-  {
-    id: assessedSubmissionId,
-    student: "Leni",
-    avatar: "rabbit",
-    story: sdg,
-    passageLabel: "Abschnitte 14–24",
-    passage: { start: 98, end: 174, speed: 1 },
-    recordedAt: "2026-12-17T10:42",
-    assessment: {
-      level: "good",
-      note: "Liest ruhig und deutlich. Bei „Kraftwerke“ gestockt, das Wort noch einmal gemeinsam in Silben lesen.",
-    },
-  },
-  {
-    id: "anonymous-1",
-    avatar: "turtle",
-    story: "Eine Laterne für Mila",
-    passageLabel: "1:07–2:05",
-    passage: { start: 67, end: 125, speed: 1 },
-    recordedAt: "2026-12-17T10:36",
-  },
-  {
-    id: "murmelfuchs-1",
-    student: "Murmelfuchs",
-    avatar: "squirrel",
-    story: sdg,
-    passageLabel: "Abschnitte 34–40",
-    passage: { start: 244, end: 287.5, speed: 1 },
-    recordedAt: "2026-12-16T12:15",
-    assessment: { level: "very-good", note: "" },
-  },
-  {
-    id: "emil-1",
-    student: "Emil",
-    avatar: "bird",
-    story: "Der Drache im Schulgarten",
-    passageLabel: "Abschnitte 2–3",
-    passage: { start: 0, end: 151, speed: 1 },
-    recordedAt: "2026-12-16T09:04",
-    assessment: { level: "practise", note: "" },
-  },
-  {
-    id: "ayla-1",
-    student: "Ayla",
-    avatar: "fish",
-    story: "Oskar und der leise Wald",
-    passageLabel: "Abschnitte 4–5",
-    passage: { start: 98, end: 177, speed: 1 },
-    recordedAt: "2026-12-15T11:32",
-    assessment: { level: "very-good", note: "" },
-  },
-  {
-    id: "jonte-1",
-    student: "Jonte",
-    avatar: "cat",
-    story: sdg,
-    passageLabel: "Abschnitte 7–13",
-    passage: { start: 47, end: 98, speed: 0.75 },
-    recordedAt: "2026-12-15T08:55",
-    assessment: { level: "good", note: "" },
-  },
-  {
-    id: "leni-1",
-    student: "Leni",
-    avatar: "rabbit",
-    story: sdg,
-    passageLabel: "Abschnitte 7–11",
-    passage: { start: 47, end: 79, speed: 0.75 },
-    recordedAt: "2026-12-14T10:20",
-    assessment: { level: "practise", note: "" },
-  },
-];
 
 /** Bar heights from the mockups, as shares of the full height. */
 const share = (heights: number[], max: number) => heights.map((height) => height / max);
@@ -126,6 +20,127 @@ export const voiceLevels = share(
   ],
   22,
 );
+
+const { videoUrl } = exampleStory;
+const sdg = { id: "sdg-13", title: exampleStory.title, videoUrl };
+const drache = { id: "drache", title: "Der Drache im Schulgarten", videoUrl };
+const laterne = { id: "laterne", title: "Eine Laterne für Mila", videoUrl };
+const oskar = { id: "oskar", title: "Oskar und der leise Wald", videoUrl };
+
+/**
+ * Invented students. The four other titles have no video here, so their recordings play a passage
+ * of the example story with the same length.
+ */
+export const submissions: Submission[] = [
+  {
+    id: "emil-2",
+    student: "Emil",
+    avatar: "bird",
+    story: drache,
+    passageLabel: "Abschnitte 4–5",
+    passage: { start: 47, end: 154, speed: 1 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-18T09:15",
+  },
+  {
+    id: "leni-3",
+    student: "Leni",
+    avatar: "rabbit",
+    story: sdg,
+    passageLabel: "Abschnitte 25–30",
+    passage: { start: 174, end: 210, speed: 0.75 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-18T08:50",
+  },
+  {
+    id: "jonte-2",
+    student: "Jonte",
+    avatar: "cat",
+    story: sdg,
+    passageLabel: "Abschnitte 1–6",
+    passage: { start: 0, end: 47, speed: 0.75 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-17T11:05",
+  },
+  {
+    id: assessedSubmissionId,
+    student: "Leni",
+    avatar: "rabbit",
+    story: sdg,
+    passageLabel: "Abschnitte 14–24",
+    passage: { start: 98, end: 174, speed: 1 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-17T10:42",
+    assessment: {
+      level: "good",
+      note: "Liest ruhig und deutlich. Bei „Kraftwerke“ gestockt, das Wort noch einmal gemeinsam in Silben lesen.",
+    },
+  },
+  {
+    id: "anonymous-1",
+    avatar: "turtle",
+    story: laterne,
+    passageLabel: "1:07–2:05",
+    passage: { start: 67, end: 125, speed: 1 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-17T10:36",
+  },
+  {
+    id: "murmelfuchs-1",
+    student: "Murmelfuchs",
+    avatar: "squirrel",
+    story: sdg,
+    passageLabel: "Abschnitte 34–40",
+    passage: { start: 244, end: 287.5, speed: 1 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-16T12:15",
+    assessment: { level: "very-good", note: "" },
+  },
+  {
+    id: "emil-1",
+    student: "Emil",
+    avatar: "bird",
+    story: drache,
+    passageLabel: "Abschnitte 2–3",
+    passage: { start: 0, end: 151, speed: 1 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-16T09:04",
+    assessment: { level: "practise", note: "" },
+  },
+  {
+    id: "ayla-1",
+    student: "Ayla",
+    avatar: "fish",
+    story: oskar,
+    passageLabel: "Abschnitte 4–5",
+    passage: { start: 98, end: 177, speed: 1 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-15T11:32",
+    assessment: { level: "very-good", note: "" },
+  },
+  {
+    id: "jonte-1",
+    student: "Jonte",
+    avatar: "cat",
+    story: sdg,
+    passageLabel: "Abschnitte 7–13",
+    passage: { start: 47, end: 98, speed: 0.75 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-15T08:55",
+    assessment: { level: "good", note: "" },
+  },
+  {
+    id: "leni-1",
+    student: "Leni",
+    avatar: "rabbit",
+    story: sdg,
+    passageLabel: "Abschnitte 7–11",
+    passage: { start: 47, end: 79, speed: 0.75 },
+    levels: voiceLevels,
+    recordedAt: "2026-12-14T10:20",
+    assessment: { level: "practise", note: "" },
+  },
+];
 
 /** The last seconds of a running recording. */
 export const microphoneLevels = share(

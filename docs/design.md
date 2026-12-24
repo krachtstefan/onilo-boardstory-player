@@ -96,7 +96,7 @@ Player shortcuts work only while listening with “Mehr” closed. Vidstack's sh
 | “Zurück” and “Vor” with the three-second rule, timeline preview, chapter titles | The child's voice in review and in the dialog (#7). You hear the story's narration instead |
 | Locks during recording against shortcuts, seek, pause and speed requests | “Abgeben” and “Löschen” in review change the screen but store nothing (#7) |
 | Start, stop, review of exactly that passage, and retry from the same start | Submissions and students (#8). Rows of other stories play the example video |
-| Search, filters, validation and saving in the dialog, until the page reloads | “Aufnahme löschen” in the dialog (#8) shows a note |
+| Search, filters, validation and saving in the dialog, until the page reloads | “Aufnahme löschen” in the dialog does nothing (#8) |
 
 The cue points in `src/example-story.ts` are a draft. #6 reviews them.
 
