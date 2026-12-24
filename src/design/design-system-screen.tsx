@@ -71,18 +71,21 @@ function Section({
   title: string;
   /** Where the part lives in `src`. */
   source?: string;
+  /** Player parts sit on the same light blue panel as in the player. */
   surface?: "player" | "page";
   children: ReactNode;
 }) {
   return (
-    <section
-      className={`min-w-0 rounded-2xl border p-6 ${surface === "player" ? "bg-background" : "bg-card"}`}
-    >
+    <section className="min-w-0 rounded-2xl border bg-card p-6">
       <div className="mb-5 flex flex-wrap items-baseline gap-x-3">
         <h2 className="type-section-title">{title}</h2>
         {source && <code className="type-caption text-muted-foreground">{source}</code>}
       </div>
-      {children}
+      {surface === "player" ? (
+        <div className="rounded-xl bg-background p-5">{children}</div>
+      ) : (
+        children
+      )}
     </section>
   );
 }
@@ -110,6 +113,13 @@ function Sample({
 
 const muteIcon = <VolumeXIcon className="[&>path:first-child]:fill-current" />;
 const nothing = () => undefined;
+
+const mainActions = [
+  { action: "record", label: "Vorlesen und aufnehmen" },
+  { action: "stop", label: "Aufnahme stoppen" },
+  { action: "play", label: "Aufnahme anhören" },
+  { action: "pause", label: "Pause" },
+] as const;
 
 function PlayerKeyStates() {
   return (
@@ -175,9 +185,9 @@ function PlayerKeyStates() {
       </Section>
       <Section title="Hauptaktion" source="player/main-action.tsx" surface="player">
         <Samples>
-          {(["record", "stop", "play", "pause"] as const).map((action) => (
+          {mainActions.map(({ action, label }) => (
             <Sample key={action} label={action}>
-              <MainAction action={action} label="Beschriftung" onClick={nothing} />
+              <MainAction action={action} label={label} onClick={nothing} />
             </Sample>
           ))}
         </Samples>
@@ -270,7 +280,7 @@ function MediaParts({
             <VolumeSlider />
           </Sample>
         </div>
-        <div className="flex flex-wrap items-center gap-x-10 gap-y-4 rounded-xl bg-card p-4">
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
           <Sample label="RecordingTimeline, compact" className="min-w-80 flex-1">
             <RecordingTimeline
               compact
@@ -296,26 +306,32 @@ function TeacherButtons() {
       <div className="flex flex-col gap-6">
         {[false, true].map((disabled) => (
           <Samples key={String(disabled)}>
-            {(["default", "outline", "ghost", "destructive"] as const).map((variant) => (
-              <Sample key={variant} label={disabled ? `${variant}, gesperrt` : variant}>
-                <Button variant={variant} disabled={disabled}>
-                  Speichern
-                </Button>
-              </Sample>
-            ))}
+            <Sample label={disabled ? "default, gesperrt" : "default"}>
+              <Button disabled={disabled}>Bewertung speichern</Button>
+            </Sample>
+            <Sample label={disabled ? "outline, gesperrt" : "outline"}>
+              <Button variant="outline" disabled={disabled}>
+                Abbrechen
+              </Button>
+            </Sample>
+            <Sample label={disabled ? "destructive, gesperrt" : "destructive"}>
+              <Button variant="destructive" disabled={disabled}>
+                <Trash2Icon />
+                Aufnahme löschen
+              </Button>
+            </Sample>
             <Sample label={disabled ? "compact, gesperrt" : "compact"}>
-              <Button variant="outline" size="compact" disabled={disabled}>
-                <PlayIcon />
+              <Button size="compact" disabled={disabled}>
+                <PlayIcon className="fill-current" />
                 Abspielen
               </Button>
             </Sample>
             <Sample label={disabled ? "sm, gesperrt" : "sm"}>
               <Button variant="outline" size="sm" disabled={disabled}>
-                <PlayIcon />
                 Öffnen
               </Button>
             </Sample>
-            <Sample label={disabled ? "icon, gesperrt" : "icon"}>
+            <Sample label={disabled ? "ghost, icon, gesperrt" : "ghost, icon"}>
               <Button variant="ghost" size="icon" aria-label="Schließen" disabled={disabled}>
                 <XIcon />
               </Button>
@@ -468,20 +484,33 @@ const colors = {
   Lehrkräfte: ["row-hover", "pending", "pending-border"],
 };
 
+/** Each style with words and the color from where the screens use it. */
 const typeStyles = [
-  "type-title",
-  "type-chapter",
-  "type-control",
-  "type-time",
-  "type-timer",
-  "type-heading",
-  "type-dialog-title",
-  "type-section-title",
-  "type-body",
-  "type-action",
-  "type-small",
-  "type-small-strong",
-  "type-caption",
+  {
+    style: "type-title text-primary",
+    text: "SDG 13: Maßnahmen zum Klimaschutz",
+    use: "Titel der Geschichte im Player",
+  },
+  {
+    style: "type-chapter text-muted-foreground",
+    text: "Treibhauseffekt",
+    use: "Kapitel über dem Video",
+  },
+  { style: "type-control", text: "Abspielen", use: "Tasten, „Mehr“ und Aufnahmestatus" },
+  { style: "type-time", text: "2:58", use: "Zeiten neben der Zeitleiste" },
+  { style: "type-timer", text: "0:22", use: "Laufende Aufnahme" },
+  { style: "type-heading text-primary", text: "Aufnahmen", use: "Seitentitel für Lehrkräfte" },
+  { style: "type-dialog-title", text: "Aufnahme von Emil", use: "Titel im Dialog" },
+  { style: "type-section-title", text: "Bewertung", use: "Überschriften im Dialog" },
+  { style: "type-body", text: "Emil liest schon sehr flüssig.", use: "Eingabefelder" },
+  { style: "type-action", text: "Bewertung speichern", use: "Buttons für Lehrkräfte" },
+  {
+    style: "type-small text-muted-foreground",
+    text: "Bewertung und Notiz werden den Kindern im Player nicht angezeigt.",
+    use: "Tabelle und Hinweise",
+  },
+  { style: "type-small-strong", text: "Öffnen", use: "Navigation, Tabellenkopf, Status" },
+  { style: "type-caption text-muted-foreground", text: "Aufgenommen am", use: "Angaben im Dialog" },
 ];
 
 const radii = [
@@ -521,11 +550,12 @@ function Foundations() {
         </div>
       </Section>
       <Section title="Schrift" source="styles.css">
-        <dl className="grid grid-cols-[max-content_1fr] items-baseline gap-x-8 gap-y-3">
-          {typeStyles.map((style) => (
+        <dl className="grid grid-cols-[max-content_1fr_max-content] items-baseline gap-x-8 gap-y-3">
+          {typeStyles.map(({ style, text, use }) => (
             <div key={style} className="contents">
-              <dt className="type-caption text-muted-foreground">{style}</dt>
-              <dd className={style}>Abschnitt 3 von 46, 2:58</dd>
+              <dt className="type-caption text-muted-foreground">{style.split(" ")[0]}</dt>
+              <dd className={style}>{text}</dd>
+              <dd className="type-caption text-muted-foreground">{use}</dd>
             </div>
           ))}
         </dl>
