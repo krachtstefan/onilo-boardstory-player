@@ -1,6 +1,7 @@
 import { AssessmentDialog } from "@/teacher/assessment-dialog";
 import { RecordingsTable, openButtonId } from "@/teacher/recordings-table";
 import { type Assessment, type Submission, recordingTitle } from "@/teacher/submissions";
+import { recordingsTask } from "@/teacher/tasks";
 import { TeacherLayout } from "@/teacher/teacher-layout";
 import { useRef, useState } from "react";
 import { assessedSubmissionId, submissions as fixtures } from "./fixtures";
@@ -38,8 +39,7 @@ export function TeacherScreen({
 
   return (
     <TeacherLayout
-      current="/recordings"
-      title="Aufnahmen"
+      current={recordingsTask}
       intro="Hören Sie die Leseaufnahmen Ihrer Schülerinnen und Schüler an und bewerten Sie sie."
     >
       <RecordingsTable

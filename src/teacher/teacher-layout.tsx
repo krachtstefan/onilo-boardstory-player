@@ -10,12 +10,10 @@ const destinations = [{ to: "/", label: t("nav.home"), icon: HouseIcon }, ...tea
 /** Sidebar and page panel for everything teachers do. Below 1024px the sidebar moves on top. */
 export function TeacherLayout({
   current,
-  title,
   intro,
   children,
 }: {
-  current: (typeof teacherTasks)[number]["to"];
-  title: string;
+  current: (typeof teacherTasks)[number];
   intro: string;
   children: ReactNode;
 }) {
@@ -29,7 +27,7 @@ export function TeacherLayout({
               <li key={to}>
                 <Link
                   to={to}
-                  aria-current={to === current ? "page" : undefined}
+                  aria-current={to === current.to ? "page" : undefined}
                   className="flex h-10 items-center gap-2.5 rounded-md border-[1.5px] border-transparent px-2.5 type-small-strong whitespace-nowrap hover:bg-accent-strong aria-[current=page]:border-primary aria-[current=page]:bg-card aria-[current=page]:font-extrabold aria-[current=page]:text-primary"
                 >
                   <Icon aria-hidden="true" className="size-4.5 shrink-0 text-primary" />
@@ -41,7 +39,7 @@ export function TeacherLayout({
         </nav>
       </header>
       <main className="m-3 flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card px-6 pt-6 lg:mr-4 lg:ml-0 lg:min-h-0">
-        <h1 className="type-heading text-primary">{title}</h1>
+        <h1 className="type-heading text-primary">{current.label}</h1>
         <p className="mt-0.5 text-muted-foreground">{intro}</p>
         {children}
       </main>
