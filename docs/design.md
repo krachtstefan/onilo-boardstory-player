@@ -33,7 +33,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 ## Tokens
 
-[`src/styles.css`](../src/styles.css) holds every color, radius, shadow and type style. Components use the semantic names. Five colors come straight from the [Onilo guide](reference/Designgrundlagen_Onilo.pdf):
+[`src/styles.css`](../src/styles.css) holds every color, radius, shadow and type style. Components use the semantic names. Four colors come straight from the [Onilo guide](reference/Designgrundlagen_Onilo.pdf). The fifth, Ink, matches the guide's dark grey by eye, because the guide labels that swatch `#FFFFFF`. “Sky” and “Ink” are our names.
 
 | Guide color | Hex | Used for |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 | Honey | `#FDC426` | Current chapter, “Abgeben” |
 | Ink | `#333333` | Text, focus ring |
 
-`primary` is Heaven darkened to `#1F6E8A` until white text on it passes. The recording red `#D3222A`, the delete red `#96141B` and the greys aren't in the guide.
+`primary` is Heaven darkened to `#1F6E8A` until white text on it passes. The recording red `#D3222A`, the delete red `#96141B`, the lighter blues for hover and borders, the yellow of “Offen” and the greys aren't in the guide. Its second blue `#4DBFDB` and its softer orange `#EF7B3C` are unused. The guide sets headlines in dark grey, ours are `primary`.
 
 | Pair | Contrast | Needed |
 | --- | ---: | ---: |
