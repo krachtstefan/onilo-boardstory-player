@@ -1,6 +1,6 @@
 # Player and teacher design
 
-Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3), built in React on a temporary `/design` route. The approved mockups live on the Onilo board in Paraframe. The small “Entwurf” menu in the bottom left corner switches between the screens and goes away with the route.
+Five approved screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3), built in React on a temporary `/design` route. The approved mockups live on the Onilo board in Paraframe. The small “Entwurf” menu in the bottom left corner switches between the screens and goes away with the route. Its last entry, “Bausteine”, lists the shared parts in all their states, with a proposal for hover and press at the top.
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |

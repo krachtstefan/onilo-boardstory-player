@@ -1,3 +1,4 @@
+import { ComponentsScreen } from "@/design/components-screen";
 import { ScreenSwitcher } from "@/design/screen-switcher";
 import { type Screen, screens } from "@/design/screens";
 import { StudentScreen } from "@/design/student-screen";
@@ -27,7 +28,9 @@ function Design() {
   );
   return (
     <>
-      {screen === "dashboard" || screen === "assessment" ? (
+      {screen === "components" ? (
+        <ComponentsScreen />
+      ) : screen === "dashboard" || screen === "assessment" ? (
         <TeacherScreen
           {...submissions}
           dialogOpen={screen === "assessment"}
