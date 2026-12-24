@@ -11,4 +11,4 @@ This repo uses a single-context layout. See `docs/agents/domain.md`.
 
 ## Accessibility test
 
-When a change adds a page, or a state that only appears after an action (a dialog, an error, a denied permission), add it to `states` in `e2e/accessibility.spec.ts` in the same PR. axe checks only what that list names, so an unlisted state ships unchecked. Done when `pnpm test:a11y` shows the new entry and passes.
+Add new pages to `pages` in `e2e/pages.ts` so both Playwright suites check them. Add states reached by an action, such as a dialog or permission error, to `states` in `e2e/accessibility.spec.ts`. Run `pnpm test:a11y` and confirm the new entries run and pass.
