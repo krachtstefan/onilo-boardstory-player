@@ -28,7 +28,9 @@ import { StudentAvatar } from "@/teacher/student-avatar";
 import { assessmentLevels } from "@/teacher/submissions";
 import { useMediaState } from "@vidstack/react";
 import {
+  CheckIcon,
   MicIcon,
+  MinusIcon,
   PlayIcon,
   SendHorizontalIcon,
   SkipForwardIcon,
@@ -444,8 +446,77 @@ function ExampleDialog() {
   );
 }
 
+/** Every color in docs/reference/Designgrundlagen_Onilo.pdf and what became of it. */
+const guideColors = [
+  {
+    hex: "#58a8c3",
+    name: "Primärfarbe",
+    used: true,
+    note: "Kante unter den Tasten. Für Text und Symbole zu hell (2,69:1 auf Weiß), dafür gibt es primary.",
+  },
+  {
+    hex: "#4dbfdb",
+    name: "Zweites Blau",
+    used: false,
+    note: "Auch zu hell für Text und Symbole (2,14:1 auf Weiß).",
+  },
+  {
+    hex: "#eafbfe",
+    name: "Hellblau",
+    used: true,
+    note: "Seite, Bedienfeld im Player, ausgewählte Bewertung und Hover für Lehrkräfte.",
+  },
+  { hex: "#ffffff", name: "Weiß", used: true, note: "Karten, Dialog, Tasten und Eingabefelder." },
+  {
+    hex: "#333333",
+    name: "Dunkelgrau",
+    used: true,
+    note: "Text und Fokusrahmen. Der Leitfaden beschriftet das Feld fälschlich mit #FFFFFF.",
+  },
+  {
+    hex: "#ef7b3c",
+    name: "Primärorange",
+    used: false,
+    note: "Zu hell für den Fortschritt (2,77:1 auf Weiß, nötig sind 3:1).",
+  },
+  {
+    hex: "#f26521",
+    name: "Kräftiges Orange",
+    used: true,
+    note: "Abgespielter Teil der Zeitleiste (3,15:1 auf Weiß).",
+  },
+  { hex: "#fdc426", name: "Gelb", used: true, note: "Aktuelles Kapitel und „Abgeben“." },
+];
+
+/** Colors the guide doesn't have, by token. */
+const ownColors = [
+  {
+    names: ["primary", "primary-hover"],
+    note: "Die Primärfarbe, abgedunkelt für Buttons, Symbole und Überschriften. Weißer Text darauf erreicht 5,74:1. Überschriften sind im Leitfaden dunkelgrau und hier bewusst blau.",
+  },
+  {
+    names: ["record", "destructive"],
+    note: "Rot für Aufnehmen und Löschen. Der Leitfaden hat kein Rot.",
+  },
+  {
+    names: ["accent-strong", "key-pressed", "chapter-preview"],
+    note: "Weitere helle Blautöne für Hover, gedrückte Tasten, Vorschau und Rahmen.",
+  },
+  {
+    names: ["pending", "submit-hover"],
+    note: "Gelbtöne für „Offen“ und „Abgeben“ unter der Maus.",
+  },
+  {
+    names: ["muted-foreground", "disabled-foreground", "wave-idle"],
+    note: "Grau und Graublau für Nebentext, Gesperrtes und die Tonspur.",
+  },
+  {
+    names: ["avatar-heaven", "avatar-fire", "avatar-honey"],
+    note: "Helle Töne hinter den Tieren der Kinder.",
+  },
+];
+
 const colors = {
-  "Onilo-Farben": ["heaven", "sky", "fire", "honey", "ink"],
   "Flächen und Text": [
     "background",
     "card",
@@ -461,6 +532,7 @@ const colors = {
   Aktionen: [
     "primary",
     "primary-hover",
+    "primary-foreground",
     "accent",
     "accent-strong",
     "destructive",
@@ -481,7 +553,16 @@ const colors = {
     "submit-hover",
     "wave-idle",
   ],
-  Lehrkräfte: ["row-hover", "pending", "pending-border"],
+  Lehrkräfte: [
+    "row-hover",
+    "pending",
+    "pending-border",
+    "avatar-honey",
+    "avatar-heaven",
+    "avatar-fire",
+    "avatar-sky",
+    "avatar-stone",
+  ],
 };
 
 /** Each style with words and the color from where the screens use it. */
@@ -536,6 +617,53 @@ function Foundations() {
     <>
       <Section title="Farben" source="styles.css">
         <div className="flex flex-col gap-6">
+          <Sample label="Aus dem Onilo-Leitfaden: 6 von 8 Farben übernommen">
+            <ul className="flex flex-col gap-2 type-small">
+              {guideColors.map(({ hex, name, used, note }) => (
+                <li key={hex} className="grid grid-cols-[64px_150px_130px_1fr] items-center gap-4">
+                  <span
+                    className="h-10 rounded-md border border-input"
+                    style={{ background: hex }}
+                  />
+                  <span>
+                    <b className="block type-small-strong">{name}</b>
+                    <code className="type-caption text-muted-foreground">{hex}</code>
+                  </span>
+                  <span className="flex items-center gap-1.5 type-small-strong [&_svg]:size-4">
+                    {used ? <CheckIcon className="text-primary" /> : <MinusIcon />}
+                    {used ? "Übernommen" : "Nicht benutzt"}
+                  </span>
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          </Sample>
+          <Sample label="Nicht aus dem Leitfaden">
+            <ul className="flex flex-col gap-2 type-small">
+              {ownColors.map(({ names, note }) => (
+                <li
+                  key={names.join()}
+                  className="grid grid-cols-[64px_296px_1fr] items-center gap-4"
+                >
+                  <span className="flex h-10 overflow-hidden rounded-md border border-input">
+                    {names.map((name) => (
+                      <span
+                        key={name}
+                        className="flex-1"
+                        style={{ background: `var(--${name})` }}
+                      />
+                    ))}
+                  </span>
+                  <span className="type-small-strong">{names.join(", ")}</span>
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          </Sample>
+          <p className="type-small text-muted-foreground">
+            Darunter stehen alle Farben im Code. „Leitfaden“ markiert die Werte, die unverändert von
+            dort stammen.
+          </p>
           {Object.entries(colors).map(([group, names]) => (
             <Sample key={group} label={group}>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
@@ -582,7 +710,7 @@ function Foundations() {
   );
 }
 
-/** Reads the value from the stylesheet, so it can't go out of date. */
+/** Reads the value from the stylesheet, so neither it nor the guide mark can go out of date. */
 function Swatch({ name }: { name: string }) {
   return (
     <>
@@ -594,8 +722,10 @@ function Swatch({ name }: { name: string }) {
       <code
         className="type-caption text-muted-foreground"
         ref={(element) => {
-          if (element)
-            element.textContent = getComputedStyle(element).getPropertyValue(`--${name}`);
+          if (!element) return;
+          const value = getComputedStyle(element).getPropertyValue(`--${name}`).trim();
+          const fromGuide = guideColors.some(({ hex }) => hex === value.toLowerCase());
+          element.textContent = fromGuide ? `${value} · Leitfaden` : value;
         }}
       />
     </>

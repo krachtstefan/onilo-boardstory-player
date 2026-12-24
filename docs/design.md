@@ -33,17 +33,20 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 ## Tokens
 
-[`src/styles.css`](../src/styles.css) holds every color, radius, shadow and type style. Components use the semantic names. Four colors come straight from the [Onilo guide](reference/Designgrundlagen_Onilo.pdf). The fifth, Ink, matches the guide's dark grey by eye, because the guide labels that swatch `#FFFFFF`. “Sky” and “Ink” are our names.
+[`src/styles.css`](../src/styles.css) holds every color, radius, shadow and type style. Components use the semantic names. Six of the eight colors in the [Onilo guide](reference/Designgrundlagen_Onilo.pdf) are used unchanged. “Farben” on the Designsystem page shows all eight, and marks every token that has one of these values. “Sky” and “Ink” are our names.
 
 | Guide color | Hex | Used for |
 | --- | --- | --- |
 | Heaven | `#58A8C3` | Edge under the keys. Too light for text or icons (2.69:1 on white) |
 | Sky | `#EAFBFE` | Page and control panel |
+| White | `#FFFFFF` | Cards, dialog, keys, fields |
 | Fire | `#F26521` | Played part of the timeline |
 | Honey | `#FDC426` | Current chapter, “Abgeben” |
-| Ink | `#333333` | Text, focus ring |
+| Ink | `#333333` | Text, focus ring. The guide draws this swatch in `#333333` but labels it `#FFFFFF` |
+| Second blue | `#4DBFDB` | Unused. Too light for text or icons (2.14:1 on white) |
+| Primary orange | `#EF7B3C` | Unused. Too light for the timeline (2.77:1 on white) |
 
-`primary` is Heaven darkened to `#1F6E8A` until white text on it passes. The recording red `#D3222A`, the delete red `#96141B`, the lighter blues for hover and borders, the yellow of “Offen” and the greys aren't in the guide. Its second blue `#4DBFDB` and its softer orange `#EF7B3C` are unused. The guide sets headlines in dark grey, ours are `primary`.
+`primary` is Heaven darkened to `#1F6E8A` until white text on it passes. The recording red `#D3222A`, the delete red `#96141B`, the lighter blues for hover and borders, the yellow of “Offen” and the greys aren't in the guide. The guide sets headlines in dark grey. Ours stay `primary` as in the mockups, which sets titles apart from the text.
 
 | Pair | Contrast | Needed |
 | --- | ---: | ---: |
