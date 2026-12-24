@@ -1,12 +1,13 @@
 import { OniloLogo } from "@/components/onilo-logo";
+import { t } from "@/i18n";
 import { Link } from "@tanstack/react-router";
 import { BookOpenIcon, HouseIcon, MicIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 const destinations = [
-  { to: "/", label: "Startseite", icon: HouseIcon },
-  { to: "/editor", label: "Boardstory vorbereiten", icon: BookOpenIcon },
-  { to: "/recordings", label: "Aufnahmen", icon: MicIcon },
+  { to: "/", label: t("nav.home"), icon: HouseIcon },
+  { to: "/editor", label: t("nav.editor"), icon: BookOpenIcon },
+  { to: "/recordings", label: t("nav.recordings"), icon: MicIcon },
 ] as const;
 
 /** Sidebar and page panel for everything teachers do. Below 1024px the sidebar moves on top. */
@@ -25,7 +26,7 @@ export function TeacherLayout({
     <div className="lg:grid lg:h-svh lg:grid-cols-[232px_minmax(0,1fr)]">
       <header className="flex flex-col gap-4 px-4 pt-4 lg:gap-7 lg:pt-7.5">
         <OniloLogo />
-        <nav aria-label="Hauptnavigation">
+        <nav aria-label={t("nav.label")}>
           <ul className="flex flex-wrap gap-1 lg:flex-col">
             {destinations.map(({ to, label, icon: Icon }) => (
               <li key={to}>

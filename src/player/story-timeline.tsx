@@ -1,5 +1,6 @@
 import { callout } from "@/components/ui/callout";
 import { formatTime, spokenTime } from "@/format-time";
+import { t } from "@/i18n";
 import { type Section, type StoryPosition, positionAt } from "@/sections";
 import {
   TimeSlider,
@@ -19,9 +20,9 @@ const percent = (time: number, duration: number) =>
 /** The position in words, for screen readers. */
 function spokenPosition({ sections, time, duration, index, chapter }: StoryPosition) {
   return [
-    index >= 0 && `Abschnitt ${index + 1} von ${sections.length}`,
+    index >= 0 && t("story.sectionOfTotal", { number: index + 1, total: sections.length }),
     chapter.title,
-    `${spokenTime(time)} von ${spokenTime(duration)}`,
+    t("time.elapsedOfTotal", { elapsed: spokenTime(time), total: spokenTime(duration) }),
   ]
     .filter(Boolean)
     .join(", ");
@@ -34,7 +35,7 @@ export function StoryProgress({ position }: { position: StoryPosition }) {
     <TimelineRow current={time} total={duration}>
       <div className="relative h-12">
         <progress
-          aria-label="Fortschritt der Geschichte"
+          aria-label={t("player.progress")}
           aria-valuetext={spokenPosition(position)}
           max={duration || 1}
           value={Math.min(time, duration)}
@@ -72,7 +73,7 @@ export function StoryTimeline({
     <TimelineRow current={time} total={duration}>
       <TimeSlider.Root
         ref={slider}
-        aria-label="Zeitleiste"
+        aria-label={t("player.timeline")}
         className="relative h-12 cursor-pointer touch-none rounded-xl aria-disabled:cursor-default"
         onPointerEnter={() => setPreview(true)}
         onFocus={() => setPreview(true)}
@@ -224,7 +225,7 @@ function SectionPreview({
             className="block aspect-video w-full rounded-sm bg-accent-strong object-contain"
           />
           <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
-            {target && target.index >= 0 && `Abschnitt ${target.index + 1}`}
+            {target && target.index >= 0 && t("story.section", { number: target.index + 1 })}
             <b className="ml-auto font-black text-foreground tabular-nums">
               {target && formatTime(target.time)}
             </b>

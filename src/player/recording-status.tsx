@@ -1,4 +1,5 @@
 import { formatTime, spokenTime } from "@/format-time";
+import { t } from "@/i18n";
 import { FilledMicIcon } from "./icons";
 
 /** Shows that the microphone is live. `levels` run from 0 to 1, oldest first. */
@@ -27,7 +28,7 @@ export function RecordingStatus({
         </span>
         <time
           role="timer"
-          aria-label={`Aufnahmezeit ${spokenTime(elapsed)}`}
+          aria-label={t("player.recordingTime", { time: spokenTime(elapsed) })}
           className="type-timer"
         >
           {formatTime(elapsed)}
@@ -35,7 +36,7 @@ export function RecordingStatus({
       </div>
       <span className="flex items-center gap-1.5">
         <FilledMicIcon aria-hidden="true" className="size-5 text-record" />
-        Du nimmst auf
+        {t("player.recording")}
       </span>
     </div>
   );

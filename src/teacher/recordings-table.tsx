@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatTime } from "@/format-time";
+import { t } from "@/i18n";
 import { passageDuration } from "@/passage";
 import { ArrowDownIcon, SearchIcon } from "lucide-react";
 import { type ReactNode, type RefObject, useId, useState } from "react";
@@ -21,8 +22,8 @@ import {
 export const openButtonId = (id: string) => `open-${id}`;
 
 const statuses: { value: SubmissionFilters["status"]; label: string }[] = [
-  { value: "all", label: "Alle" },
-  { value: "open", label: "Offen" },
+  { value: "all", label: t("recordings.all") },
+  { value: "open", label: t("assessment.open") },
   ...assessmentLevels,
 ];
 
@@ -47,10 +48,10 @@ export function RecordingsTable({
   return (
     <>
       <search
-        aria-label="Aufnahmen suchen und filtern"
+        aria-label={t("recordings.searchAndFilter")}
         className="mt-5 flex flex-wrap items-end gap-3"
       >
-        <Field label="Suche" className="w-70">
+        <Field label={t("recordings.search")} className="w-70">
           {(id) => (
             <>
               <SearchIcon
@@ -61,7 +62,7 @@ export function RecordingsTable({
                 ref={searchRef}
                 id={id}
                 type="search"
-                placeholder="Name oder Boardstory"
+                placeholder={t("recordings.searchPlaceholder")}
                 className="pl-9"
                 value={filters.query}
                 onValueChange={(query) => change({ query })}
@@ -69,7 +70,7 @@ export function RecordingsTable({
             </>
           )}
         </Field>
-        <Field label="Bewertung" className="w-44">
+        <Field label={t("assessment.label")} className="w-44">
           {(id) => (
             <NativeSelect
               id={id}
@@ -87,14 +88,14 @@ export function RecordingsTable({
             </NativeSelect>
           )}
         </Field>
-        <Field label="Boardstory" className="w-62">
+        <Field label={t("recordings.story")} className="w-62">
           {(id) => (
             <NativeSelect
               id={id}
               value={filters.storyId}
               onChange={(event) => change({ storyId: event.target.value })}
             >
-              <option value="">Alle</option>
+              <option value="">{t("recordings.all")}</option>
               {stories.map(([storyId, title]) => (
                 <option key={storyId} value={storyId}>
                   {title}
@@ -104,31 +105,31 @@ export function RecordingsTable({
           )}
         </Field>
         <output className="ml-auto text-sm/10 whitespace-nowrap text-muted-foreground">
-          {visible.length} {visible.length === 1 ? "Aufnahme" : "Aufnahmen"} · {open} offen
+          {t("recordings.count", { count: visible.length, open })}
         </output>
       </search>
       <div className="-mx-6 mt-4 overflow-auto px-6 lg:min-h-0 lg:flex-1">
         {visible.length > 0 ? (
           <table className="w-full border-separate border-spacing-0 text-left type-small whitespace-nowrap [&_:is(td,th)]:border-b [&_:is(td,th)]:border-divider [&_:is(td,th)]:px-1.5 [&_:is(td,th):first-child]:pl-1 [&_:is(td,th):last-child]:pr-1 [&_:is(td,th):last-child]:text-right">
-            <caption className="sr-only">Abgegebene Aufnahmen, neueste zuerst</caption>
+            <caption className="sr-only">{t("recordings.caption")}</caption>
             <thead className="type-small-strong text-muted-foreground [&_th]:sticky [&_th]:top-0 [&_th]:z-1 [&_th]:h-10 [&_th]:border-input! [&_th]:bg-card">
               <tr>
-                <th scope="col">Schüler/in</th>
-                <th scope="col">Boardstory</th>
-                <th scope="col">Abschnitt</th>
+                <th scope="col">{t("recordings.student")}</th>
+                <th scope="col">{t("recordings.story")}</th>
+                <th scope="col">{t("recordings.section")}</th>
                 <th scope="col" className="text-right">
-                  Dauer
+                  {t("recordings.duration")}
                 </th>
                 <th scope="col" className="pl-2.5!" aria-sort="descending">
-                  Aufgenommen am
+                  {t("recordings.recordedOn")}
                   <ArrowDownIcon
                     aria-hidden="true"
                     className="ml-1 inline size-3.5 align-[-2px] text-primary"
                   />
                 </th>
-                <th scope="col">Bewertung</th>
+                <th scope="col">{t("assessment.label")}</th>
                 <th scope="col">
-                  <span className="sr-only">Aktion</span>
+                  <span className="sr-only">{t("recordings.action")}</span>
                 </th>
               </tr>
             </thead>
@@ -140,11 +141,7 @@ export function RecordingsTable({
           </table>
         ) : (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <p>
-              {submissions.length > 0
-                ? "Keine Aufnahme passt zu Ihrer Suche."
-                : "Noch keine Aufnahmen abgegeben."}
-            </p>
+            <p>{submissions.length > 0 ? t("recordings.noMatch") : t("recordings.none")}</p>
             {submissions.length > 0 && (
               <Button
                 variant="outline"
@@ -154,7 +151,7 @@ export function RecordingsTable({
                   searchRef.current?.focus();
                 }}
               >
-                Suche und Filter zurücksetzen
+                {t("recordings.resetFilters")}
               </Button>
             )}
           </div>
@@ -176,13 +173,15 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           {student ? (
             <span className="font-extrabold">{student}</span>
           ) : (
-            <span className="font-semibold text-muted-foreground">Ohne Namen</span>
+            <span className="font-semibold text-muted-foreground">{t("recordings.noName")}</span>
           )}
         </span>
       </th>
       <td>{story.title}</td>
       <td className="tabular-nums">{passageLabel}</td>
-      <td className="text-right tabular-nums">{formatTime(passageDuration(passage))} Min.</td>
+      <td className="text-right tabular-nums">
+        {t("time.duration", { time: formatTime(passageDuration(passage)) })}
+      </td>
       <td className="pl-2.5! tabular-nums">
         {date}
         <span className="ml-2 text-muted-foreground">{time}</span>
@@ -196,11 +195,16 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           variant="outline"
           size="sm"
           aria-haspopup="dialog"
-          aria-label={`Öffnen: ${recordingTitle(submission)}, ${story.title}, ${passageLabel}, ${date}`}
+          aria-label={t("recordings.openName", {
+            recording: recordingTitle(submission),
+            story: story.title,
+            section: passageLabel,
+            date,
+          })}
           onClick={() => onOpen(id)}
           className="static text-primary group-hover/row:border-primary group-hover/row:bg-accent after:inset-0"
         >
-          Öffnen
+          {t("recordings.open")}
         </Button>
       </td>
     </tr>

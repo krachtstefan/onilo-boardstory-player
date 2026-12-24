@@ -1,4 +1,5 @@
 import { OniloLogo } from "@/components/onilo-logo";
+import { t } from "@/i18n";
 import { type Story, type StoryPosition, positionAt } from "@/sections";
 import { Link } from "@tanstack/react-router";
 import { useMediaState } from "@vidstack/react";
@@ -34,7 +35,7 @@ export function PlayerFrame({
         >
           <span className={cn(raised(), "gap-2 pr-3 pl-2.5")}>
             <HouseIcon aria-hidden="true" className="size-5.5" />
-            <span className="text-foreground">Startseite</span>
+            <span className="text-foreground">{t("nav.home")}</span>
           </span>
         </Link>
       </header>
@@ -72,7 +73,10 @@ function StoryContent({
         {position.index >= 0 && (
           <p className="max-w-full truncate type-chapter text-muted-foreground">
             {position.chapter.title ??
-              `Abschnitt ${position.index + 1} von ${story.sections.length}`}
+              t("story.sectionOfTotal", {
+                number: position.index + 1,
+                total: story.sections.length,
+              })}
           </p>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { spokenTime } from "@/format-time";
+import { t } from "@/i18n";
 import { Slider, type SliderInstance } from "@vidstack/react";
 import { cn } from "cn";
 import { homeAndEnd } from "./slider-keys";
@@ -21,7 +22,9 @@ export function RecordingTimeline({
   label: string;
   compact?: boolean;
 }) {
-  const slider = useValueText<SliderInstance>(`${spokenTime(elapsed)} von ${spokenTime(duration)}`);
+  const slider = useValueText<SliderInstance>(
+    t("time.elapsedOfTotal", { elapsed: spokenTime(elapsed), total: spokenTime(duration) }),
+  );
   const played = duration > 0 ? elapsed / duration : 0;
   return (
     <TimelineRow current={elapsed} total={duration} compact={compact}>

@@ -1,11 +1,12 @@
+import { t } from "@/i18n";
 import type { Passage } from "@/passage";
 import type { Story } from "@/sections";
 import type { Animal } from "./student-avatar";
 
 export const assessmentLevels = [
-  { value: "practise", label: "Noch üben" },
-  { value: "good", label: "Gut" },
-  { value: "very-good", label: "Sehr gut" },
+  { value: "practise", label: t("assessment.practise") },
+  { value: "good", label: t("assessment.good") },
+  { value: "very-good", label: t("assessment.veryGood") },
 ] as const;
 
 export type AssessmentLevel = (typeof assessmentLevels)[number]["value"];
@@ -46,7 +47,9 @@ export function filterSubmissions(
   const words = query.toLocaleLowerCase("de").split(/\s+/).filter(Boolean);
   return submissions.filter((submission) => {
     const text =
-      `${submission.student ?? "Ohne Namen"} ${submission.story.title}`.toLocaleLowerCase("de");
+      `${submission.student ?? t("recordings.noName")} ${submission.story.title}`.toLocaleLowerCase(
+        "de",
+      );
     return (
       words.every((word) => text.includes(word)) &&
       (status === "all" || (submission.assessment?.level ?? "open") === status) &&
@@ -56,11 +59,13 @@ export function filterSubmissions(
 }
 
 export function levelLabel(level: AssessmentLevel) {
-  return assessmentLevels.find(({ value }) => value === level)?.label;
+  const option = assessmentLevels.find(({ value }) => value === level);
+  if (!option) throw new RangeError(`Unsupported assessment level: ${level}`);
+  return option.label;
 }
 
 export function recordingTitle({ student }: Submission) {
-  return student ? `Aufnahme von ${student}` : "Aufnahme ohne Namen";
+  return student ? t("recordings.titleWithName", { student }) : t("recordings.titleWithoutName");
 }
 
 const date = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
@@ -68,5 +73,5 @@ const time = new Intl.DateTimeFormat("de-DE", { timeStyle: "short" });
 
 export function recordedOn({ recordedAt }: Submission) {
   const moment = new Date(recordedAt);
-  return { date: date.format(moment), time: `${time.format(moment)} Uhr` };
+  return { date: date.format(moment), time: t("time.clock", { time: time.format(moment) }) };
 }

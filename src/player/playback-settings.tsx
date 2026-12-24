@@ -1,5 +1,6 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { t } from "@/i18n";
 import { Radio } from "@base-ui/react/radio";
 import { LockIcon, SlidersHorizontalIcon } from "lucide-react";
 import { type RefObject, useId } from "react";
@@ -25,22 +26,24 @@ export function PlaybackSettings({
   return (
     <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger
-        aria-label={`Mehr: Lautstärke und Wiedergabetempo, ${speedLabel(speed)}${locked ? ", gesperrt" : ""}`}
-        render={<PlayerKey icon={<SlidersHorizontalIcon />} label="Mehr" />}
+        aria-label={t(locked ? "player.moreWithLockedSpeed" : "player.moreWithSpeed", {
+          speed: speedLabel(speed),
+        })}
+        render={<PlayerKey icon={<SlidersHorizontalIcon />} label={t("player.more")} />}
       />
       <PopoverContent
         container={container}
-        aria-label="Lautstärke und Wiedergabetempo"
+        aria-label={t("player.settings")}
         className="w-63 px-3.5 pt-3 pb-3.5 type-control"
       >
-        <span aria-hidden="true">Lautstärke</span>
+        <span aria-hidden="true">{t("player.volume")}</span>
         <VolumeSlider className="mb-1.5" />
         <span id={speedLabelId} className="flex items-center gap-1.5">
-          Wiedergabetempo
+          {t("player.speed")}
           {locked && (
             <>
               <LockIcon aria-hidden="true" className="size-4.5 text-primary" />
-              <span className="sr-only">gesperrt</span>
+              <span className="sr-only">{t("player.locked")}</span>
             </>
           )}
         </span>

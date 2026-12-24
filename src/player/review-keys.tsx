@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { SendHorizontalIcon, Trash2Icon } from "lucide-react";
 import { FilledMicIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
@@ -14,18 +15,23 @@ export function ReviewKeys({
 }) {
   return (
     <PlayerKeys>
-      <PlayerKey tone="destructive" icon={<Trash2Icon />} label="Löschen" onClick={onDelete} />
+      <PlayerKey
+        tone="destructive"
+        icon={<Trash2Icon />}
+        label={t("player.delete")}
+        onClick={onDelete}
+      />
       <PlayerKey
         tone="record"
         icon={<FilledMicIcon />}
-        label="Nochmal"
-        aria-label="Nochmal vorlesen"
+        label={t("player.retry")}
+        aria-label={t("player.retryName")}
         onClick={onRetry}
       />
       <PlayerKey
         tone="submit"
         icon={<SendHorizontalIcon className="fill-current stroke-none" />}
-        label="Abgeben"
+        label={t("player.submit")}
         onClick={onSubmit}
       />
     </PlayerKeys>
