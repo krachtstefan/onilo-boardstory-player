@@ -208,4 +208,7 @@
   a:not([class]) {
     @apply text-primary underline;
   }
+  li > a:not([class]) {
+    @apply inline-flex min-h-12 items-center;
+  }
 }
