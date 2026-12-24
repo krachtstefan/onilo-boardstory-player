@@ -14,6 +14,7 @@ void i18next.use(initReactI18next).init({
 
 declare module "i18next" {
   interface CustomTypeOptions {
+    strictKeyChecks: true;
     resources: { translation: typeof de };
   }
 }
