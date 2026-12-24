@@ -3,9 +3,9 @@ import type { Attempt, Listening } from "@/player/attempt";
 import { MainAction } from "@/player/main-action";
 import type { PlaybackSpeed } from "@/playback-speed";
 import { PlayerControls, PlayerFrame } from "@/player/player-frame";
-import { PlayerKey, PlayerKeys } from "@/player/player-key";
 import { RecordingStatus } from "@/player/recording-status";
 import { RecordingTimeline } from "@/player/recording-timeline";
+import { ReviewKeys } from "@/player/review-keys";
 import { SoundKeys } from "@/player/sound-keys";
 import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
 import { TransportKeys } from "@/player/transport-keys";
@@ -13,7 +13,6 @@ import { pauseAndSeek, passageControls, usePassageBounds } from "@/player/use-pa
 import { useRecording } from "@/player/use-recording";
 import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
-import { MicIcon, SendHorizontalIcon, Trash2Icon } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { demoPassage, microphoneLevels, voiceLevels } from "./fixtures";
 
@@ -186,35 +185,6 @@ function StudentConsole({
       />
       <output className="sr-only">{view.announcement}</output>
     </section>
-  );
-}
-
-function ReviewKeys({
-  onDelete,
-  onRetry,
-  onSubmit,
-}: {
-  onDelete: () => void;
-  onRetry: () => void;
-  onSubmit: () => void;
-}) {
-  return (
-    <PlayerKeys>
-      <PlayerKey tone="destructive" icon={<Trash2Icon />} label="Löschen" onClick={onDelete} />
-      <PlayerKey
-        tone="record"
-        icon={<MicIcon className="[&_rect]:fill-current" />}
-        label="Nochmal"
-        aria-label="Nochmal vorlesen"
-        onClick={onRetry}
-      />
-      <PlayerKey
-        tone="submit"
-        icon={<SendHorizontalIcon className="fill-current stroke-none" />}
-        label="Abgeben"
-        onClick={onSubmit}
-      />
-    </PlayerKeys>
   );
 }
 

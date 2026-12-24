@@ -1,5 +1,6 @@
-import { ExpandIcon, ShrinkIcon, VolumeXIcon } from "lucide-react";
+import { ExpandIcon, ShrinkIcon } from "lucide-react";
 import type { ComponentProps } from "react";
+import { MutedIcon } from "./icons";
 import { PlaybackSettings } from "./playback-settings";
 import { PlayerKey, PlayerKeys } from "./player-key";
 import { usePlayerToggles } from "./use-player-toggles";
@@ -9,12 +10,7 @@ export function SoundKeys(settings: ComponentProps<typeof PlaybackSettings>) {
   const { silent, toggleSound, fullscreen, toggleFullscreen } = usePlayerToggles();
   return (
     <PlayerKeys>
-      <PlayerKey
-        icon={<VolumeXIcon className="[&>path:first-child]:fill-current" />}
-        label="Ton aus"
-        aria-pressed={silent}
-        onClick={toggleSound}
-      />
+      <PlayerKey icon={<MutedIcon />} label="Ton aus" aria-pressed={silent} onClick={toggleSound} />
       <PlaybackSettings {...settings} />
       <PlayerKey
         icon={fullscreen ? <ShrinkIcon /> : <ExpandIcon />}

@@ -1,12 +1,13 @@
 import { cn } from "cn";
-import { MicIcon, PauseIcon, PlayIcon } from "lucide-react";
+import { PauseIcon, PlayIcon } from "lucide-react";
 import type { Ref } from "react";
+import { FilledMicIcon } from "./icons";
 import { raised } from "./raised";
 
 const actions = {
   record: {
     tone: "record",
-    icon: <MicIcon className="size-10.5 [&_rect]:fill-current" />,
+    icon: <FilledMicIcon className="size-10.5" />,
   },
   stop: {
     tone: "stop",

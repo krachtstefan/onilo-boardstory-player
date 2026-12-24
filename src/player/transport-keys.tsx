@@ -1,6 +1,7 @@
 import type { StoryPosition } from "@/sections";
 import { useMediaRemote, useMediaState } from "@vidstack/react";
-import { PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon } from "lucide-react";
+import { PauseIcon, PlayIcon } from "lucide-react";
+import { NextIcon, PreviousIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
 
 const NO_SECTIONS = "Diese Geschichte hat keine Abschnitte.";
@@ -14,7 +15,7 @@ export function TransportKeys({ position }: { position: StoryPosition }) {
   return (
     <PlayerKeys>
       <PlayerKey
-        icon={<SkipBackIcon className="size-6.5! fill-current" strokeWidth={2.5} />}
+        icon={<PreviousIcon />}
         label="Zurück"
         aria-label={previous === null ? "Zurück" : `Zurück zu Abschnitt ${previous.number}`}
         title={explanation}
@@ -30,7 +31,7 @@ export function TransportKeys({ position }: { position: StoryPosition }) {
         onClick={() => remote.togglePaused()}
       />
       <PlayerKey
-        icon={<SkipForwardIcon className="size-6.5! fill-current" strokeWidth={2.5} />}
+        icon={<NextIcon />}
         label="Vor"
         aria-label={next === null ? "Vor" : `Vor zu Abschnitt ${next.number}`}
         title={explanation}

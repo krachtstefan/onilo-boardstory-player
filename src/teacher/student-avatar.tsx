@@ -9,9 +9,11 @@ import {
   TurtleIcon,
 } from "lucide-react";
 
-export type Animal = "bird" | "cat" | "fish" | "rabbit" | "squirrel" | "turtle";
+export const animals = ["bird", "cat", "fish", "rabbit", "squirrel", "turtle"] as const;
 
-const animals: Record<Animal, { icon: LucideIcon; color: string }> = {
+export type Animal = (typeof animals)[number];
+
+const looks: Record<Animal, { icon: LucideIcon; color: string }> = {
   bird: { icon: BirdIcon, color: "bg-avatar-heaven" },
   cat: { icon: CatIcon, color: "bg-avatar-fire" },
   fish: { icon: FishIcon, color: "bg-avatar-fire" },
@@ -21,7 +23,7 @@ const animals: Record<Animal, { icon: LucideIcon; color: string }> = {
 };
 
 export function StudentAvatar({ animal, className }: { animal: Animal; className?: string }) {
-  const { icon: Icon, color } = animals[animal];
+  const { icon: Icon, color } = looks[animal];
   return (
     <span
       aria-hidden="true"
