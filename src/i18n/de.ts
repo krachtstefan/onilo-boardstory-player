@@ -61,6 +61,7 @@ export const de = {
     locked: "gesperrt",
     recording: "Du nimmst auf",
     recordingTime: "Aufnahmezeit {{time}}",
+    recordingFailed: "Die Aufnahme konnte nicht starten. Versuche es noch einmal.",
     delete: "Löschen",
     retry: "Nochmal",
     retryName: "Nochmal vorlesen",

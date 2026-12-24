@@ -49,7 +49,9 @@ test("a failed retry returns to the previous passage", async () => {
     throw new Error("Playback failed");
   });
   await waitFor(() => expect(change).toHaveBeenCalledWith(retry.fallback));
-  expect(note).toHaveBeenCalledOnce();
+  expect(note).toHaveBeenCalledExactlyOnceWith(
+    "Die Aufnahme konnte nicht starten. Versuche es noch einmal.",
+  );
   unmount();
 });
 
