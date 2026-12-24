@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field-error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { formatTime } from "@/format-time";
@@ -147,27 +148,28 @@ function DialogForm({
           <RadioGroup
             ref={levelGroup}
             aria-labelledby={`${id}-level`}
-            aria-describedby={`${id}-saved ${id}-private`}
+            aria-describedby={`${id}-saved ${id}-private ${id}-missing`}
+            aria-invalid={missingLevel}
             value={level}
             onValueChange={(next) => {
               setLevel(next);
               setMissingLevel(false);
             }}
-            className="flex flex-col gap-2"
+            className="group/level flex flex-col gap-2"
           >
             {assessmentLevels.map(({ value, label }) => (
               <label
                 key={value}
-                className="flex h-12 cursor-pointer items-center gap-3 rounded-md border border-input px-3.5 type-action hover:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-data-checked:border-primary has-data-checked:bg-accent has-data-checked:font-extrabold has-data-checked:inset-ring has-data-checked:inset-ring-primary"
+                className="flex h-12 cursor-pointer items-center gap-3 rounded-md border border-input px-3.5 type-action group-aria-invalid/level:border-destructive hover:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-data-checked:border-primary has-data-checked:bg-accent has-data-checked:font-extrabold has-data-checked:inset-ring has-data-checked:inset-ring-primary"
               >
                 <RadioGroupItem value={value} className="focus-visible:outline-none" />
                 {label}
               </label>
             ))}
           </RadioGroup>
-          <p role="alert" className="mt-2 type-small-strong text-destructive empty:hidden">
+          <FieldError id={`${id}-missing`}>
             {missingLevel && "Wählen Sie eine Bewertung aus und speichern Sie dann noch einmal."}
-          </p>
+          </FieldError>
           <label htmlFor={`${id}-note`} className="mt-6 type-section-title">
             Interne Notiz{" "}
             <span className="text-sm font-semibold text-muted-foreground">(optional)</span>

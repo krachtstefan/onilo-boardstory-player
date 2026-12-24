@@ -34,6 +34,7 @@
   --accent-strong: #d8f2f8;
   --destructive: #96141b;
   --destructive-soft: #fcf0f0;
+  --disabled: #f0f6f8;
   --disabled-foreground: #5b7079;
   --disabled-icon: #7e99a4;
   --disabled-border: #a9c4ce;
@@ -83,6 +84,7 @@
   --color-accent-strong: var(--accent-strong);
   --color-destructive: var(--destructive);
   --color-destructive-soft: var(--destructive-soft);
+  --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
   --color-disabled-icon: var(--disabled-icon);
   --color-disabled-border: var(--disabled-border);

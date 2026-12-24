@@ -29,6 +29,8 @@ Children get large raised keys with an icon and a word. The hard edge under each
 - **Story sound is off while recording** so the narrator doesn't end up on the microphone. The student can turn it on. Their earlier setting comes back afterwards.
 - **Review has its own timeline** that starts at zero and counts real recording time. At 0.75×, 30 seconds of story make a 40-second recording.
 - **The teacher dialog shows the speed** (“Langsamer · 0,75×”). The table leaves it out.
+- **Disabled teacher controls share a pale fill** with a light border and grey text, so they differ from the white “Abbrechen”. “Speichern” is never disabled for missing input. It stays clickable, and the form then says what is missing.
+- **Errors show a red border and a message with an icon** below the field, so they don't depend on color. [`field-error.tsx`](../src/components/ui/field-error.tsx) holds the message.
 - **“Löschen” instead of “Verwerfen”.** The approved mockup uses the simpler word.
 
 ## Tokens
@@ -56,6 +58,8 @@ Children get large raised keys with an icon and a word. The hard edge under each
 | Placeholder on white | 5.49 | 4.5 |
 | Label of a disabled key on page | 4.88 | none |
 | Icon of a disabled key on page | 2.83 | none |
+| Label / icon of a disabled teacher control | 4.76 / 2.76 | none |
+| Error message and border on white | 8.70 | 4.5 |
 | Recording red on white / on page | 5.21 / 4.89 | 3 |
 | Delete red on page | 8.18 | 4.5 |
 | Input border on white / on page | 3.55 / 3.33 | 3 |

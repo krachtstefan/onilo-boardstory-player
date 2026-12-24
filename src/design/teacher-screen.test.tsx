@@ -49,8 +49,11 @@ test("saving needs a level, updates the row and returns focus to it", async () =
   const dialog = await openEmil();
   fireEvent.click(dialog.getByRole("button", { name: "Bewertung speichern" }));
   expect(dialog.getByRole("alert").textContent).toContain("Wählen Sie eine Bewertung");
+  const levels = dialog.getByRole("radiogroup", { name: "Bewertung" });
+  expect(levels.getAttribute("aria-invalid")).toBe("true");
 
   fireEvent.click(dialog.getByRole("radio", { name: "Sehr gut" }));
+  expect(levels.getAttribute("aria-invalid")).toBe("false");
   fireEvent.click(dialog.getByRole("button", { name: "Bewertung speichern" }));
 
   await waitFor(() => expect(document.activeElement?.id).toBe("open-emil-2"));

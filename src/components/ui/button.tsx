@@ -2,16 +2,18 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
+const disabledBox = "disabled:border-disabled-border disabled:bg-disabled";
+
 // 40px controls carry a transparent margin, so the pointer target still reaches 48px.
 const buttonVariants = cva(
-  "relative inline-flex shrink-0 items-center justify-center rounded-md border whitespace-nowrap transition-colors after:absolute after:-inset-y-[5px] after:inset-x-0 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 items-center justify-center rounded-md border whitespace-nowrap transition-colors after:absolute after:-inset-y-[5px] after:inset-x-0 disabled:cursor-not-allowed disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 disabled:[&_svg]:text-disabled-icon",
   {
     variants: {
       variant: {
-        default: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover",
-        outline: "border-input bg-card text-foreground hover:bg-accent",
-        ghost: "border-transparent text-primary hover:bg-accent",
-        destructive: "border-destructive bg-card text-destructive hover:bg-destructive-soft",
+        default: `border-primary bg-primary text-primary-foreground hover:bg-primary-hover ${disabledBox}`,
+        outline: `border-input bg-card text-foreground hover:bg-accent ${disabledBox}`,
+        ghost: "border-transparent text-primary hover:bg-accent disabled:bg-transparent",
+        destructive: `border-destructive bg-card text-destructive hover:bg-destructive-soft ${disabledBox}`,
       },
       size: {
         default: "h-10 gap-2 px-4 type-action [&_svg]:size-4.5",

@@ -7,6 +7,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -358,25 +359,42 @@ function FormFields() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-6 gap-y-5">
         {fieldStates.map(({ label, props }) => (
           <Sample key={label} label={`Input: ${label}`}>
-            <Input aria-label={`Name, ${label}`} placeholder="Name oder Boardstory" {...props} />
+            <Input
+              aria-label={`Name, ${label}`}
+              aria-describedby={label === "Fehler" ? "name-error" : undefined}
+              placeholder="Name oder Boardstory"
+              {...props}
+            />
+            {label === "Fehler" && (
+              <FieldError id="name-error">Diesen Namen gibt es schon.</FieldError>
+            )}
           </Sample>
         ))}
         {fieldStates.map(({ label, props }) => (
           <Sample key={label} label={`NativeSelect: ${label}`}>
-            <NativeSelect aria-label={`Auswahl, ${label}`} {...props}>
+            <NativeSelect
+              aria-label={`Auswahl, ${label}`}
+              aria-describedby={label === "Fehler" ? "select-error" : undefined}
+              {...props}
+            >
               <option value="">Alle</option>
               <option>Leni</option>
             </NativeSelect>
+            {label === "Fehler" && (
+              <FieldError id="select-error">Für Leni gibt es keine Aufnahme.</FieldError>
+            )}
           </Sample>
         ))}
         {fieldStates.map(({ label, props }) => (
           <Sample key={label} label={`Textarea: ${label}`}>
             <Textarea
               aria-label={`Notiz, ${label}`}
+              aria-describedby={label === "Fehler" ? "note-error" : undefined}
               placeholder="Interne Notiz"
               rows={2}
               {...props}
             />
+            {label === "Fehler" && <FieldError id="note-error">Die Notiz ist zu lang.</FieldError>}
           </Sample>
         ))}
         {[false, true].map((disabled) => (
@@ -388,7 +406,10 @@ function FormFields() {
               className="flex flex-col gap-2"
             >
               {assessmentLevels.map(({ value, label }) => (
-                <label key={value} className="flex items-center gap-2.5 type-action">
+                <label
+                  key={value}
+                  className="flex items-center gap-2.5 type-action has-data-disabled:cursor-not-allowed has-data-disabled:text-disabled-foreground"
+                >
                   <RadioGroupItem value={value} />
                   {label}
                 </label>
@@ -537,6 +558,7 @@ const colors = {
     "accent-strong",
     "destructive",
     "destructive-soft",
+    "disabled",
     "disabled-foreground",
     "disabled-icon",
     "disabled-border",
