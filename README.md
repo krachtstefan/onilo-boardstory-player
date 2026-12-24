@@ -13,7 +13,7 @@ Three eight-hour days. Estimates include feature tests, documentation and PR rev
 | [1](https://github.com/krachtstefan/onilo-boardstory-player/issues/1) | Reviewable plan, estimate and diagrams before implementation | 1.5 | 1.5 |
 | [2](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) | Playable Vidstack demo on Vercel with CI and PR previews | 2.5 | 1 |
 | [3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) | Player mockups and visual direction for children and teachers | 2 | 5 |
-| [4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) | German starting page with shared controls and navigation | 0.5 | |
+| [4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) | German starting page with shared controls and navigation | 0.5 | 0.5 |
 | [5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) | Select a local video, add sections and reopen it | 2.5 | |
 | [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | |
 | [7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) | Record, replay and submit a passage | 4 | |
