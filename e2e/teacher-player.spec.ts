@@ -22,7 +22,9 @@ const editor = {
     "F: Vollbild an oder aus",
   ],
   /** Rows of controls in windows of 1920, 1440, 1366, 1024 and 640 pixels. */
-  rows: [1, 2, 2, 3, 2],
+  rows: [1, 1, 1, 2, 1],
+  /** The narrowest of these windows in which “Abspielen” has its label. */
+  labelledFrom: 1920,
 };
 const dialog = {
   name: "assessment dialog",
@@ -41,6 +43,7 @@ const dialog = {
     "F: Vollbild an oder aus",
   ],
   rows: [1, 1, 1, 1, 2],
+  labelledFrom: 1366,
 };
 const players = [editor, dialog];
 
@@ -93,18 +96,16 @@ async function sharedControls(page: Page, player: Player, width: number) {
   } = controls(page, player);
   const times = region.locator("time");
   const slider = region.getByRole("slider", { name: player.timeline, exact: true });
-  const measure = async (control: Locator, compareRow = true) => {
+  const measure = async (control: Locator) => {
     const box = await control.boundingBox();
     if (!box) throw new Error(`Missing control: ${control.toString()}`);
-    return { ...box, x: box.x - corner.x, y: compareRow ? box.y - corner.y : undefined };
+    return { ...box, x: box.x - corner.x, y: box.y - corner.y };
   };
-  // Only sound and fullscreen can be a row further down when the editor's extra button wraps.
-  const boxes = await Promise.all([
-    ...[times.first(), slider, times.last(), play, back, forward].map((control) =>
-      measure(control),
-    ),
-    ...right.map((control) => measure(control, width === 975)),
-  ]);
+  // In a narrower card, the editor needs the room of these labels for its extra button.
+  const labelled = width === 975 ? [play, back, forward] : [];
+  const boxes = await Promise.all(
+    [times.first(), slider, times.last(), ...labelled, ...right].map(measure),
+  );
   return { boxes, looks: await Promise.all([play, ...right].map(appearance)) };
 }
 
@@ -158,12 +159,12 @@ for (const player of players) {
         await videoReady(page);
         const { left, right } = controls(page, player);
         const expected = player.rows[index] ?? 0;
-        // With three rows, “Neuer Abschnitt” is on its own below the steps.
-        expect(await rows(left)).toBe(Math.max(1, expected - 1));
+        expect(await rows(left)).toBe(1);
         expect(await rows(right)).toBe(1);
         expect(await rows([...left, ...right])).toBe(expected);
-        // Narrower cards only have room for its icon.
-        if (width >= 1366) await expect(left[0].getByText("Abspielen")).toBeVisible();
+        await expect(left[0].getByText("Abspielen")).toBeVisible({
+          visible: width >= player.labelledFrom,
+        });
       });
     }
   });

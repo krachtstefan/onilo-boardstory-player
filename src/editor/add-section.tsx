@@ -64,7 +64,8 @@ export function AddSection({
         disabled={refusal !== undefined}
         focusableWhenDisabled
         // While the video plays, it's disabled around the start of every section. A slow fade is calm.
-        className="gap-1.5 px-4 duration-300 data-disabled:[&_svg]:transition-colors data-disabled:[&_svg]:duration-300"
+        // The tighter padding keeps the row together at 200% zoom.
+        className="gap-1.5 px-4 duration-300 @max-[540px]:px-3 data-disabled:[&_svg]:transition-colors data-disabled:[&_svg]:duration-300"
         aria-describedby={
           // While there is no video, its status says why nothing works yet.
           `${isLoaded ? refusalId : videoStatusId} ${problemId}`
