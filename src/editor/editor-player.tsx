@@ -12,6 +12,7 @@ import {
 } from "@vidstack/react";
 import { StepBackIcon, StepForwardIcon } from "lucide-react";
 import type { KeyboardEvent } from "react";
+import { AddSection } from "./add-section";
 import { VideoStatus } from "./video-status";
 
 /** The main ones. J, L, the digits and I also work, because Vidstack brings them. */
@@ -19,6 +20,7 @@ const shortcuts = [
   { keys: "← →", label: t("editor.frames") },
   { keys: t("playback.keys.shiftArrows"), label: t("playback.seconds", { seconds: 1 }) },
   { keys: t("playback.keys.space"), label: t("playback.togglePlay") },
+  { keys: "N", label: t("editor.addSection") },
   { keys: "↑ ↓", label: t("playback.changeVolume") },
   { keys: "M", label: t("playback.toggleSound") },
   { keys: "F", label: t("playback.toggleFullscreen") },
@@ -29,29 +31,37 @@ export function EditorPlayer({
   story,
   videoUrl,
   onPlayer,
+  onAnnounce,
 }: {
   story: LibraryStory;
   videoUrl: string | undefined;
   onPlayer: (player: MediaPlayerInstance | null) => void;
+  onAnnounce: (message: string) => void;
 }) {
   return (
     <TeacherPlayer
       title={story.title}
       videoUrl={videoUrl}
       policy={{ phase: "listening", speed: 1 }}
+      // The section list needs the length of the video, even if it's out of view.
+      load="eager"
       onPlayer={onPlayer}
       // In a low window the video gets smaller, so everything below it stays in view.
       videoClassName="group-data-fullscreen/player:max-h-none lg:max-h-[max(100svh-25rem,16rem)]"
       videoStatus={<VideoStatus isExample={story.id === exampleId} />}
     >
-      <Controls story={story} videoUrl={videoUrl} />
+      <Controls story={story} videoUrl={videoUrl} onAnnounce={onAnnounce} />
     </TeacherPlayer>
   );
 }
 
 type ControlsProps = { story: LibraryStory; videoUrl: string | undefined };
 
-function Controls({ story, videoUrl }: ControlsProps) {
+function Controls({
+  story,
+  videoUrl,
+  onAnnounce,
+}: ControlsProps & { onAnnounce: (message: string) => void }) {
   const player = useMediaPlayer();
   const remote = useMediaRemote();
   const step = (frames: number) => player && stepFrames(player, frames);
@@ -74,7 +84,9 @@ function Controls({ story, videoUrl }: ControlsProps) {
         onBigStep: () => step(25),
       }}
       shortcuts={shortcuts}
-    />
+    >
+      <AddSection story={story} onAnnounce={onAnnounce} />
+    </TeacherControls>
   );
 }
 

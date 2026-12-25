@@ -114,8 +114,53 @@ export const de = {
     previousFrame: "Bild zurück",
     nextFrame: "Bild vor",
     frames: "Bild zurück oder vor",
+    addSection: "Neuer Abschnitt",
+    /** Only for screen readers. Everyone else sees that the button is disabled. */
+    refusal: {
+      tooClose:
+        "Hier kann kein neuer Abschnitt beginnen. Zwischen zwei Abschnitten müssen mindestens 0,5 Sekunden liegen.",
+      tooLate:
+        "Hier kann kein neuer Abschnitt beginnen. Bis zum Ende des Videos müssen mindestens 0,5 Sekunden bleiben.",
+    },
     sectionStarts: "Abschnitt {{number}} beginnt jetzt bei {{time}}.",
     notifications: "Benachrichtigungen",
+    sectionRemoved: "Abschnitt {{number}} entfernt.",
+    sections: "Abschnitte",
+    noSections: "Noch keine Abschnitte.",
+    howToAdd:
+      "Spielen Sie das Video ab und wählen Sie „Neuer Abschnitt“, sobald einer beginnen soll.",
+    columns: {
+      number: "Nr.",
+      start: "Beginn",
+      title: "Titel",
+      optional: "(optional)",
+    },
+    aboutTitles: "Wozu ein Titel?",
+    aboutTitlesText:
+      "Im Player können die Kinder zu jedem Abschnitt springen, auch ohne Titel. Mit einem Titel beginnt ein neues Kapitel. Der Titel steht über dem Video, bis der nächste kommt.",
+    jump: "Zu Abschnitt {{number}} springen",
+    start: "Beginn von Abschnitt {{number}}",
+    startRange: "Die Zeit muss zwischen {{from}} und {{to}} liegen.",
+    sectionTitle: "Titel von Abschnitt {{number}}",
+    sectionTitleSaved: "Titel von Abschnitt {{number}} gespeichert.",
+    remove: "Abschnitt {{number}} entfernen",
+    sectionMenu: "Aktionen für alle Abschnitte",
+    import: "Import",
+    importFile: "Abschnitte aus Datei importieren",
+    importSample: "Beispieldatei herunterladen",
+    importProblem:
+      "Die Datei konnte nicht importiert werden. Vergleichen Sie sie mit der Beispieldatei.",
+    importQuestion: "Abschnitte ersetzen?",
+    importWarning:
+      "Die Abschnitte aus der Datei ersetzen alle bisherigen Abschnitte dieser Boardstory. Das lässt sich nicht rückgängig machen.",
+    importAction: "Ersetzen",
+    imported: "{{number}} Abschnitte importiert.",
+    removeAll: "Alle Abschnitte entfernen",
+    removeAllQuestion: "Alle Abschnitte entfernen?",
+    removeAllWarning:
+      "Die Zeiten und Titel aller Abschnitte dieser Boardstory gehen verloren. Das lässt sich nicht rückgängig machen.",
+    removeAllAction: "Entfernen",
+    allRemoved: "Alle Abschnitte entfernt.",
     notSaved:
       "Die Änderung konnte nicht gespeichert werden. Löschen Sie Boardstories, die Sie nicht mehr brauchen, oder öffnen Sie die Seite in einem normalen Browserfenster statt im privaten Modus.",
   },
