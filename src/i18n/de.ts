@@ -1,7 +1,7 @@
 /**
- * The German copy outside `src/design`, visible text and accessible names alike. Two exceptions:
- * story data such as titles stays with the story, and the temporary content of `/editor` stays in
- * its route until #5 replaces it. Children read "Geschichte" and "du", teachers read "Boardstory" and "Sie".
+ * The German copy outside `src/design`, visible text and accessible names alike. Only story data
+ * such as titles stays with the story. Children read "Geschichte" and "du", teachers read
+ * "Boardstory" and "Sie".
  */
 export const de = {
   app: {
@@ -72,9 +72,52 @@ export const de = {
     cancel: "Abbrechen",
   },
   editor: {
-    intro: "Wählen Sie ein Video aus und teilen Sie es in Abschnitte.",
+    intro:
+      "Wählen Sie ein Video, in dem der Lesetext schon zu sehen ist, und teilen Sie es in Abschnitte.",
+    story: "Boardstory",
+    stories: "Boardstories",
+    searchStories: "Boardstory suchen",
+    noStoryFound: "Keine Boardstory passt zu Ihrer Suche.",
+    exampleOption: "{{title}} (Beispiel)",
+    openPlayer: "Im Player ansehen",
+    videoMissing:
+      "Das Video dieser Boardstory fehlt. Löschen Sie die Boardstory und laden Sie das Video noch einmal hoch. Bis dahin öffnet sich im Player das Beispiel.",
+    exampleNotLoaded:
+      "Das Video konnte nicht geladen werden. Prüfen Sie die Internetverbindung und laden Sie die Seite neu.",
+    uploadNotLoaded:
+      "Das Video konnte nicht geladen werden. Laden Sie die Seite neu. Wenn das nicht hilft, löschen Sie die Boardstory und laden Sie das Video noch einmal hoch.",
+    title: "Titel der Boardstory",
+    titleMissing: "Geben Sie einen Titel ein.",
+    titleTooLong: "Der Titel darf höchstens {{max}} Zeichen lang sein.",
+    titleSaved: "Titel gespeichert.",
+    delete: "Löschen",
+    deleteName: "Boardstory löschen",
+    deleteQuestion: "Boardstory löschen?",
+    deleteWarning:
+      "„{{title}}“ wird mit Video und Abschnitten aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
+    reset: "Zurücksetzen",
+    resetName: "Beispiel zurücksetzen",
+    resetQuestion: "Beispiel zurücksetzen?",
+    resetWarning:
+      "Der ursprüngliche Titel und die ursprünglichen Abschnitte kommen zurück. Ihre Änderungen gehen verloren.",
+    exampleReset: "Beispiel zurückgesetzt.",
+    upload: "Video hochladen",
+    uploading: "Das Video wird geprüft und gespeichert …",
+    uploadProblem: {
+      wrongFile: "Wählen Sie eine MP4-Datei mit höchstens 500 MB.",
+      unplayable: "Dieses Video lässt sich nicht abspielen. Wählen Sie eine andere MP4-Datei.",
+      notSaved:
+        "Das Video konnte nicht gespeichert werden. Löschen Sie Boardstories, die Sie nicht mehr brauchen, oder öffnen Sie die Seite in einem normalen Browserfenster statt im privaten Modus.",
+    },
+    untitled: "Ohne Titel",
+    videoLoading: "Das Video wird geladen …",
+    previousFrame: "Bild zurück",
+    nextFrame: "Bild vor",
+    frames: "Bild zurück oder vor",
     sectionStarts: "Abschnitt {{number}} beginnt jetzt bei {{time}}.",
     notifications: "Benachrichtigungen",
+    notSaved:
+      "Die Änderung konnte nicht gespeichert werden. Löschen Sie Boardstories, die Sie nicht mehr brauchen, oder öffnen Sie die Seite in einem normalen Browserfenster statt im privaten Modus.",
   },
   recordings: {
     intro: "Hören Sie die Leseaufnahmen Ihrer Schülerinnen und Schüler an und bewerten Sie sie.",

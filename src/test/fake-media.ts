@@ -1,0 +1,176 @@
+import { vi } from "vite-plus/test";
+
+/** Nothing about the file is known before it is `loaded`. */
+type Playback = { time: number; paused: boolean; loaded: boolean; error: object | null };
+
+const playbacks = new WeakMap<HTMLMediaElement, Playback>();
+
+function playbackOf(element: HTMLMediaElement) {
+  const playback = playbacks.get(element) ?? { time: 0, paused: true, loaded: false, error: null };
+  playbacks.set(element, playback);
+  return playback;
+}
+
+function send(element: HTMLElement, ...types: string[]) {
+  for (const type of types) element.dispatchEvent(new Event(type));
+}
+
+/** What the next video turns out to be. */
+type File = { duration: number; width: number; playable: boolean };
+
+/**
+ * jsdom can't decode media. This does it for every video on the page, with the events and in the
+ * order a browser sends them. Call `restore` after the test.
+ */
+export function fakeMedia() {
+  const file: File = { duration: 40, width: 1280, playable: true };
+  /** While set, videos stay in the state before their first frame. */
+  let hold: Promise<void> | undefined;
+
+  const ranges = (element: HTMLMediaElement) => ({
+    length: playbackOf(element).loaded ? 1 : 0,
+    start: () => 0,
+    end: () => file.duration,
+  });
+
+  const properties: Record<string, PropertyDescriptor & ThisType<HTMLMediaElement>> = {
+    src: {
+      get() {
+        return this.getAttribute("src") ?? "";
+      },
+      set(url: string) {
+        this.setAttribute("src", url);
+        this.load();
+      },
+    },
+    currentTime: {
+      get() {
+        return playbackOf(this).time;
+      },
+      set(time: number) {
+        // As in Chrome. WebKit accepts it, and its player then never recovers.
+        if (!Number.isFinite(time)) throw new TypeError("The provided double value is non-finite.");
+        playbackOf(this).time = time;
+        setTimeout(() => send(this, "seeking", "timeupdate", "seeked"));
+      },
+    },
+    duration: {
+      get() {
+        return playbackOf(this).loaded ? file.duration : Number.NaN;
+      },
+    },
+    videoWidth: {
+      get() {
+        return playbackOf(this).loaded ? file.width : 0;
+      },
+    },
+    videoHeight: {
+      get() {
+        return playbackOf(this).loaded ? (file.width * 9) / 16 : 0;
+      },
+    },
+    canPlayType: { value: () => "probably" },
+    seekable: {
+      get() {
+        return ranges(this);
+      },
+    },
+    buffered: {
+      get() {
+        return ranges(this);
+      },
+    },
+    readyState: {
+      get() {
+        return playbackOf(this).loaded ? 4 : 0;
+      },
+    },
+    error: {
+      get() {
+        return playbackOf(this).error;
+      },
+    },
+    paused: {
+      get() {
+        return playbackOf(this).paused;
+      },
+    },
+    ended: {
+      get() {
+        return playbackOf(this).time >= file.duration;
+      },
+    },
+    load: {
+      value(this: HTMLMediaElement) {
+        const playback = playbackOf(this);
+        Object.assign(playback, { loaded: false, error: null });
+        const source = this.querySelector<HTMLSourceElement>("source[src]");
+        if (!this.getAttribute("src") && !source) return;
+        setTimeout(() => send(this, "loadstart"));
+        void Promise.resolve(hold).then(() =>
+          setTimeout(() => {
+            if (!file.playable) {
+              // Only a video with its own `src` says so itself. This event doesn't bubble.
+              if (!this.getAttribute("src") && source) return send(source, "error");
+              playback.error = { code: 4, message: "Not supported" };
+              return send(this, "error");
+            }
+            playback.loaded = true;
+            return send(
+              this,
+              "durationchange",
+              "loadedmetadata",
+              "loadeddata",
+              "canplay",
+              "canplaythrough",
+            );
+          }),
+        );
+      },
+    },
+    play: {
+      async value(this: HTMLMediaElement) {
+        playbackOf(this).paused = false;
+        send(this, "play", "playing");
+      },
+    },
+    pause: {
+      value(this: HTMLMediaElement) {
+        if (playbackOf(this).paused) return;
+        playbackOf(this).paused = true;
+        setTimeout(() => send(this, "pause"));
+      },
+    },
+  };
+  const prototype = HTMLVideoElement.prototype;
+  for (const [name, descriptor] of Object.entries(properties)) {
+    Object.defineProperty(prototype, name, { configurable: true, ...descriptor });
+  }
+
+  let drawn = Number.NaN;
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    // @ts-expect-error Only what the app draws with.
+    { drawImage: (video: HTMLVideoElement) => void (drawn = video.currentTime) },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((done, type) =>
+    done(new Blob([`frame at ${drawn}`], type === undefined ? {} : { type })),
+  );
+
+  return {
+    file,
+    /** Videos wait for the returned function before they show anything. */
+    holdBack() {
+      let release!: () => void;
+      hold = new Promise((resolve) => {
+        release = resolve;
+      });
+      return () => {
+        hold = undefined;
+        release();
+      };
+    },
+    restore() {
+      for (const name of Object.keys(properties)) Reflect.deleteProperty(prototype, name);
+    },
+  };
+}

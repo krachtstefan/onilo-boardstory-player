@@ -54,9 +54,7 @@ test.each([
     path: "/editor",
     name: "Boardstory vorbereiten",
     copy: [
-      "Wählen Sie ein Video aus und teilen Sie es in Abschnitte.",
-      "Dieser Bereich ist noch in Arbeit.",
-      "Die Beispiel-Boardstory können Sie schon im Player ansehen.",
+      "Wählen Sie ein Video, in dem der Lesetext schon zu sehen ist, und teilen Sie es in Abschnitte.",
     ],
   },
   {
