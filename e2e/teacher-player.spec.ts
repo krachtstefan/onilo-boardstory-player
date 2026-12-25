@@ -21,10 +21,10 @@ const editor = {
     "M: Ton aus oder an",
     "F: Vollbild an oder aus",
   ],
-  /** Rows of controls in windows of 1920, 1440, 1366, 1024 and 640 pixels. */
-  rows: [1, 1, 1, 2, 1],
-  /** The narrowest of these windows in which “Abspielen” has its label. */
-  labelledFrom: 1920,
+  /** Rows of controls in windows of these widths. */
+  rows: { 1920: 1, 1653: 1, 1652: 1, 1440: 1, 1366: 1, 1240: 1, 1024: 2, 640: 1 },
+  /** The narrowest window in which these buttons have their labels. */
+  labelledFrom: { play: 1653, steps: 1653 },
 };
 const dialog = {
   name: "assessment dialog",
@@ -42,8 +42,8 @@ const dialog = {
     "M: Ton aus oder an",
     "F: Vollbild an oder aus",
   ],
-  rows: [1, 1, 1, 1, 2],
-  labelledFrom: 1366,
+  rows: { 1920: 1, 1653: 1, 1652: 1, 1440: 1, 1366: 1, 1240: 1, 1024: 1, 640: 2 },
+  labelledFrom: { play: 1240, steps: 0 },
 };
 const players = [editor, dialog];
 
@@ -139,32 +139,33 @@ const sectionRows = (page: Page) =>
 test.beforeEach(({ page }) => serveExample(page));
 
 for (const player of players) {
-  const { name, path, timeline, step, bigStep } = player;
+  const { name, path, timeline, step, bigStep, labelledFrom } = player;
 
   test(`${name}: the controls are in one row, or sound and fullscreen are below the rest`, async ({
     page,
   }) => {
-    for (const [index, [width, height]] of (
-      [
-        [1920, 1080],
-        [1440, 900],
-        [1366, 768],
-        [1024, 768],
-        [640, 400],
-      ] as const
-    ).entries()) {
+    for (const [width, height] of [
+      [1920, 1080],
+      [1653, 900],
+      [1652, 900],
+      [1440, 900],
+      [1366, 768],
+      [1240, 768],
+      [1024, 768],
+      [640, 400],
+    ] as const) {
       await test.step(`${width} × ${height}`, async () => {
         await page.setViewportSize({ width, height });
         await page.goto(path);
         await videoReady(page);
         const { left, right } = controls(page, player);
-        const expected = player.rows[index] ?? 0;
         expect(await rows(left)).toBe(1);
         expect(await rows(right)).toBe(1);
-        expect(await rows([...left, ...right])).toBe(expected);
-        await expect(left[0].getByText("Abspielen")).toBeVisible({
-          visible: width >= player.labelledFrom,
-        });
+        expect(await rows([...left, ...right])).toBe(player.rows[width]);
+        const { play, steps } = labelledFrom;
+        await expect(left[0].getByText("Abspielen")).toBeVisible({ visible: width >= play });
+        await expect(left[1].getByText(player.back)).toBeVisible({ visible: width >= steps });
+        await expect(left[2].getByText(player.forward)).toBeVisible({ visible: width >= steps });
       });
     }
   });
