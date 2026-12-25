@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { type Section, positionAt } from "./sections";
+import { type Section, positionAt, sectionNear } from "./sections";
 
 const sections: Section[] = [
   { start: 0 },
@@ -60,4 +60,38 @@ test("a story without sections offers no navigation", () => {
   expect(position.previous).toBeNull();
   expect(position.next).toBeNull();
   expect(position.chapter).toEqual({ title: undefined, start: 0, end: 40 });
+});
+
+/** The start of the section that a point on the timeline means, at two pixels per second. */
+const meant = (x: number, duration = 300) =>
+  sectionNear([{ start: 0 }, { start: 62 }, { start: 244 }, { start: 247 }], {
+    x,
+    width: 600,
+    duration,
+  })?.start;
+
+describe("a point on the timeline", () => {
+  test("means a section up to four pixels beside its mark", () => {
+    expect(meant(124)).toBe(62);
+    expect(meant(120)).toBe(62);
+    expect(meant(128)).toBe(62);
+    expect(meant(119.9)).toBeUndefined();
+    expect(meant(128.1)).toBeUndefined();
+  });
+
+  test("means the nearer one of two marks that are six pixels apart", () => {
+    expect(meant(488)).toBe(244);
+    expect(meant(490.9)).toBe(244);
+    expect(meant(491.1)).toBe(247);
+    expect(meant(494)).toBe(247);
+  });
+
+  test("means no section at the very beginning, where the first one has no mark", () => {
+    expect(meant(0)).toBeUndefined();
+  });
+
+  test("means no section before the video's length is known", () => {
+    expect(meant(124, 0)).toBeUndefined();
+    expect(meant(0, 0)).toBeUndefined();
+  });
 });

@@ -116,18 +116,28 @@ export const de = {
     save: "Bewertung speichern",
     close: "Dialog schließen",
   },
-  /** The teacher's player for one submission. */
+  /** The teacher's player. Only the one for a submission uses `timeline` and the `skip` keys. */
   playback: {
     label: "Wiedergabe",
     timeline: "Zeitleiste der Aufnahme",
     play: "Abspielen",
     pause: "Pause",
-    skip: "5 Sek.",
     skipBack: "5 Sek. zurück",
     skipForward: "5 Sek. vor",
     mute: "Ton ausschalten",
     unmute: "Ton einschalten",
     fullscreen: "Vollbild",
     exitFullscreen: "Verkleinern",
+    /** The legend of the shortcuts. */
+    shortcuts: "Tastenkürzel",
+    keys: {
+      shiftArrows: "Umschalt + ← →",
+      space: "Leertaste",
+    },
+    seconds: "{{seconds}} Sek. zurück oder vor",
+    togglePlay: "Abspielen oder anhalten",
+    changeVolume: "Lauter oder leiser",
+    toggleSound: "Ton aus oder an",
+    toggleFullscreen: "Vollbild an oder aus",
   },
 } as const;

@@ -1,4 +1,4 @@
-import { formatTime } from "@/format-time";
+import { formatPreciseTime, formatTime } from "@/format-time";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
@@ -7,11 +7,14 @@ export function TimelineRow({
   current,
   total,
   compact = false,
+  precise = false,
   children,
 }: {
   current: number;
   total: number;
   compact?: boolean;
+  /** Shows the elapsed time with hundredths of a second. */
+  precise?: boolean;
   children: ReactNode;
 }) {
   const time = compact ? "text-sm/5 font-extrabold tabular-nums" : "type-time";
@@ -19,10 +22,13 @@ export function TimelineRow({
     <div
       className={cn(
         "grid items-center",
-        compact ? "grid-cols-[32px_1fr_32px] gap-3" : "grid-cols-[50px_1fr_50px] gap-4",
+        compact
+          ? // Room for hundredths, so the track starts in the same place with and without them.
+            "grid-cols-[minmax(52px,auto)_1fr_minmax(32px,auto)] gap-3"
+          : "grid-cols-[50px_1fr_50px] gap-4",
       )}
     >
-      <time className={time}>{formatTime(current)}</time>
+      <time className={time}>{(precise ? formatPreciseTime : formatTime)(current)}</time>
       {children}
       <time className={cn(time, "text-right text-muted-foreground")}>{formatTime(total)}</time>
     </div>

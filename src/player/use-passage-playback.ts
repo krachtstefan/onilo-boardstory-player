@@ -11,14 +11,11 @@ import { type Passage, elapsedAt, passageDuration, storyTimeAt } from "@/passage
 const TOLERANCE = 0.1;
 
 /**
- * Stops playback and moves to `time`. Vidstack drops a pause event that arrives while a seek is
+ * Stops playback and then calls `seek`. Vidstack drops a pause event that arrives while a seek is
  * loading and then shows a paused video as playing, so the seek has to wait for the pause.
  * Returns a function that cancels a seek still waiting.
  */
-export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
-  const seek = () => {
-    player.currentTime = time;
-  };
+export function pauseBefore(player: MediaPlayerInstance, seek: () => void) {
   if (player.paused) {
     seek();
     return () => {};
@@ -26,6 +23,13 @@ export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
   player.addEventListener("pause", seek, { once: true });
   void player.pause();
   return () => player.removeEventListener("pause", seek);
+}
+
+/** Stops playback and moves to `time`. Returns a function that cancels a seek still waiting. */
+export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
+  return pauseBefore(player, () => {
+    player.currentTime = time;
+  });
 }
 
 /**

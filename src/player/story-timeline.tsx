@@ -1,7 +1,7 @@
 import { callout } from "@/components/ui/callout";
-import { formatTime, spokenTime } from "@/format-time";
+import { formatPreciseTime, formatTime, spokenTime } from "@/format-time";
 import { t } from "@/i18n";
-import { type Section, type StoryPosition, positionAt } from "@/sections";
+import { type Section, type StoryPosition, positionAt, sectionNear } from "@/sections";
 import {
   TimeSlider,
   type TimeSliderInstance,
@@ -9,13 +9,23 @@ import {
   useSliderStore,
 } from "@vidstack/react";
 import { cn } from "cn";
-import { memo, useEffect, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, memo, useEffect, useRef, useState } from "react";
 import { homeAndEnd } from "./slider-keys";
 import { TimelineGrip, TimelineRow } from "./timeline";
 import { useValueText } from "./use-value-text";
 
-const percent = (time: number, duration: number) =>
-  `${duration > 0 ? (time / duration) * 100 : 0}%`;
+/** Vidstack's time slider also counts from 0 to 100. */
+const share = (time: number, duration: number) => (duration > 0 ? (time / duration) * 100 : 0);
+const percent = (time: number, duration: number) => `${share(time, duration)}%`;
+
+/** Pixels a mouse may move while its button is down before a click becomes a drag. */
+const CLICK_TOLERANCE = 3;
+
+/**
+ * For what the timeline shows under the pointer. It changes on a press, before the event reaches
+ * React, and React ignores an event whose target is gone.
+ */
+const decoration = "pointer-events-none absolute top-1/2 -translate-1/2";
 
 /** The position in words, for screen readers. */
 function spokenPosition({ sections, time, duration, index, chapter }: StoryPosition) {
@@ -47,17 +57,27 @@ export function StoryProgress({ position }: { position: StoryPosition }) {
   );
 }
 
-/** The story's seekable timeline with its sections and chapters. */
+/**
+ * The story's seekable timeline with its sections and chapters. A click on or right beside a mark
+ * goes to the exact start of that section. Elsewhere, and after a drag, it goes to the pointer.
+ */
 export function StoryTimeline({
   position,
   videoUrl,
+  compact = false,
+  precise = false,
 }: {
   position: StoryPosition;
-  videoUrl: string;
+  videoUrl: string | undefined;
+  compact?: boolean;
+  /** Shows the position with hundredths of a second. */
+  precise?: boolean;
 }) {
-  const { time, duration } = position;
+  const { time, duration, sections } = position;
   const remote = useMediaRemote();
   const slider = useValueText<TimeSliderInstance>(spokenPosition(position));
+  /** Where the button went down, as long as it can still become a click. */
+  const pressedAt = useRef<number>(undefined);
   // The preview streams a second copy of the video, so it only mounts once someone needs it.
   const [preview, setPreview] = useState(false);
   useEffect(() => {
@@ -69,20 +89,60 @@ export function StoryTimeline({
     return () => window.removeEventListener("keydown", dismissOnEscape);
   }, [preview]);
 
+  function sectionAt({ clientX }: { clientX: number }) {
+    const box = slider.current?.el?.getBoundingClientRect();
+    return box && sectionNear(sections, { x: clientX - box.left, width: box.width, duration });
+  }
+
+  const isClick = ({ clientX }: { clientX: number }) =>
+    pressedAt.current !== undefined && Math.abs(clientX - pressedAt.current) <= CLICK_TOLERANCE;
+
+  /** Puts the slider's pointer on a mark close to it. The preview shows whatever is there. */
+  function snapPointer(event: ReactPointerEvent) {
+    if (event.buttons > 0 && !isClick(event)) {
+      pressedAt.current = undefined;
+      return;
+    }
+    const section = sectionAt(event);
+    if (section) slider.current?.$state.pointerValue.set(share(section.start, duration));
+  }
+
   return (
-    <TimelineRow current={time} total={duration}>
+    <TimelineRow current={time} total={duration} compact={compact} precise={precise}>
       <TimeSlider.Root
         ref={slider}
         aria-label={t("player.timeline")}
-        className="relative h-12 cursor-pointer touch-none rounded-xl aria-disabled:cursor-default"
+        className={cn(
+          "relative cursor-pointer touch-none rounded-xl aria-disabled:cursor-default",
+          compact ? "h-10" : "h-12",
+        )}
         onPointerEnter={() => setPreview(true)}
+        onPointerDown={(event) => {
+          pressedAt.current = event.clientX;
+          snapPointer(event);
+        }}
+        onPointerMove={snapPointer}
+        onMediaSeekRequest={(_, request) => {
+          const release = request.triggers.findType("pointerup");
+          const section =
+            release instanceof PointerEvent && isClick(release) ? sectionAt(release) : undefined;
+          pressedAt.current = undefined;
+          if (!section) return;
+          request.preventDefault();
+          remote.seek(section.start);
+        }}
         onFocus={() => setPreview(true)}
         onKeyDown={homeAndEnd(
           () => remote.seek(0),
           () => remote.seek(duration),
         )}
       >
-        <InteractiveRail position={position} videoUrl={videoUrl} preview={preview} />
+        <InteractiveRail
+          position={position}
+          videoUrl={videoUrl}
+          preview={preview}
+          compact={compact}
+        />
       </TimeSlider.Root>
     </TimelineRow>
   );
@@ -155,6 +215,7 @@ const SectionMarks = memo(function SectionMarks({
     .map(({ start, title }) => (
       <span
         key={start}
+        data-slot="section-mark"
         className={
           title
             ? "absolute top-1/2 h-5.5 w-1 -translate-1/2 rounded-xs bg-primary ring-2 ring-background"
@@ -170,22 +231,42 @@ function InteractiveRail({
   position,
   videoUrl,
   preview,
+  compact,
 }: {
   position: StoryPosition;
-  videoUrl: string;
+  videoUrl: string | undefined;
   preview: boolean;
+  compact: boolean;
 }) {
-  const { pointing, dragging, focused, pointerRate, fillRate } = useSliderStore();
+  const { pointing, dragging, focused, pointerValue, pointerRate, fillRate } = useSliderStore();
   const { duration, sections } = position;
+  // `snapPointer` has put the pointer exactly there.
+  const snapped = pointing
+    ? sections.find(({ start }) => start > 0 && share(start, duration) === pointerValue)
+    : undefined;
   const time = (pointing || dragging ? pointerRate : fillRate) * duration;
   const target =
-    duration && (pointing || dragging || focused) ? positionAt(sections, time, duration) : null;
+    duration && (pointing || dragging || focused)
+      ? positionAt(sections, snapped?.start ?? time, duration)
+      : null;
   return (
     <>
       <Rail position={position} target={target} />
-      <TimelineGrip />
+      <TimelineGrip compact={compact} />
+      {snapped && (
+        // Bigger than any other mark, so it doesn't depend on color.
+        <span
+          className={cn(decoration, "h-8 w-2 rounded-sm bg-primary ring-2 ring-background")}
+          style={{ left: percent(snapped.start, duration) }}
+        />
+      )}
       {preview && (
-        <SectionPreview videoUrl={videoUrl} target={target} showPointer={pointing && !dragging} />
+        <SectionPreview
+          videoUrl={videoUrl}
+          target={target}
+          isExact={Boolean(snapped)}
+          showPointer={pointing && !dragging && !snapped}
+        />
       )}
     </>
   );
@@ -198,10 +279,13 @@ function InteractiveRail({
 function SectionPreview({
   videoUrl,
   target,
+  isExact,
   showPointer,
 }: {
-  videoUrl: string;
+  videoUrl: string | undefined;
   target: StoryPosition | null;
+  /** Whether a click would land on the start of a section, which can be between two seconds. */
+  isExact: boolean;
   showPointer: boolean;
 }) {
   const title = target?.chapter.title;
@@ -210,7 +294,7 @@ function SectionPreview({
     <div aria-hidden="true" hidden={!target}>
       {showPointer && (
         <span
-          className="absolute top-1/2 size-6 -translate-1/2 rounded-full border-3 border-primary bg-card"
+          className={cn(decoration, "size-6 rounded-full border-3 border-primary bg-card")}
           style={{ left }}
         />
       )}
@@ -227,11 +311,11 @@ function SectionPreview({
           <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
             {target && target.index >= 0 && t("story.section", { number: target.index + 1 })}
             <b className="ml-auto font-black text-foreground tabular-nums">
-              {target && formatTime(target.time)}
+              {target && (isExact ? formatPreciseTime : formatTime)(target.time)}
             </b>
           </span>
           {title && (
-            <span className="mx-1 mt-0.5 block text-lg/5.5 font-extrabold text-balance italic">
+            <span className="mx-1 mt-0.5 line-clamp-3 text-lg/5.5 font-extrabold text-balance wrap-anywhere italic">
               {title}
             </span>
           )}
