@@ -1,18 +1,38 @@
 import { OniloLogo } from "@/components/onilo-logo";
 import { Button } from "@/components/ui/button";
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox";
+import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { Toaster, createToastManager } from "@/components/ui/toast";
 import { exampleStory } from "@/example-story";
+import { t } from "@/i18n";
 import { MutedIcon, NextIcon } from "@/player/icons";
 import { MainAction } from "@/player/main-action";
 import { PlaybackSettings } from "@/player/playback-settings";
@@ -27,11 +47,19 @@ import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
 import { VolumeSlider } from "@/player/volume-slider";
 import { positionAt } from "@/sections";
 import { AssessmentBadge } from "@/teacher/assessment-badge";
+import { KeyButton } from "@/teacher/key-button";
 import { StudentAvatar, animals } from "@/teacher/student-avatar";
 import { assessmentLevels } from "@/teacher/submissions";
 import { useMediaState } from "@vidstack/react";
-import { PlayIcon, SlidersHorizontalIcon, Trash2Icon, XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+  FileUpIcon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+  StepForwardIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
+import { type ComponentProps, useRef, useState } from "react";
 import { microphoneLevels, voiceLevels } from "./fixtures";
 import { Foundations } from "./foundations";
 import { Sample, Samples, Section } from "./sample";
@@ -232,39 +260,60 @@ function MediaParts({
   );
 }
 
+const buttonStates = [
+  { suffix: "", props: {} },
+  { suffix: ", gesperrt", props: { disabled: true } },
+  { suffix: ", gedrückt", props: { "data-pressed": "" } },
+];
+
 function TeacherButtons() {
   return (
-    <Section title="Button für Lehrkräfte" source="components/ui/button.tsx">
+    <Section
+      title="Button für Lehrkräfte"
+      source="components/ui/button.tsx, teacher/key-button.tsx"
+    >
       <div className="flex flex-col gap-6">
-        {[false, true].map((disabled) => (
-          <Samples key={String(disabled)}>
-            <Sample label={disabled ? "default, gesperrt" : "default"}>
-              <Button disabled={disabled}>Bewertung speichern</Button>
+        {buttonStates.map(({ suffix, props }) => (
+          <Samples key={suffix}>
+            <Sample label={`default${suffix}`}>
+              <Button {...props}>Bewertung speichern</Button>
             </Sample>
-            <Sample label={disabled ? "outline, gesperrt" : "outline"}>
-              <Button variant="outline" disabled={disabled}>
+            <Sample label={`outline${suffix}`}>
+              <Button variant="outline" {...props}>
                 Abbrechen
               </Button>
             </Sample>
-            <Sample label={disabled ? "destructive, gesperrt" : "destructive"}>
-              <Button variant="destructive" disabled={disabled}>
+            <Sample label={`destructive${suffix}`}>
+              <Button variant="destructive" {...props}>
                 <Trash2Icon />
                 Aufnahme löschen
               </Button>
             </Sample>
-            <Sample label={disabled ? "compact, gesperrt" : "compact"}>
-              <Button size="compact" disabled={disabled}>
+            <Sample label={`compact${suffix}`}>
+              <Button size="compact" {...props}>
                 <PlayIcon className="fill-current" />
                 Abspielen
               </Button>
             </Sample>
-            <Sample label={disabled ? "sm, gesperrt" : "sm"}>
-              <Button variant="outline" size="sm" disabled={disabled}>
+            <Sample label={`KeyButton${suffix}`}>
+              <KeyButton
+                shortcut="ArrowRight"
+                variant="outline"
+                size="compact"
+                className="gap-1.5 px-2"
+                {...props}
+              >
+                <StepForwardIcon />
+                Bild vor
+              </KeyButton>
+            </Sample>
+            <Sample label={`sm${suffix}`}>
+              <Button variant="outline" size="sm" {...props}>
                 Öffnen
               </Button>
             </Sample>
-            <Sample label={disabled ? "ghost, icon, gesperrt" : "ghost, icon"}>
-              <Button variant="ghost" size="icon" aria-label="Schließen" disabled={disabled}>
+            <Sample label={`ghost, icon${suffix}`}>
+              <Button variant="ghost" size="icon" aria-label="Schließen" {...props}>
                 <XIcon />
               </Button>
             </Sample>
@@ -281,6 +330,41 @@ const fieldStates = [
   { label: "Gesperrt", props: { defaultValue: "Leni", disabled: true } },
   { label: "Fehler", props: { defaultValue: "Leni", "aria-invalid": true } },
 ];
+
+const comboboxStates = [
+  { label: "Leer", choice: null, props: {} },
+  { label: "Ausgefüllt", choice: "Leni", props: {} },
+  { label: "Gesperrt", choice: "Leni", props: { disabled: true } },
+  { label: "Fehler", choice: "Leni", props: { "aria-invalid": true } },
+];
+
+function ExampleCombobox({
+  choice,
+  ...trigger
+}: { choice: string | null } & ComponentProps<typeof ComboboxTrigger>) {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={box}>
+      <Combobox
+        items={["Emil", "Leni", "Mila, die gern lange Geschichten liest"]}
+        defaultValue={choice}
+      >
+        <ComboboxTrigger placeholder="Kind auswählen" {...trigger} />
+        <ComboboxContent container={box} aria-label="Kinder">
+          <ComboboxInput aria-label="Kind suchen" placeholder="Kind suchen" />
+          <ComboboxEmpty>Kein Kind passt zur Suche.</ComboboxEmpty>
+          <ComboboxList aria-label="Kinder">
+            {(name: string) => (
+              <ComboboxItem key={name} value={name}>
+                {name}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
 
 function FormFields() {
   return (
@@ -311,6 +395,19 @@ function FormFields() {
             </NativeSelect>
             {label === "Fehler" && (
               <FieldError id="select-error">Für Leni gibt es keine Aufnahme.</FieldError>
+            )}
+          </Sample>
+        ))}
+        {comboboxStates.map(({ label, choice, props }) => (
+          <Sample key={label} label={`Combobox: ${label}`}>
+            <ExampleCombobox
+              choice={choice}
+              aria-label={`Kind, ${label}`}
+              aria-describedby={label === "Fehler" ? "combobox-error" : undefined}
+              {...props}
+            />
+            {label === "Fehler" && (
+              <FieldError id="combobox-error">Für Leni gibt es keine Aufnahme.</FieldError>
             )}
           </Sample>
         ))}
@@ -353,7 +450,7 @@ function FormFields() {
 
 function TeacherParts() {
   return (
-    <Section title="Status, Avatar und Dialog" source="teacher/, components/ui/dialog.tsx">
+    <Section title="Status, Avatar, Dialog, Menü und Toast" source="teacher/, components/ui/">
       <Samples>
         <Sample label="AssessmentBadge">
           <div className="flex gap-2">
@@ -373,8 +470,38 @@ function TeacherParts() {
         <Sample label="Dialog">
           <ExampleDialog />
         </Sample>
+        <Sample label="DropdownMenu">
+          <ExampleMenu />
+        </Sample>
+        <Sample label="Toast">
+          <ExampleToast />
+        </Sample>
       </Samples>
     </Section>
+  );
+}
+
+function ExampleToast() {
+  const [toast] = useState(createToastManager);
+  return (
+    <>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.add({
+            id: "example",
+            title: t("editor.sectionStarts", { number: 6, time: "0:37,00" }),
+          })
+        }
+      >
+        Meldung anzeigen
+      </Button>
+      <Toaster
+        manager={toast}
+        label={t("editor.notifications")}
+        className="fixed bottom-4 left-4 z-50"
+      />
+    </>
   );
 }
 
@@ -393,5 +520,34 @@ function ExampleDialog() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function ExampleMenu() {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={box}>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline">Menü öffnen</Button>} />
+        <DropdownMenuContent container={box}>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Gruppe</DropdownMenuLabel>
+            <DropdownMenuItem>
+              <FileUpIcon />
+              default
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled>
+              <FileUpIcon />
+              default, gesperrt
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive">
+            <Trash2Icon />
+            destructive
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

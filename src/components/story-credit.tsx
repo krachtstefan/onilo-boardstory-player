@@ -1,7 +1,10 @@
 import { exampleStory } from "@/example-story";
 import { t } from "@/i18n";
 
-/** The licence asks for this credit wherever the example story appears. */
+/**
+ * The credit the example's license asks for. It keeps the original title when a teacher renames the
+ * example, because it names the work. The editor doesn't show it.
+ */
 export function StoryCredit() {
   return (
     <p>

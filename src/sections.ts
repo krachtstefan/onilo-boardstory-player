@@ -41,3 +41,27 @@ export function positionAt(sections: readonly Section[], time: number, duration:
 }
 
 export type StoryPosition = ReturnType<typeof positionAt>;
+
+/** Pixels between a point on the timeline and a section's mark that still mean the section. */
+const MARK_REACH = 4;
+
+/**
+ * The section a point on the timeline means: the one with the nearest mark, or undefined if no mark
+ * is close. `x` counts from the start of the timeline, in pixels like its `width`.
+ */
+export function sectionNear(
+  sections: readonly Section[],
+  { x, width, duration }: { x: number; width: number; duration: number },
+) {
+  let nearest: Section | undefined;
+  let reach = MARK_REACH;
+  for (const section of sections) {
+    const distance = Math.abs((section.start / duration) * width - x);
+    // The first section starts at the edge of the timeline, without a mark.
+    if (section.start > 0 && distance <= reach) {
+      nearest = section;
+      reach = distance;
+    }
+  }
+  return nearest;
+}

@@ -10,16 +10,26 @@ export function PopoverTrigger(props: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
+const looks = {
+  /** Raised like the children's keys, with an arrow. */
+  callout: callout.box,
+  /** A short text for teachers, flat like their menus. */
+  note: "max-w-(--available-width) rounded-lg border border-input bg-card px-3.5 py-3 type-small shadow-dialog",
+};
+
 export function PopoverContent({
+  look = "callout",
   className,
   children,
   container,
   side = "top",
-  sideOffset = 14,
+  sideOffset = look === "callout" ? 14 : 4,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<PopoverPrimitive.Portal.Props, "container"> &
-  Pick<PopoverPrimitive.Positioner.Props, "side" | "sideOffset">) {
+  Pick<PopoverPrimitive.Positioner.Props, "side" | "sideOffset"> & {
+    look?: keyof typeof looks;
+  }) {
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
@@ -35,14 +45,14 @@ export function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            callout.box,
+            looks[look],
             "transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none",
             className,
           )}
           {...props}
         >
           {children}
-          <PopoverPrimitive.Arrow className={callout.arrow} />
+          {look === "callout" && <PopoverPrimitive.Arrow className={callout.arrow} />}
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>

@@ -1,7 +1,7 @@
 /**
- * The German copy outside `src/design`, visible text and accessible names alike. Two exceptions:
- * story data such as titles stays with the story, and the temporary content of `/editor` stays in
- * its route until #5 replaces it. Children read "Geschichte" and "du", teachers read "Boardstory" and "Sie".
+ * The German copy outside `src/design`, visible text and accessible names alike. Only story data
+ * such as titles stays with the story. Children read "Geschichte" and "du", teachers read
+ * "Boardstory" and "Sie".
  */
 export const de = {
   app: {
@@ -68,8 +68,101 @@ export const de = {
     retryName: "Nochmal vorlesen",
     submit: "Abgeben",
   },
+  dialog: {
+    cancel: "Abbrechen",
+  },
   editor: {
-    intro: "Wählen Sie ein Video aus und teilen Sie es in Abschnitte.",
+    intro:
+      "Wählen Sie ein Video, in dem der Lesetext schon zu sehen ist, und teilen Sie es in Abschnitte.",
+    story: "Boardstory",
+    stories: "Boardstories",
+    searchStories: "Boardstory suchen",
+    noStoryFound: "Keine Boardstory passt zu Ihrer Suche.",
+    exampleOption: "{{title}} (Beispiel)",
+    openPlayer: "Im Player ansehen",
+    videoMissing:
+      "Das Video dieser Boardstory fehlt. Löschen Sie die Boardstory und laden Sie das Video noch einmal hoch. Bis dahin öffnet sich im Player das Beispiel.",
+    exampleNotLoaded:
+      "Das Video konnte nicht geladen werden. Prüfen Sie die Internetverbindung und laden Sie die Seite neu.",
+    uploadNotLoaded:
+      "Das Video konnte nicht geladen werden. Laden Sie die Seite neu. Wenn das nicht hilft, löschen Sie die Boardstory und laden Sie das Video noch einmal hoch.",
+    title: "Titel der Boardstory",
+    titleMissing: "Geben Sie einen Titel ein.",
+    titleTooLong: "Der Titel darf höchstens {{max}} Zeichen lang sein.",
+    titleSaved: "Titel gespeichert.",
+    delete: "Löschen",
+    deleteName: "Boardstory löschen",
+    deleteQuestion: "Boardstory löschen?",
+    deleteWarning:
+      "„{{title}}“ wird mit Video und Abschnitten aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
+    reset: "Zurücksetzen",
+    resetName: "Beispiel zurücksetzen",
+    resetQuestion: "Beispiel zurücksetzen?",
+    resetWarning:
+      "Der ursprüngliche Titel und die ursprünglichen Abschnitte kommen zurück. Ihre Änderungen gehen verloren.",
+    exampleReset: "Beispiel zurückgesetzt.",
+    upload: "Video hochladen",
+    uploading: "Das Video wird geprüft und gespeichert …",
+    uploadProblem: {
+      wrongFile: "Wählen Sie eine MP4-Datei mit höchstens 500 MB.",
+      unplayable: "Dieses Video lässt sich nicht abspielen. Wählen Sie eine andere MP4-Datei.",
+      notSaved:
+        "Das Video konnte nicht gespeichert werden. Löschen Sie Boardstories, die Sie nicht mehr brauchen, oder öffnen Sie die Seite in einem normalen Browserfenster statt im privaten Modus.",
+    },
+    untitled: "Ohne Titel",
+    videoLoading: "Das Video wird geladen …",
+    previousFrame: "Bild zurück",
+    nextFrame: "Bild vor",
+    frames: "Bild zurück oder vor",
+    addSection: "Neuer Abschnitt",
+    /** Only for screen readers. Everyone else sees that the button is disabled. */
+    refusal: {
+      tooClose:
+        "Hier kann kein neuer Abschnitt beginnen. Zwischen zwei Abschnitten müssen mindestens 0,5 Sekunden liegen.",
+      tooLate:
+        "Hier kann kein neuer Abschnitt beginnen. Bis zum Ende des Videos müssen mindestens 0,5 Sekunden bleiben.",
+    },
+    sectionStarts: "Abschnitt {{number}} beginnt jetzt bei {{time}}.",
+    notifications: "Benachrichtigungen",
+    sectionRemoved: "Abschnitt {{number}} entfernt.",
+    sections: "Abschnitte",
+    noSections: "Noch keine Abschnitte.",
+    howToAdd:
+      "Spielen Sie das Video ab und wählen Sie „Neuer Abschnitt“, sobald einer beginnen soll.",
+    columns: {
+      number: "Nr.",
+      start: "Beginn",
+      title: "Titel",
+      optional: "(optional)",
+    },
+    aboutTitles: "Wozu ein Titel?",
+    aboutTitlesText:
+      "Im Player können die Kinder zu jedem Abschnitt springen, auch ohne Titel. Mit einem Titel beginnt ein neues Kapitel. Der Titel steht über dem Video, bis der nächste kommt.",
+    jump: "Zu Abschnitt {{number}} springen",
+    start: "Beginn von Abschnitt {{number}}",
+    startRange: "Die Zeit muss zwischen {{from}} und {{to}} liegen.",
+    sectionTitle: "Titel von Abschnitt {{number}}",
+    sectionTitleSaved: "Titel von Abschnitt {{number}} gespeichert.",
+    remove: "Abschnitt {{number}} entfernen",
+    sectionMenu: "Aktionen für alle Abschnitte",
+    import: "Import",
+    importFile: "Abschnitte aus Datei importieren",
+    importSample: "Beispieldatei herunterladen",
+    importProblem:
+      "Die Datei konnte nicht importiert werden. Vergleichen Sie sie mit der Beispieldatei.",
+    importQuestion: "Abschnitte ersetzen?",
+    importWarning:
+      "Die Abschnitte aus der Datei ersetzen alle bisherigen Abschnitte dieser Boardstory. Das lässt sich nicht rückgängig machen.",
+    importAction: "Ersetzen",
+    imported: "{{number}} Abschnitte importiert.",
+    removeAll: "Alle Abschnitte entfernen",
+    removeAllQuestion: "Alle Abschnitte entfernen?",
+    removeAllWarning:
+      "Die Zeiten und Titel aller Abschnitte dieser Boardstory gehen verloren. Das lässt sich nicht rückgängig machen.",
+    removeAllAction: "Entfernen",
+    allRemoved: "Alle Abschnitte entfernt.",
+    notSaved:
+      "Die Änderung konnte nicht gespeichert werden. Löschen Sie Boardstories, die Sie nicht mehr brauchen, oder öffnen Sie die Seite in einem normalen Browserfenster statt im privaten Modus.",
   },
   recordings: {
     intro: "Hören Sie die Leseaufnahmen Ihrer Schülerinnen und Schüler an und bewerten Sie sie.",
@@ -108,22 +201,31 @@ export const de = {
     optional: "(optional)",
     private: "Bewertung und Notiz werden den Kindern im Player nicht angezeigt.",
     deleteRecording: "Aufnahme löschen",
-    cancel: "Abbrechen",
     save: "Bewertung speichern",
     close: "Dialog schließen",
   },
-  /** The teacher's player for one submission. */
+  /** The teacher's player. Only the one for a submission uses `timeline` and the `skip` keys. */
   playback: {
     label: "Wiedergabe",
     timeline: "Zeitleiste der Aufnahme",
     play: "Abspielen",
     pause: "Pause",
-    skip: "5 Sek.",
     skipBack: "5 Sek. zurück",
     skipForward: "5 Sek. vor",
     mute: "Ton ausschalten",
     unmute: "Ton einschalten",
     fullscreen: "Vollbild",
     exitFullscreen: "Verkleinern",
+    /** The legend of the shortcuts. */
+    shortcuts: "Tastenkürzel",
+    keys: {
+      shiftArrows: "Umschalt + ← →",
+      space: "Leertaste",
+    },
+    seconds: "{{seconds}} Sek. zurück oder vor",
+    togglePlay: "Abspielen oder anhalten",
+    changeVolume: "Lauter oder leiser",
+    toggleSound: "Ton aus oder an",
+    toggleFullscreen: "Vollbild an oder aus",
   },
 } as const;

@@ -18,10 +18,13 @@ Vidstack owns playback state. React owns local interactions and the current stud
 
 ## Preparing and storing a story
 
-- Check size and allowed type before playback, then probe decoding and duration. Reject malformed or unsupported media without replacing the active story. Treat names and notes as text. Choose and document limits against real desktop test files.
-- Store story metadata, ordered cue points and a media reference. An unedited video has no sections. The first distinct interior cue point divides it into two sections with an implicit start at zero. Reject duplicate or out-of-range points. Removing the last interior point removes the section list. Label untitled sections by position.
+- Check size and allowed type before playback, then probe decoding and duration. Accept MP4 files up to 500 MB. Reject malformed or unsupported media without replacing the active story. Treat names and notes as text.
+- Store story metadata, ordered cue points and a media reference. An unedited video has no sections. The first distinct interior cue point divides it into two sections with an implicit start at zero. Keep starts at least 0.5 seconds apart and inside the video. A corrected time has to stay between its neighbors, so the order never changes while editing. Removing the last interior point removes the section list. Label untitled sections by position.
+- Import sections from a JSON array of `start` in seconds and an optional `title`. Sort the entries and add a start at zero if it's missing. Reject the whole file with one message if anything else is wrong.
+- Save each valid change immediately. The player reads the active story when it opens, so an edit in another tab doesn't interrupt a child. For the example, store the title and the sections only once a teacher has changed them, and keep streaming its video. An example without sections stays empty.
+- Resetting the example clears both overrides and writes a new reset ID in the same transaction. Each editor starts fresh fields when the ID changes. A write from an older field checks the ID in its transaction and leaves the originals alone. Existing settings have no ID until the first reset.
 - Store submissions with an ID, story reference, student identity at submission, creation time, start and end positions in story time, playback speed, audio reference, recorded format and optional assessment. Keep the passage label stable if sections change later.
-- Keep media blobs in a separate store keyed by ID. Load only the requested media and revoke object URLs when replaced or released. Preserve each referenced story when the active story changes. Delete unreferenced media transactionally.
+- Keep media blobs in a separate store keyed by ID. Load only the requested media and revoke object URLs when replaced or released. Switching the active story deletes nothing. Deleting a story takes it off the list and makes the example active if needed. Its media stays until no submission refers to it, then goes in the same transaction. If the active story can't be loaded, the starting page and the player fall back to the example.
 
 ## Recording lifecycle
 

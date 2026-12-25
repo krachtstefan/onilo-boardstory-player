@@ -6,19 +6,17 @@ import {
 } from "@vidstack/react";
 import { useEffect } from "react";
 import { type Passage, elapsedAt, passageDuration, storyTimeAt } from "@/passage";
+import { type Clock, exactTime } from "./exact-time";
 
 /** A seek can land just before its target, and playback can stop just before the end. */
 const TOLERANCE = 0.1;
 
 /**
- * Stops playback and moves to `time`. Vidstack drops a pause event that arrives while a seek is
+ * Stops playback and then calls `seek`. Vidstack drops a pause event that arrives while a seek is
  * loading and then shows a paused video as playing, so the seek has to wait for the pause.
  * Returns a function that cancels a seek still waiting.
  */
-export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
-  const seek = () => {
-    player.currentTime = time;
-  };
+export function pauseBefore(player: MediaPlayerInstance, seek: () => void) {
   if (player.paused) {
     seek();
     return () => {};
@@ -26,6 +24,13 @@ export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
   player.addEventListener("pause", seek, { once: true });
   void player.pause();
   return () => player.removeEventListener("pause", seek);
+}
+
+/** Stops playback and moves to `time`. Returns a function that cancels a seek still waiting. */
+export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
+  return pauseBefore(player, () => {
+    player.currentTime = time;
+  });
 }
 
 /**
@@ -45,7 +50,9 @@ export function usePassageBounds(passage: Passage | null) {
     if (start === undefined || end === undefined || !canPlay || !player) return undefined;
     const cancelSeek = pauseAndSeek(player, start);
     const stopWatching = player.subscribe((state) => {
-      if (!state.paused && state.currentTime >= end) void player.pause();
+      if (state.paused || state.currentTime < end) return;
+      // Right after a seek back to the start, `state` can still be at the end.
+      if (exactTime(player) >= end) void player.pause();
     });
     return () => {
       stopWatching();
@@ -58,10 +65,12 @@ export function usePassageBounds(passage: Passage | null) {
 export function passageControls(
   passage: Passage,
   {
+    player,
     currentTime,
     paused,
     remote,
   }: {
+    player: Clock | null;
     currentTime: number;
     paused: boolean;
     remote: Pick<MediaRemoteControl, "play" | "pause" | "seek">;
@@ -78,7 +87,8 @@ export function passageControls(
         remote.pause();
         return;
       }
-      if (currentTime < start - TOLERANCE || currentTime >= end - TOLERANCE) remote.seek(start);
+      const time = player ? exactTime(player) : currentTime;
+      if (time < start - TOLERANCE || time >= end - TOLERANCE) remote.seek(start);
       remote.play();
     },
   };

@@ -7,6 +7,9 @@ import { teacherTasks } from "./tasks";
 
 const destinations = [{ to: "/", label: t("nav.home"), icon: HouseIcon }, ...teacherTasks] as const;
 
+/** The id of the sentence below the heading, for controls it explains. */
+export const introId = "page-intro";
+
 /** Sidebar and page panel for everything teachers do. Below 1024px the sidebar moves on top. */
 export function TeacherLayout({
   current,
@@ -38,9 +41,12 @@ export function TeacherLayout({
           </ul>
         </nav>
       </header>
-      <main className="m-3 flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card px-6 pt-6 lg:mr-4 lg:ml-0 lg:min-h-0">
+      {/* Unlike overflow-hidden, clip lets a header inside stick to the window. */}
+      <main className="m-3 flex min-w-0 flex-col overflow-clip rounded-2xl border bg-card px-6 pt-6 lg:mr-4 lg:ml-0 lg:min-h-0">
         <h1 className="type-heading text-primary">{current.label}</h1>
-        <p className="mt-0.5 text-muted-foreground">{intro}</p>
+        <p id={introId} className="mt-0.5 text-muted-foreground">
+          {intro}
+        </p>
         {children}
       </main>
     </div>

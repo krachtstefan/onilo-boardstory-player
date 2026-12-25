@@ -1,4 +1,7 @@
 import { type Page, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { exampleStory } from "../src/example-story";
 
 export type PageCase = {
   name: string;
@@ -15,9 +18,86 @@ export const videoReady = (page: Page) =>
     return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking;
   });
 
+/** As long as the example, so its sections are where they belong. One color, without sound. */
+const exampleFile = fileURLToPath(new URL("./fixtures/example-length.mp4", import.meta.url));
+
+/** Serves the example's video from this computer, so a test doesn't depend on Onilo's server. */
+export const serveExample = (page: Page) =>
+  page.route(exampleStory.videoUrl, (route) =>
+    route.fulfill({
+      path: exampleFile,
+      // Without ranges Chrome can only play the video from the start.
+      headers: { "access-control-allow-origin": "*", "accept-ranges": "bytes" },
+    }),
+  );
+
+/** 5.4 seconds with sound: red until 0.4, green until 2, blue until 4, then yellow. */
+const storyFile = readFileSync(new URL("./fixtures/story.mp4", import.meta.url));
+
+/** Uploads a small video in the editor. */
+export const uploadStory = (page: Page, name = "Der Drache im Schulgarten.mp4") =>
+  page
+    .getByLabel("Video hochladen")
+    .setInputFiles({ name, mimeType: "video/mp4", buffer: storyFile });
+
+/** Stops uploads at their first step, reading the file, until the returned function is called. */
+export async function holdUploads(page: Page) {
+  await page.evaluate(() => {
+    const released = new Promise((resolve) => {
+      window.addEventListener("release-uploads", resolve, { once: true });
+    });
+    Blob.prototype.text = async function text() {
+      await released;
+      return new Response(this).text();
+    };
+  });
+  return () => page.evaluate(() => window.dispatchEvent(new Event("release-uploads")));
+}
+
+/** Uploads a video and waits for its player. Until then the page still shows the last story's. */
+export async function openNewStory(page: Page) {
+  await uploadStory(page);
+  await expect(page.getByText("Noch keine Abschnitte.")).toBeVisible();
+  // The story opens just before the upload reports its result.
+  await expect(page.getByText(/^Das Video wird geprüft/)).toBeHidden();
+  await videoReady(page);
+}
+
+/** The control above the player with the open story's title. */
+export const storyPicker = (page: Page) =>
+  page.getByRole("combobox", { name: "Boardstory", exact: true });
+
+/** Opens the list of stories with the mouse and waits until someone can type. */
+export async function openStoryList(page: Page) {
+  await storyPicker(page).click();
+  await expect(page.getByRole("combobox", { name: "Boardstory suchen" })).toBeFocused();
+}
+
+export async function pickStory(page: Page, title: string) {
+  await openStoryList(page);
+  await page.getByRole("option", { name: title }).click();
+  // The control already shows the choice while it is being stored. The title field waits for it.
+  await expect(page.getByRole("textbox", { name: "Titel der Boardstory" })).toHaveValue(
+    title.replace(" (Beispiel)", ""),
+  );
+}
+
+/** Waits until nothing on the page fades or moves anymore. */
+export const animationsDone = (page: Page) =>
+  page.waitForFunction(() =>
+    document.getAnimations().every(({ playState }) => playState !== "running"),
+  );
+
+/** A file for the editor's import. */
+export const sectionFile = (sections: unknown[]) => ({
+  name: "abschnitte.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(JSON.stringify(sections)),
+});
+
 export const pages: PageCase[] = [
   { name: "home", path: "/", ready: heading("Hör zu und lies selbst vor!") },
-  { name: "editor", path: "/editor", ready: heading("Boardstory vorbereiten") },
+  { name: "editor", path: "/editor", ready: videoReady },
   { name: "recordings", path: "/recordings", ready: heading("Aufnahmen") },
   { name: "player", path: "/player", ready: videoReady },
   {

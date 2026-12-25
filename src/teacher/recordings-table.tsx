@@ -5,8 +5,9 @@ import { formatTime } from "@/format-time";
 import { t } from "@/i18n";
 import { passageDuration } from "@/passage";
 import { ArrowDownIcon, SearchIcon } from "lucide-react";
-import { type ReactNode, type RefObject, useId, useState } from "react";
+import { type RefObject, useState } from "react";
 import { AssessmentBadge } from "./assessment-badge";
+import { LabelledField } from "./labelled-field";
 import { StudentAvatar } from "./student-avatar";
 import {
   type Submission,
@@ -51,7 +52,7 @@ export function RecordingsTable({
         aria-label={t("recordings.searchAndFilter")}
         className="mt-5 flex flex-wrap items-end gap-3"
       >
-        <Field label={t("recordings.search")} className="w-70">
+        <LabelledField label={t("recordings.search")} className="w-70">
           {(id) => (
             <>
               <SearchIcon
@@ -69,8 +70,8 @@ export function RecordingsTable({
               />
             </>
           )}
-        </Field>
-        <Field label={t("assessment.label")} className="w-44">
+        </LabelledField>
+        <LabelledField label={t("assessment.label")} className="w-44">
           {(id) => (
             <NativeSelect
               id={id}
@@ -87,8 +88,8 @@ export function RecordingsTable({
               ))}
             </NativeSelect>
           )}
-        </Field>
-        <Field label={t("recordings.story")} className="w-62">
+        </LabelledField>
+        <LabelledField label={t("recordings.story")} className="w-62">
           {(id) => (
             <NativeSelect
               id={id}
@@ -103,7 +104,7 @@ export function RecordingsTable({
               ))}
             </NativeSelect>
           )}
-        </Field>
+        </LabelledField>
         <output className="ml-auto text-sm/10 whitespace-nowrap text-muted-foreground">
           {t("recordings.count", { count: visible.length, unassessed })}
         </output>
@@ -208,25 +209,5 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
         </Button>
       </td>
     </tr>
-  );
-}
-
-function Field({
-  label,
-  className,
-  children,
-}: {
-  label: string;
-  className: string;
-  children: (id: string) => ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1 block type-small-strong">
-        {label}
-      </label>
-      <div className="relative">{children(id)}</div>
-    </div>
   );
 }

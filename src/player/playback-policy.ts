@@ -1,3 +1,4 @@
+import type { MediaPlayRequestEvent } from "@vidstack/react";
 import type { Passage } from "@/passage";
 import type { PlaybackSpeed } from "@/playback-speed";
 
@@ -27,6 +28,10 @@ export function playbackProps(policy: PlaybackPolicy, settingsOpen: boolean) {
     keyDisabled: policy.phase !== "listening" || settingsOpen,
     onMediaSeekRequest: seek,
     onMediaSeekingRequest: seek,
+    onMediaPlayRequest(event: MediaPlayRequestEvent) {
+      // Vidstack 1.15.7 takes a seek into the last second for the end and starts playback.
+      if (event.trigger?.type === "seeked") block(event);
+    },
     onMediaPauseRequest(event: Event) {
       if (policy.phase === "recording") block(event);
     },
