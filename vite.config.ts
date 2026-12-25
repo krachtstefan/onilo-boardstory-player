@@ -5,8 +5,15 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
   fmt: {
-    // Markdown is hand-formatted prose; vendored skills follow upstream.
-    ignorePatterns: ["src/routeTree.gen.ts", "**/*.md", ".agents/**", "skills-lock.json"],
+    // Markdown is hand-formatted prose; vendored skills follow upstream. Teachers download the
+    // sample file, so it keeps one section per line.
+    ignorePatterns: [
+      "src/routeTree.gen.ts",
+      "**/*.md",
+      ".agents/**",
+      "skills-lock.json",
+      "src/assets/abschnitte-beispiel.json",
+    ],
   },
   lint: {
     ignorePatterns: ["src/routeTree.gen.ts"],
