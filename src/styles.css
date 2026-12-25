@@ -29,11 +29,15 @@
   /* Actions */
   --primary: var(--heaven-deep);
   --primary-hover: #185a72;
+  --primary-pressed: #165166;
+  --primary-depth: #0a2b37;
   --primary-foreground: #ffffff;
   --accent: var(--sky);
   --accent-strong: #d8f2f8;
   --destructive: #96141b;
   --destructive-soft: #fcf0f0;
+  --destructive-pressed: #f5d5d5;
+  --destructive-depth: #c4565c;
   --disabled: #f0f6f8;
   --disabled-foreground: #5b7079;
   --disabled-icon: #7e99a4;
@@ -79,11 +83,14 @@
   --color-scrim: var(--scrim);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-depth: var(--primary-depth);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-destructive: var(--destructive);
   --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-pressed: var(--destructive-pressed);
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
   --color-disabled-icon: var(--disabled-icon);
@@ -120,6 +127,9 @@
   /* Children's controls have a hard edge like a physical key. Teacher views stay flat. */
   --shadow-key: 0 4px 0 var(--key-depth);
   --shadow-key-pressed: inset 0 4px 0 var(--key-depth);
+  --shadow-button-pressed: inset 0 2px 0 var(--key-depth);
+  --shadow-button-primary-pressed: inset 0 2px 0 var(--primary-depth);
+  --shadow-button-destructive-pressed: inset 0 2px 0 var(--destructive-depth);
   --shadow-key-record: 0 4px 0 var(--record-depth);
   --shadow-popover: 0 4px 0 var(--primary);
   --shadow-frame: 0 6px 0 var(--border);
@@ -139,6 +149,12 @@
 }
 @custom-variant raised-down (&:is(:where(.group\/raised):not([data-disabled]):is(:active, [aria-pressed="true"], [aria-expanded="true"]) *));
 @custom-variant raised-on (&:is(:where(.group\/raised):not([data-disabled]):is([aria-pressed="true"], [aria-expanded="true"]) *));
+
+/*
+ * A flat teacher button under the mouse or its key (src/teacher/key-button.tsx). A key acts as soon
+ * as it goes down, which can disable the button. It still looks pressed until the key is up.
+ */
+@custom-variant pressed (&:is([data-pressed], :active:not([data-disabled])));
 
 /*
  * Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above.

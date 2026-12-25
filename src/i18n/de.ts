@@ -68,8 +68,13 @@ export const de = {
     retryName: "Nochmal vorlesen",
     submit: "Abgeben",
   },
+  dialog: {
+    cancel: "Abbrechen",
+  },
   editor: {
     intro: "Wählen Sie ein Video aus und teilen Sie es in Abschnitte.",
+    sectionStarts: "Abschnitt {{number}} beginnt jetzt bei {{time}}.",
+    notifications: "Benachrichtigungen",
   },
   recordings: {
     intro: "Hören Sie die Leseaufnahmen Ihrer Schülerinnen und Schüler an und bewerten Sie sie.",
@@ -108,7 +113,6 @@ export const de = {
     optional: "(optional)",
     private: "Bewertung und Notiz werden den Kindern im Player nicht angezeigt.",
     deleteRecording: "Aufnahme löschen",
-    cancel: "Abbrechen",
     save: "Bewertung speichern",
     close: "Dialog schließen",
   },

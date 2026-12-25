@@ -195,7 +195,7 @@ function DialogForm({
           <Trash2Icon />
           {t("assessment.deleteRecording")}
         </Button>
-        <DialogClose render={<Button variant="outline">{t("assessment.cancel")}</Button>} />
+        <DialogClose render={<Button variant="outline">{t("dialog.cancel")}</Button>} />
         <Button type="submit" form={`${id}-form`}>
           {t("assessment.save")}
         </Button>
