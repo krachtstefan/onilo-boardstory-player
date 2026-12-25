@@ -629,7 +629,7 @@ describe("sections", () => {
     expect(looksPressed("Neuer Abschnitt")).toBe(false);
   });
 
-  test("the space bar, K and M press their buttons, M also with caps lock", async () => {
+  test("the space bar, K and M press their buttons, letters also with caps lock", async () => {
     await open();
     await act(async () => player().focus());
     press("m");
@@ -645,6 +645,9 @@ describe("sections", () => {
     expect(fireEvent.keyDown(player(), { key: " ", repeat: true })).toBe(false);
     press("k");
     await waitFor(() => expect(looksPressed("Abspielen")).toBe(true));
+    await isOver("Abspielen");
+    press("K");
+    await waitFor(() => expect(looksPressed("Pause")).toBe(true));
   });
 
   test("↑ and ↓ change the volume, also on the focused timeline", async () => {

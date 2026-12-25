@@ -396,6 +396,20 @@ for (const player of players) {
   });
 }
 
+test("a pressed button also stands out in a contrast theme", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await page.goto(editor.path);
+  await videoReady(page);
+  const [, , forward] = controls(page, editor).left;
+  const background = () => forward.evaluate((button) => getComputedStyle(button).backgroundColor);
+  const rest = await background();
+  await forward.focus();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(background).not.toBe(rest);
+  await page.keyboard.up("ArrowRight");
+  await expect.poll(background).toBe(rest);
+});
+
 test("at the same width, every shared control has the same place, size and look in both players", async ({
   page,
 }) => {

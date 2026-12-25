@@ -10,7 +10,7 @@ import {
 
 type Keys = {
   shortcut: "ArrowLeft" | "ArrowRight" | "Space" | "N" | "M" | "F";
-  /** Does the same, but the legend leaves it out. */
+  /** Does the same, but the legend leaves it out. In lower case. */
   otherKey?: string | undefined;
   /** What a click and the key do. */
   onClick?: (() => void) | undefined;
@@ -64,8 +64,7 @@ function useKey(
   useEffect(() => {
     const player = button.current?.closest<HTMLElement>("[data-media-player]");
     if (!player) return undefined;
-    // Caps lock turns the letters around.
-    const keys = [shortcut === "Space" ? " " : shortcut, shortcut.toLowerCase(), otherKey];
+    const keys = [shortcut === "Space" ? " " : shortcut.toLowerCase(), otherKey];
     // Both the key and its alternative can be down. Shift can change the character on release.
     const held = new Set<string>();
     const keyId = (event: KeyboardEvent) => event.code || event.key.toLowerCase();
@@ -73,7 +72,8 @@ function useKey(
     let timer: number | undefined;
 
     function press(event: KeyboardEvent) {
-      if (!keys.includes(event.key) || !isMeant(event)) return;
+      // Caps lock turns the letters around.
+      if (!keys.includes(event.key.toLowerCase()) || !isMeant(event)) return;
       event.preventDefault();
       event.stopPropagation();
       // Holding an arrow keeps stepping. Every other key acts once.
