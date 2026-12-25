@@ -42,12 +42,15 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 ## Decisions
 
-- **One round button carries the current step.** It records, stops, then plays the recording. Red appears only on recording and deleting.
+- **One round button carries the current step.** It records, stops, then plays the recording. Red is for recording, for errors, and for buttons and menu entries that throw something away: “Löschen”, “Zurücksetzen”, the last entry in the menu above the section list, and “Ersetzen” and “Entfernen” in the confirmation dialogs.
 - **Raised controls sink when pressed** and spring back. “Ton aus” and “Vollbild” stay down while they are on, “Mehr” while its popover is open, and all three turn blue. Under the mouse, white faces turn light blue and colored ones get darker. [`raised.ts`](../src/components/ui/raised.ts) holds this look for the keys, the round button, “Startseite” and “Geschichte ansehen”.
+- **Teachers' buttons look pressed under the mouse and under their key.** White ones turn light blue, solid ones get darker and red ones turn light red. A 2px edge at the top, in a darker shade of the same color, makes them look pushed in. Buttons without a border have no box to push in, so they only turn light blue. The look appears at once. After a key it lasts at least 150 ms, so a quick tap is visible. Nothing moves or changes size, with or without reduced motion. The `pressed` variant in `styles.css` holds it.
+- **A legend lists the teachers' shortcuts.** They used to stand in grey inside the buttons, which was distracting. Now a question mark left of the sound button opens a popover. It shows only the main shortcuts, seven lines in the editor and five in the assessment dialog, which has no N and no ↑ and ↓. The keys already work while the legend is open, and it stays open. If it was opened with a click, closing it with Escape or the question mark puts the focus on the player, so the space bar plays the video. If it was opened with a key, the focus returns to the question mark. A click into a text field closes it too and leaves the focus there. [`shortcut-legend.tsx`](../src/teacher/shortcut-legend.tsx) holds the legend, [`key-button.tsx`](../src/teacher/key-button.tsx) the keys and the pressed look.
 - **The starting page belongs to the children.** The story is one large white card, and the whole card is a single link. “Geschichte ansehen” is only drawn as a button inside it, so a child can press anywhere and Tab stops once. The two teacher tasks sit below it, small and flat.
 - **Keys are 80px wide and 12px apart in every state.** Narrower keys let the words stick out by different amounts, so the gaps looked uneven. Only “Abspielen” is still wider than its key, by 3px on each side. 88px keys would fit it, but push “Vollbild” out of the panel on small laptops. The recording status is as wide as the three keys it replaces.
 - **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
 - **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
+- **A click on a mark goes to the exact start of its section.** Up to four pixels beside the mark count too, because a tick is only two pixels wide. Before the click, the mark grows and the preview shows the section's number and start. The nearest mark wins. Everywhere else, and while dragging, the timeline follows the pointer. The marks aren't buttons, because the whole timeline is one slider. On the keyboard, “Zurück” and “Vor” lead to the sections in the student's player, and the numbers in the list do in the editor.
 - **The heading above the video is the chapter title** and stays until the next titled section. Before the first title it reads “Abschnitt 3 von 46”.
 - **Volume and playback speed share “Mehr”.** That keeps the row at three keys. While recording and in review the speed is locked, shown with a lock icon, and part of the button's accessible name.
 - **Story sound is off while recording** so the narrator doesn't end up on the microphone. The student can turn it on. Their earlier setting comes back afterwards.
@@ -56,6 +59,38 @@ Children get large raised keys with an icon and a word. The hard edge under each
 - **Disabled teacher controls share a pale fill** with a light border and grey text, so they differ from the white “Abbrechen”. “Speichern” is never disabled for missing input. It stays clickable, and the form then says what is missing.
 - **Errors show a red border and a message with an icon** below the field, so they don't depend on color. [`field-error.tsx`](../src/components/ui/field-error.tsx) holds the message.
 - **“Löschen” instead of “Verwerfen”.** The approved mockup uses the simpler word.
+
+## Editor
+
+![Editor: the video with its timeline and controls on the left, the list of sections on the right](screenshots/editor.jpg)
+
+`/editor` had no mockup. I took the layout of the assessment dialog, with the player on the left and the section list on the right. Below 1024px the list moves under the video. The screenshot was taken at 1440 × 900.
+
+The controls fit in one row from a card width of about 820px, which takes a window of about 1650px. In a narrower card, the legend, sound and “Vollbild” move to a second row. Below about 605px, “Abspielen” shrinks to its icon, so “Neuer Abschnitt” still fits beside the steps. Below about 520px it moves down too. At 1024 × 768 the card is 384px wide, and the button has a row to itself.
+
+- **No save button.** A title or time is stored on Enter or when the field loses focus. Invalid text stays in the field with its error. If a neighboring section moves, the editor checks a rejected time again unless the field has focus. It shows the new limits or saves and announces the time if it now fits. The video stays where the teacher is working.
+- **The editor and the assessment dialog share one player.** Teachers see the same card with the same controls. [`teacher-player.tsx`](../src/teacher/teacher-player.tsx) holds it, and each page passes in its timeline and its two step buttons. A step is five seconds in the dialog and one frame in the editor. The editor adds “Neuer Abschnitt” next to the steps and shows hundredths of a second on the timeline, because that is where the section would start.
+- **The step buttons say where they go**, “Bild zurück” and “Bild vor” in the editor, “5 Sek. zurück” and “5 Sek. vor” in the dialog. Before, both said “Bild” and only the icons differed. The longer labels still fit in the dialog's single row, because “Vollbild” is an icon button there and in the editor.
+- **← and → press the step buttons, N adds a section.** The keys work while the focus is anywhere in the player, so also after a click on the video, the timeline or a button. Text fields and the volume keep their own keys. ↑ and ↓ change the volume even while the timeline has the focus. Vidstack's slider would move the video by five seconds. A held arrow keeps stepping. N, the space bar, M and F act once, however long they are held. If a button has the focus, the space bar presses that one. The issue only asked for `,` and `.`, which still work in the editor. The arrows were added to them. K also plays and pauses, in the dialog too. The legend leaves these three out.
+- **Shift makes the step bigger**, one second in the editor and 15 seconds in the dialog. Editing programs use Shift for this too, and on a Mac Ctrl and an arrow switch desktops.
+- **Adding a section doesn't interrupt the video.** Playback goes on and the focus stays where it is.
+- **“Neuer Abschnitt” is disabled where no section can start**, less than half a second from another section or from the end. It changes with the position, also during playback and right after adding, and fades so the change stays calm. It keeps its place, its size and the focus. The issue asked for a visible reason. Now only screen readers get one, read with the button.
+- **In low windows the video gets smaller**, so the controls stay in view.
+- **The number of a section is a button that jumps there.** The section under the current position is highlighted, and the list scrolls along. It stops scrolling while someone works in a row.
+- **Rows with a title have a dark mark and a tinted number**, because a title starts a chapter. The mark looks like the tall notch on the timeline, and light blue across the whole row stays reserved for the current section. “Titel (optional)” is only in the header, which stays visible while the list scrolls.
+- **An info icon next to “Titel (optional)” explains what a title does.** The text opens under the mouse, with a tap or with Enter, and lies above the header, so the title fields stay visible. It is a popover, because a tooltip wouldn't open on touchscreens.
+- **What affects all sections is in a menu next to “Abschnitte”.** Teachers import or remove all sections far less often than they edit one. As two buttons and a link above the list, these actions stood out more than the sections. The three upright dots of the first version were easy to miss, so they now lie side by side in a bordered button. A chevron looked like another select, and as if it would fold up the list.
+- **The empty list offers the import too.** Below “Noch keine Abschnitte.” are a button that imports a file and a quieter link to the sample file. Neither is solid blue, because “Neuer Abschnitt” in the player is still the main way to start. The menu does the same two things. Both share one file input, one error message below the heading and one question before sections are replaced. [`story-sections.tsx`](../src/editor/story-sections.tsx) holds the import, [`section-file.tsx`](../src/editor/section-file.tsx) the labels and the sample file. An import from the empty list takes its buttons away, so the focus moves to the heading “Abschnitte”.
+- **All controls above the player share one row.** The open story comes first, and “Im Player ansehen” beside it opens it where children see it. I tried a label above the story, a label “Boardstory im Player” in front of it, and a button “Öffnet sich im Player”, which looked like a status and not like something to press. All three are gone, because the link says enough. Screen readers read “Boardstory” as the name of the control. The issue also asked for a sentence about the reading text. It is now part of the intro below the heading, and screen readers read it with “Video hochladen”.
+- **Messages about stories and uploads take their own line below the row**, uploads on the right under their button. No control moves when one appears. If a story's video is missing, “Im Player ansehen” is disabled, because the player opens the example.
+- **Stories are in a combobox.** Teachers open it, type any part of a title, and press Enter or click. The native select before it could only jump to titles that start with the typed letters. The control is a button that looks like a field, and the search field is in the list. A text field in the row itself could be mistaken for a way to rename the story. Typing while the list is closed does nothing, so nobody switches stories by accident.
+- **The combobox has one width per window, whatever title it shows.** It is 480px wide. Below a window of about 1320px it takes the space the buttons leave, which is 443px at 1280 and about 375px at 1024 and 640. A title that is too long ends in an ellipsis. The list is as wide as the control and wraps long titles, because that is where teachers tell them apart.
+- **The example is edited like an uploaded story**, with the same title field and the same section menu, down to no sections at all. This goes beyond the issue, which keeps the example's title fixed. The new title shows wherever the story's title does. In the list of stories “(Beispiel)” follows it, so teachers still recognize the example. The license credit always has the original title, because it names the work. The editor doesn't show the credit.
+- **“Löschen” and “Zurücksetzen” share one place**, the first for an uploaded story and the second for the example. Both are equally wide, so nothing moves when the teacher switches stories. A reset restores the original title and sections and discards drafts in every editor tab. Playback stays where it was. If the reset fails, the fields keep their text. Both are red and always enabled, and both ask first. “Zurücksetzen” used to be grey while the example was unchanged, so nobody saw that it throws something away. Resetting an unchanged example does no harm.
+- **Errors appear where the teacher is working**, below the row or the heading of the list. If a new section can't be saved, the message lies over the lower edge of the picture until the next try, so no button moves.
+- **In fullscreen a toast confirms a new section.** “Abschnitt 6 beginnt jetzt bei 0:37,00.” appears above the controls at the bottom left, clear of centered subtitles. It stays for five seconds even when paused. Adding another section replaces the toast and restarts the timer. A save error stays until the next attempt. Outside fullscreen the list shows the new section and the editor announces it to screen readers.
+- **Everything that needs the video's length waits for it.** Until the video has loaded, the time fields, “Neuer Abschnitt” and “Abschnitte aus Datei importieren” are locked. “Das Video wird geladen …” stands in the middle of the empty picture, and screen readers read it with every locked control. If the video can't load, a message in the same place says what to do.
+- **An upload goes on while the teacher visits another page.** The editor shows its progress again on the way back. If the upload has ended by then, the first visit opens the new story with its title selected, or shows the error.
 
 ## Tokens
 
@@ -83,6 +118,8 @@ Children get large raised keys with an icon and a word. The hard edge under each
 | Label of a disabled key on page | 4.88 | none |
 | Icon of a disabled key on page | 2.83 | none |
 | Label / icon of a disabled teacher control | 4.76 / 2.76 | none |
+| Pressed teacher button: text on light blue / white on dark blue / delete red on light red | 9.84 / 8.74 / 6.37 | 4.5 |
+| Pressed teacher button: primary icon on light blue | 4.47 | 3 |
 | Error message and border on white | 8.70 | 4.5 |
 | Recording red on white / on page | 5.21 / 4.89 | 3 |
 | Delete red on page | 8.18 | 4.5 |
@@ -101,18 +138,18 @@ The guide names Marine Rounded but gives no license for it, so the app uses [Nun
 
 Built and checked against the [acceptance checks](accessibility.md):
 
-- Student controls are at least 48px in both directions. The 40px teacher buttons have an invisible margin that brings the click area to 48px in height, and a click anywhere in a table row opens it.
+- Student controls are at least 48px in both directions. The 40px teacher buttons have an invisible margin that brings the click area to 48px in height, and a click anywhere in a table row opens it. The info icon above the section titles is 24px, with a click area of 32px, so it fits in the header.
 - Every control has a German name. “Zurück” and “Vor” also say where they lead, for example “Vor zu Abschnitt 8”. The timeline reads “Abschnitt 7 von 46, Willkommen!, 48 Sekunden von 5 Minuten 37 Sekunden”.
 - Disabled keys stay focusable, so focus isn't lost when “Vor” reaches the last section. When the review keys disappear, focus moves to the round button. Closing the dialog returns it to the row, or to the search if a filter has hidden that row.
 - Following a link moves focus to the new page's heading. Back returns focus to the link when available, since the restored scroll position can put the heading offscreen. Focus stays put on the first load and when only the search params change. [`use-heading-focus.ts`](../src/use-heading-focus.ts) does this for all routes.
-- Start and end of a recording, and a saved assessment, are announced. The running timer isn't.
+- Start and end of a recording, and a saved assessment, are announced. The running timer isn't. The editor announces new, moved, removed and imported sections, saved titles and a reset.
 - “Offen” has a dashed circle and a word, assessed rows have a check mark and the level.
 - With reduced motion the microphone bars stand still.
 - The layout reflows at 640 × 400, the space that 200% zoom leaves on a 1280 × 800 screen. Nothing scrolls sideways except the teacher table inside its own area.
 
-Player shortcuts work only while listening with “Mehr” closed. Vidstack's shortcuts act on the whole story, which is wrong for a recording or a review.
+Vidstack's shortcuts work only in the editor and while listening with “Mehr” closed. The digits, J and L act on the whole story, which is wrong for a recording or a review, so all of them are off there and in the assessment dialog. The dialog's own keys are the arrows, the space bar, M and F. They do what its buttons do and stay inside the recording. At its end, the space bar starts it over.
 
-## What works and what is simulated
+## What works and what is simulated in `/design`
 
 | Works | Simulated until its ticket |
 | --- | --- |
@@ -135,12 +172,20 @@ These states have no screen yet:
 
 What got in the way, and where the workaround lives:
 
+- Never pass the player to a component as a prop. React's development build reads through changed props, and Vidstack throws when that happens. The production build doesn't do this, so the editor froze only in `pnpm dev`. In the editor, [`player-context.ts`](../src/editor/player-context.ts) hands the player to everything outside of it.
 - Slider values are announced in English with no option to translate them (`use-value-text.ts`).
 - Sliders ignore Home and End (`slider-keys.ts`).
+- Sliders keep the arrows for themselves and only move once the key is up. `key-button.tsx` catches the press on the player before it reaches a slider. It listens for the release on the window because focus can move while a key is down.
+- A held space bar, M or F toggles again with every repeat. In the teachers' players, `key-button.tsx` handles these keys before Vidstack does.
+- The time slider only knows the time under the pointer. `story-timeline.tsx` moves its pointer onto a mark nearby, so the preview's picture and time follow, and replaces the seek of a click.
 - `playback-policy.ts` supplies request handlers from the first render, before Vidstack registers its own. Media Session requests aren't cancelable, so blocked requests also stop before reaching Vidstack's listener.
-- A pause event that arrives during a seek gets dropped, and a paused video then counts as playing. `pauseAndSeek` waits for the pause.
+- A pause event that arrives during a seek gets dropped, and a paused video then counts as playing. `pauseBefore` waits for the pause.
 - After two seconds of playback, idle controls hide and lose focus. `story-player.tsx` turns that off.
 - After the video ends, a seek leaves the reported position at the end until playback starts. `story-player.tsx` clears the ended state.
+- A seek into the last second counts as the end. Vidstack then reports the full duration as the position and can start playback. `story-player.tsx` restores the real position, and `playback-policy.ts` blocks the play request.
+- Seeks stay a tenth of a second away from both ends, and a new position arrives too late for quick presses. `frames.ts` uses the video element to move by one frame. The assessment dialog also reads the position from the video before each step.
+- A video that can't be loaded leaves no error in the player's state. Browsers report it on the `<source>` element, and Vidstack only listens to the `<video>`. `StoryVideo` in `story-player.tsx` passes it on.
+- By default a video loads once it is in view. The editor needs its length right away, so it sets `load="eager"`.
 - `clipStartTime` and `clipEndTime` reload the video and count in story time, which is wrong at 0.75×. `use-passage-playback.ts` keeps the whole video and converts the times.
 - The default theme has no cascade layer and overrides Tailwind. `/player` still uses it, so `default-layout.css` puts it in a layer.
 - The timeline preview streams a second copy of the video. It loads on first use. Small thumbnails would be cheaper if #6 has time.
@@ -162,5 +207,7 @@ What got in the way, and where the workaround lives:
 ## Checked and not checked
 
 Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 × 768 and 1440 × 900. Playback, locks, keyboard use, focus and fullscreen were tested there. The screens also load and the video plays in Playwright's WebKit 27.2. The maintainer confirmed that Safari and 200% browser zoom work. axe reports no violations on any of the five or on the Designsystem page, and `pnpm test:a11y` repeats that check in CI.
+
+The editor was checked in desktop Chrome at 1920 × 1080, 1440 × 900, 1366 × 768, 1024 × 768 and 640 × 400, with a full disk, two tabs, and keyboard order and focus. axe doesn't look at hover. A script therefore hovered every control in both teacher players and in the section list, and measured a contrast of at least 4.76:1 for their text and icons. Playwright compares the place, size, icon and colors of the controls the two players share, and the look of a button under its key with the look under the mouse. Both players were also checked at these five sizes with an arrow held, and the editor while playing, with N held and right after adding a section, in and out of fullscreen. Another script pressed every key in the legend, in both players, on the timeline and in fullscreen. In Playwright's WebKit 27.2, upload, still, sections, reload, restart and playback work in a normal profile. So do the arrows and N after a click on the video, the timeline or a button, the space bar, M and F in both teacher players, stepping by a frame while the video loads, the message for a video that can't be loaded, and an upload that ends while another page is open. In a private one, the upload fails with the message about private mode. Nobody has checked the editor in Safari itself yet.
 
 Still open for #7 to #9: a screen reader, hardware media keys and a real microphone.

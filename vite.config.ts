@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import process from "node:process";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
@@ -30,6 +31,9 @@ export default defineConfig({
   // Playwright runs the tests in e2e.
   test: { environment: "jsdom", dir: "src" },
   resolve: { tsconfigPaths: true },
+  // Vite starts one dev server per cache. The one for the Playwright tests brings its own, so it can
+  // run next to `pnpm dev`.
+  cacheDir: process.env["VITE_CACHE_DIR"] ?? "node_modules/.vite",
   plugins: lazyPlugins(() => [
     tailwindcss(),
     tanstackStart({ spa: { enabled: true } }),

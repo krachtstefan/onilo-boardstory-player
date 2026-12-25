@@ -2,8 +2,11 @@ import { defineConfig } from "@playwright/test";
 import process from "node:process";
 
 const ci = Boolean(process.env["CI"]);
-const port = 4173;
-const url = `http://localhost:${port}`;
+const staticPort = 4173;
+// Not the port of `pnpm dev`, which may be running at the same time.
+const devPort = 4174;
+const staticUrl = `http://localhost:${staticPort}`;
+const devUrl = `http://localhost:${devPort}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -14,14 +17,32 @@ export default defineConfig({
   // Each axe test loads its page and video at four sizes.
   timeout: 60_000,
   reporter: ci ? [["list"], ["github"]] : "list",
-  // Tests the files Vercel serves. CI has already built them. Never reuses a running server,
-  // because it could belong to another checkout.
-  webServer: {
-    command: `${ci ? "" : "pnpm build && "}node e2e/static-server.ts`,
-    env: { PORT: String(port) },
-    url,
-    reuseExistingServer: false,
-  },
+  // Neither reuses a running server, because it could belong to another checkout.
+  webServer: [
+    {
+      // The files Vercel serves. CI has already built them.
+      command: `${ci ? "" : "pnpm build && "}node e2e/static-server.ts`,
+      env: { PORT: String(staticPort) },
+      url: staticUrl,
+      reuseExistingServer: false,
+    },
+    {
+      command: `vp dev --port ${devPort} --strictPort`,
+      env: { VITE_CACHE_DIR: "node_modules/.vite-e2e" },
+      url: devUrl,
+      reuseExistingServer: false,
+    },
+  ],
   // Installed Chrome, because Playwright's Chromium can't play the H.264 video.
-  use: { baseURL: url, channel: "chrome", locale: "de-DE", trace: "retain-on-failure" },
+  use: { channel: "chrome", locale: "de-DE", trace: "retain-on-failure" },
+  projects: [
+    { name: "static files", use: { baseURL: staticUrl } },
+    {
+      // React's development build looks into the props of components, so it can fail where the
+      // production build works.
+      name: "dev server",
+      testMatch: "page-errors.spec.ts",
+      use: { baseURL: devUrl },
+    },
+  ],
 });

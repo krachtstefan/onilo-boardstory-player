@@ -8,14 +8,18 @@ The player lets primary school students watch Boardstories and make recordings d
 An animated, narrated digital picture book for primary school children. The interface calls it a **Geschichte** where children read and a **Boardstory** where teachers read.
 
 **Example story**:
-The **Boardstory** the player ships with, so students can watch without any preparation.
+The **Boardstory** the player ships with, so students can watch without any preparation. Teachers can change its title and **sections** and restore the originals, but can't delete it.
 _Avoid_: demo video, test clip
+
+**Active story**:
+The one **Boardstory** that opens in the player. It is the story the teacher last opened in the editor, or the **example story** if there is none.
+_Avoid_: selected story, current story
 
 **Section**:
 The part of a **Boardstory** between two **cue points**, called an **Abschnitt** in German. Students jump from section to section. It can cover one screen of reading text or a longer part of the story, and can have a title.
 
 **Chapter**:
-A titled **section** together with the untitled ones after it, up to the next title. Students see the title above the video. The interface has no German word for it.
+A titled **section** together with the untitled ones after it, up to the next title. Students see the title above the video. The editor calls it a **Kapitel** where it explains what a title does. Nowhere else does the interface name it.
 _Avoid_: using it for a single **section**
 
 **Cue point**:

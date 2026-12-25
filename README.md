@@ -2,7 +2,7 @@
 
 A desktop prototype for reading practice in primary school. A teacher prepares a video and divides it into sections. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: 24 December 2026.** The starting page opens the example story and links to the two teacher pages. `/editor` and `/recordings` have their sidebar and intro, but no function yet. `/player` still has Vidstack's default controls. `/design` shows the five approved screens with real playback, while recording and submissions are simulated. The [design notes](docs/design.md) have screenshots, decisions and open points.
+**Status: 25 December 2026.** In `/editor`, teachers upload videos, divide them into sections and choose the story that opens in the player. The starting page and `/player` show that story, or the example. `/player` still has Vidstack's default controls and doesn't show sections yet. `/recordings` has its sidebar and intro, but no function yet. `/design` shows the five approved screens with real playback, while recording and submissions are simulated. The [design notes](docs/design.md) have screenshots, decisions and open points.
 
 ## Roadmap and original estimate
 
@@ -56,6 +56,7 @@ Open the [design system](https://boardstory.stefan.wtf/design?screen=design-syst
 | Authored cue points | “Zurück” and “Vor” jump to section starts. The example marks each new screen of reading text so a child can repeat it without hunting on the timeline. Teachers can also mark longer sections. Keep both buttons disabled without sections. The timeline supports free seeking outside recording. |
 | MediaRecorder and a React reducer | Capture microphone audio locally. Explicit recording transitions make interrupted and failed attempts testable. Vidstack owns playback state. |
 | Dexie and IndexedDB | Keep submitted audio and videos on the device. Query the dashboard separately from media bytes. [Decision and trade-offs](docs/adr/0001-local-first-persistence.md). |
+| TanStack Form and Zod | The editor saves every title and time on its own, so each field is a small form. TanStack Form keeps text that can't be saved, together with its error. One Zod schema per field turns the text into a value or an error message, and another checks imported files, whose content could be anything. Both load only with `/editor`. A Playwright test fails if a first visit to `/player` fetches either. |
 | Tailwind CSS, shadcn/ui with Base UI and Lucide | Shared tokens and customizable primitives let us size and label controls for children. Vidstack handles media-specific interactions. |
 | i18next and react-i18next | One eagerly loaded German catalogue, [`src/i18n/de.ts`](src/i18n/de.ts), keeps visible copy and accessible names together. TypeScript knows its keys, so a misspelled one fails `pnpm check`. |
 | Pinned pnpm, Vite+, Oxlint, Oxfmt and Knip | Reproducible installs and fast checks for formatting, accessibility, unused code and dependencies. Fall back to standalone Vite, Oxlint and Oxfmt if Vite+ blocks deployment for 30 minutes. |
@@ -67,6 +68,17 @@ Open the [design system](https://boardstory.stefan.wtf/design?screen=design-syst
 “Vor” jumps to the next section. Disable “Zurück” at the beginning of the story and “Vor” in the last section. In stories without sections, both stay visible but disabled. During recording, the microphone level and the elapsed time take their place.
 
 A section can have a title. The title stays above the video until the next titled section starts, so a longer chapter can contain several untitled sections.
+
+### Preparing a story
+
+| Limit | Value |
+| --- | --- |
+| Video | MP4, up to 500 MB. The browser has to decode a picture from it. Sound is optional |
+| Title of a Boardstory | 1 to 100 characters |
+| Sections | At least 0.5 seconds apart, and at least 0.5 seconds before the end |
+| Imported sections | JSON, up to 1 MB. The editor has a sample file to download |
+
+**Uploaded videos and sections exist only in this browser, so keep the original files.** Clearing the site's data deletes everything, and the browser can do the same when the disk fills up. After the first upload the app asks the browser to keep the data, but it may refuse. Safari also [deletes a site's data](https://webkit.org/tracking-prevention/#7-day-cap-on-all-script-writeable-storage) after seven days of browser use without a click or key press on the site. In private windows, WebKit refuses to store videos, and Chrome deletes them when the window closes. If saving fails, the editor says so and keeps what was there before.
 
 ## Development
 
@@ -104,7 +116,7 @@ cwebp -q 82 -m 6 -sharp_yuv still.png -o src/assets/example-story.webp
 
 ## Verification and delivery
 
-GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright serves `dist/client` with the rewrite from `vercel.json` so local and CI tests exercise the same static shell as Vercel. It uses port 4173 and never reuses a running server. It runs axe on every page and the main states at four window sizes, checks for uncaught errors until each page is ready, and checks that the current page is still visible after holding up the next page for two seconds. Add new pages to [`e2e/pages.ts`](e2e/pages.ts) and additional accessibility states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts). Vitest will cover section boundaries, passage labels and recording transitions. Testing Library and fake-indexeddb will cover interaction and persistence. Playwright will also exercise the student and teacher journeys. Manual checks cover microphone hardware and desktop Chrome and Safari.
+GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright serves `dist/client` with the rewrite from `vercel.json` so local and CI tests exercise the same static shell as Vercel. It uses port 4173 and never reuses a running server. It runs axe on every page and the main states at four window sizes, and checks that the current page is still visible after holding up the next page for two seconds. Each page also has to load without uncaught errors, both from these files and from a dev server on port 4174, because React's development build can fail where the production build works. That server has its own Vite cache, so the tests can run next to `pnpm dev`. Add new pages to [`e2e/pages.ts`](e2e/pages.ts) and additional accessibility states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts). Vitest covers section rules and imports. Testing Library and fake-indexeddb cover the editor and what it stores, including a full disk. In Playwright, a teacher uploads a small video, divides it, reloads the page and opens the story in `/player`. Tests for passage labels, recording transitions and the student journey follow with #7. Manual checks cover microphone hardware and desktop Chrome and Safari.
 
 Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
 
