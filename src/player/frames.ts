@@ -8,11 +8,6 @@ import { pauseBefore } from "./use-passage-playback";
 
 const FRAMES_PER_SECOND = 25;
 
-export function exactTime(player: MediaPlayerInstance) {
-  const { provider } = player;
-  return isVideoProvider(provider) ? provider.video.currentTime : player.currentTime;
-}
-
 /** Stops playback and moves by some frames. Does nothing until the length of the video is known. */
 export function stepFrames(player: MediaPlayerInstance, frames: number) {
   const { provider } = player;

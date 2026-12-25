@@ -2,7 +2,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { Toaster, createToastManager } from "@/components/ui/toast";
 import { formatPreciseTime } from "@/format-time";
 import { t } from "@/i18n";
-import { exactTime } from "@/player/frames";
+import { exactTime } from "@/player/exact-time";
 import { addSection, refusalAt } from "@/section-editing";
 import { type LibraryStory, editSections } from "@/story-library";
 import { KeyButton } from "@/teacher/key-button";

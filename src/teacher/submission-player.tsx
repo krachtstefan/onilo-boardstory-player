@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { type Passage, elapsedAt } from "@/passage";
-import { exactTime } from "@/player/frames";
+import { exactTime } from "@/player/exact-time";
 import { passageControls, usePassageBounds } from "@/player/use-passage-playback";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
 import { RotateCcwIcon, RotateCwIcon } from "lucide-react";
@@ -53,6 +53,7 @@ function Controls({
   const paused = useMediaState("paused");
   usePassageBounds(passage);
   const { duration, elapsed, seek, toggle } = passageControls(passage, {
+    player,
     currentTime,
     paused,
     remote,

@@ -134,6 +134,7 @@ function StudentConsole({
     }
     const { start, speed } = attempt.passage;
     const { elapsed, duration, playing, seek, toggle } = passageControls(attempt.passage, {
+      player,
       currentTime: position.time,
       paused,
       remote,

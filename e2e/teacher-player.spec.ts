@@ -547,6 +547,28 @@ test("in the assessment dialog the space bar starts the recording over at its en
   await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
 });
 
+test("in the assessment dialog, playing right after a jump to the end starts the recording over", async ({
+  page,
+}) => {
+  await page.goto(dialog.path);
+  await videoReady(page);
+  const start = await time(page);
+  const timeline = page.getByRole("slider", { name: dialog.timeline, exact: true });
+  await timeline.evaluate(async (slider) => {
+    const init = { key: "End", code: "End", bubbles: true, cancelable: true };
+    slider.dispatchEvent(new KeyboardEvent("keydown", init));
+    // Enough for React to render. Vidstack reports a second seek this soon after the first one late.
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    slider
+      .closest("[data-media-player]")
+      ?.querySelector<HTMLButtonElement>('[aria-label="Abspielen"]')
+      ?.click();
+  });
+  await expect.poll(async () => (await time(page)) - start).toBeGreaterThan(0.5);
+  expect((await time(page)) - start).toBeLessThan(4);
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+});
+
 test("in the assessment dialog the digits, J and L do nothing", async ({ page }) => {
   await page.goto(dialog.path);
   await videoReady(page);
