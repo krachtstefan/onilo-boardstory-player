@@ -3,6 +3,8 @@ import { exampleStory } from "../src/example-story";
 import { bufferStory, holdRequest, moveTo, openNewStory, video, videoReady } from "./pages";
 
 const timeline = (page: Page) => page.getByRole("slider", { name: "Zeitleiste" });
+/** What screen readers hear about the previewed section. */
+const preview = (page: Page) => page.getByRole("status").filter({ hasText: "Vorschau" });
 const button = (page: Page, name: RegExp) => page.getByRole("button", { name });
 
 test("clicking the picture plays, pauses and resumes at the same spot", async ({ page }) => {
@@ -45,7 +47,7 @@ test("arrows follow Vor and Zurück on the page, buttons and timeline", async ({
   await slider.press("Shift+ArrowLeft");
   await slider.press("ArrowRight");
   await expect(picture).toHaveJSProperty("currentTime", 42.74);
-  await expect(page.getByRole("status")).toBeEmpty();
+  await expect(preview(page)).toHaveCount(0);
   await expect(slider.locator("video")).toBeHidden();
   await expect(slider).toBeFocused();
   await expect(picture).toHaveJSProperty("paused", true);
@@ -315,7 +317,7 @@ test("Shift and arrows preview sections without seeking, Escape cancels and Ente
   await expect(slider).toHaveAttribute("aria-valuetext", /^Abschnitt 15 /);
   await slider.press("Shift+ArrowRight");
   await expect(slider).toHaveText("Abschnitt 16 0:33,00 Licht aus!", { useInnerText: true });
-  await expect(page.getByRole("status")).toContainText(/Abschnitt 16.*33 Sekunden/);
+  await expect(preview(page)).toContainText(/Abschnitt 16.*33 Sekunden/);
   await expect(slider.locator("video")).toHaveJSProperty("currentTime", 33);
   await slider.press("Shift+ArrowRight");
   await slider.press("Shift+ArrowLeft");
@@ -487,4 +489,69 @@ test("the design console keeps the video and keyboard focus through a simulated 
   expect(await picture?.evaluate((element) => element === document.querySelector("video"))).toBe(
     true,
   );
+});
+
+test("the picture and every key keep their place through recording and review at 200% zoom", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.goto("/design?screen=listening");
+  await videoReady(page);
+  const before = await video(page).boundingBox();
+  const controls = page.getByRole("region", { name: "Steuerung" });
+  const fits = async () => {
+    expect(await video(page).boundingBox()).toEqual(before);
+    for (const key of await controls.getByRole("button").all()) {
+      await expect(key).toBeInViewport({ ratio: 1 });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(640);
+  };
+  await fits();
+  await button(page, /^Vorlesen und aufnehmen$/).press("Enter");
+  await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
+  await fits();
+  // A click on the picture only plays and pauses while listening.
+  await video(page).click();
+  await expect(video(page)).toHaveJSProperty("paused", false);
+  await expect
+    .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0.1);
+  await button(page, /^Aufnahme stoppen$/).press("Enter");
+  await expect(button(page, /^Aufnahme anhören$/)).toBeFocused();
+  await fits();
+});
+
+test("a retry in the design console moves the focus once, not again after a recording", async ({
+  page,
+}) => {
+  await page.route(exampleStory.videoUrl, (route) => route.abort());
+  await page.goto("/design?screen=listening");
+  await expect(page.getByRole("alert")).toHaveText("Die Geschichte konnte nicht geladen werden.");
+  await page.unroute(exampleStory.videoUrl);
+  await button(page, /^Nochmal versuchen$/).press("Enter");
+  await videoReady(page);
+  await expect(button(page, /^Abspielen$/)).toBeFocused();
+  const record = button(page, /^Vorlesen und aufnehmen$/);
+  await record.press("Enter");
+  await expect
+    .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0.1);
+  await button(page, /^Aufnahme stoppen$/).press("Enter");
+  await button(page, /^Löschen$/).press("Enter");
+  await expect(record).toBeFocused();
+});
+
+test("an arrow held through a released Shift stays with the preview", async ({ page }) => {
+  await page.goto("/player");
+  await videoReady(page);
+  await moveTo(page, 31);
+  await timeline(page).focus();
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.up("Shift");
+  // A second `down` repeats the key.
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.up("ArrowRight");
+  await expect(timeline(page).getByText("Abschnitt 16")).toBeVisible();
+  await expect(video(page)).toHaveJSProperty("currentTime", 31);
 });

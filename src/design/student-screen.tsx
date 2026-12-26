@@ -1,16 +1,16 @@
 import { exampleStory } from "@/example-story";
 import type { Attempt, Listening } from "@/player/attempt";
-import { PlayerConsole } from "@/player/player-console";
-import { PlayerFrame } from "@/player/player-frame";
+import { listeningControls } from "@/player/listening-controls";
+import { type ConsoleControls, PlayerConsole } from "@/player/player-console";
+import { PlayerFrame, type PlayerView } from "@/player/player-frame";
 import { RecordingStatus } from "@/player/recording-status";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { ReviewKeys } from "@/player/review-keys";
 import { StoryProgress } from "@/player/story-timeline";
 import { pauseAndSeek, passageControls, usePassageBounds } from "@/player/use-passage-playback";
 import { takeStart, useRecording } from "@/player/use-recording";
-import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { demoPassage, microphoneLevels, voiceLevels } from "./fixtures";
 
 /** Example data for a screen opened directly, without the steps before it. */
@@ -34,45 +34,29 @@ export function StudentScreen({
   onNote: (note: string) => void;
 }) {
   const [attempt, setAttempt] = useState(() => preview(initialPhase));
-  const [settingsOpen, setSettingsOpen] = useState(false);
   function change(next: Attempt) {
     setAttempt(next);
     if (next.phase !== attempt.phase) onNote("");
   }
   return (
-    <PlayerFrame story={exampleStory} policy={attempt} settingsOpen={settingsOpen}>
-      {(position, ready) => (
-        <StudentConsole
-          position={position}
-          ready={ready}
-          attempt={attempt}
-          change={change}
-          onNote={onNote}
-          settingsOpen={settingsOpen}
-          onSettingsOpenChange={setSettingsOpen}
-        />
-      )}
+    <PlayerFrame story={exampleStory} policy={attempt}>
+      {(view) => <StudentConsole view={view} attempt={attempt} change={change} onNote={onNote} />}
     </PlayerFrame>
   );
 }
 
 function StudentConsole({
-  position,
-  ready,
+  view,
   attempt,
   change,
   onNote,
-  settingsOpen,
-  onSettingsOpenChange,
 }: {
-  position: StoryPosition;
-  ready: boolean;
+  view: PlayerView;
   attempt: Attempt;
   change: (attempt: Attempt) => void;
   onNote: (note: string) => void;
-  settingsOpen: boolean;
-  onSettingsOpenChange: (open: boolean) => void;
 }) {
+  const { position } = view;
   const player = useMediaPlayer();
   const remote = useMediaRemote();
   const canPlay = useMediaState("canPlay");
@@ -92,28 +76,28 @@ function StudentConsole({
     mainAction.current?.focus();
   }
 
-  function phaseView(): ComponentProps<typeof PlayerConsole>["view"] {
+  function phaseControls(): ConsoleControls {
     if (attempt.phase === "listening") {
       const { speed } = attempt;
+      const { main, ...controls } = listeningControls(view);
       return {
-        phase: "listening",
-        position,
-        videoUrl: exampleStory.videoUrl,
-        ready,
-        onRecord: () =>
-          changeAndFocus({
-            phase: "recording",
-            start: takeStart(position.time, position.duration),
-            speed,
-            fallback: attempt,
-          }),
+        ...controls,
+        main: {
+          ...main,
+          onClick: () =>
+            changeAndFocus({
+              phase: "recording",
+              start: takeStart(position.time, position.duration),
+              speed,
+              fallback: attempt,
+            }),
+        },
         onSpeedChange: (next) => change({ phase: "listening", speed: next }),
       };
     }
     if (attempt.phase === "recording") {
       const { start, speed } = attempt;
       return {
-        phase: "recording",
         timeline: <StoryProgress position={position} />,
         keys: <SimulatedRecordingStatus elapsed={(position.time - start) / speed} />,
         main: { action: "stop", label: "Aufnahme stoppen", onClick: stop },
@@ -132,7 +116,6 @@ function StudentConsole({
       changeAndFocus({ phase: "listening", speed });
     };
     return {
-      phase: "review",
       timeline: (
         <RecordingTimeline
           label="Zeitleiste deiner Aufnahme"
@@ -163,10 +146,9 @@ function StudentConsole({
 
   return (
     <PlayerConsole
-      view={phaseView()}
+      controls={phaseControls()}
       speed={attempt.phase === "review" ? attempt.passage.speed : attempt.speed}
-      settingsOpen={settingsOpen}
-      onSettingsOpenChange={onSettingsOpenChange}
+      onSettingsOpenChange={view.onSettingsOpenChange}
       mainAction={mainAction}
     />
   );

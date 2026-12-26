@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { t } from "../i18n";
+import { listeningControls } from "../player/listening-controls";
 import { PlayerConsole } from "../player/player-console";
 import { PlayerFrame } from "../player/player-frame";
 import { useListeningSettings } from "../player/use-listening-settings";
@@ -20,38 +20,27 @@ function Player() {
   const { title, video, sections } = Route.useLoaderData();
   const videoUrl = useMediaUrl(video);
   const { speed, setSpeed, sound } = useListeningSettings();
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [retries, setRetries] = useState(0);
   return (
     <PlayerFrame
-      key={retries}
-      listening={{
-        sound,
-        onRetry: () => {
-          setSettingsOpen(false);
-          setRetries(retries + 1);
-        },
-      }}
-      story={{ title, videoUrl: videoUrl ?? "", sections }}
+      story={{ title, videoUrl, sections }}
       policy={{ phase: "listening", speed }}
-      settingsOpen={settingsOpen}
+      sound={sound}
     >
-      {(position, ready) => (
-        <PlayerConsole
-          view={{
-            phase: "listening",
-            position,
-            videoUrl,
-            ready,
-            focusPlay: retries > 0,
-            onRecord: () => {},
-            onSpeedChange: setSpeed,
-          }}
-          speed={speed}
-          settingsOpen={settingsOpen}
-          onSettingsOpenChange={setSettingsOpen}
-        />
-      )}
+      {(view) => {
+        const { main, ...controls } = listeningControls(view);
+        return (
+          <PlayerConsole
+            controls={{
+              ...controls,
+              // #7 connects recording.
+              main: { ...main, onClick: () => {} },
+              onSpeedChange: setSpeed,
+            }}
+            speed={speed}
+            onSettingsOpenChange={view.onSettingsOpenChange}
+          />
+        );
+      }}
     </PlayerFrame>
   );
 }

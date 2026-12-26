@@ -10,17 +10,10 @@ import {
   useSliderStore,
 } from "@vidstack/react";
 import { cn } from "cn";
-import {
-  type PointerEvent as ReactPointerEvent,
-  memo,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { type PointerEvent as ReactPointerEvent, memo, useEffect, useRef, useState } from "react";
+import { useArrowKeys } from "./capture-keys";
 import { exactTime } from "./exact-time";
 import { homeAndEnd } from "./slider-keys";
-import { jumpTo } from "./story-navigation";
 import { TimelineGrip, TimelineRow } from "./timeline";
 import { useValueText } from "./use-value-text";
 
@@ -74,6 +67,7 @@ export function StoryProgress({ position }: { position: StoryPosition }) {
 /**
  * The story's seekable timeline with its sections and chapters. A click on or right beside a mark
  * goes to the exact start of that section. Elsewhere, and after a drag, it goes to the pointer.
+ * Shift and an arrow preview the section before or after, unless the timeline is `compact`.
  */
 export function StoryTimeline({
   position,
@@ -81,7 +75,6 @@ export function StoryTimeline({
   compact = false,
   precise = false,
   disabled = false,
-  sectionShortcuts = false,
 }: {
   position: StoryPosition;
   videoUrl: string | undefined;
@@ -89,7 +82,6 @@ export function StoryTimeline({
   /** Shows the position with hundredths of a second. */
   precise?: boolean;
   disabled?: boolean;
-  sectionShortcuts?: boolean;
 }) {
   const { time, duration, sections } = position;
   const player = useMediaPlayer();
@@ -102,77 +94,31 @@ export function StoryTimeline({
   const keyboardIndex = preview?.kind === "keyboard" ? preview.index : undefined;
   const selected = keyboardIndex === undefined ? undefined : sections[keyboardIndex];
 
-  const onArrow = useEffectEvent((event: KeyboardEvent) => {
-    if (disabled || !player || !duration || !sections.length || event.defaultPrevented)
-      return false;
-    if (event.altKey || event.ctrlKey || event.metaKey) return false;
-    const forward = event.key === "ArrowRight";
+  useArrowKeys(!compact && !disabled && sections.length > 0, (event) => {
     const { target } = event;
-    const insideTimeline = target instanceof Node && slider.current?.el?.contains(target);
-    if (!compact && insideTimeline && event.shiftKey) {
-      // A quick preview after a jump can beat Vidstack's position update.
-      const from = keyboardIndex ?? positionAt(sections, exactTime(player), duration).index;
-      const index = Math.max(0, Math.min(sections.length - 1, from + (forward ? 1 : -1)));
-      setPreview({ kind: "keyboard", index });
-      return true;
+    const inside = target instanceof Node && slider.current?.el?.contains(target);
+    if (!player || !duration || !inside || !event.shiftKey) {
+      setPreview(null);
+      return false;
     }
-    // On a direct visit the page itself has focus until the first click or Tab.
-    const insidePlayer = target instanceof Element && player.el?.contains(target);
-    if (!sectionShortcuts || (!insidePlayer && target !== document.body)) return false;
-    if (target instanceof Element && target.closest("[data-media-volume-slider]")) return false;
-    setPreview(null);
-    jumpTo(
-      player,
-      remote,
-      position,
-      event.shiftKey
-        ? forward
-          ? "nextChapter"
-          : "previousChapter"
-        : forward
-          ? "next"
-          : "previous",
-    );
+    // A quick preview after a jump can beat Vidstack's position update.
+    const from = keyboardIndex ?? positionAt(sections, exactTime(player), duration).index;
+    const to = from + (event.key === "ArrowRight" ? 1 : -1);
+    setPreview({ kind: "keyboard", index: Math.max(0, Math.min(sections.length - 1, to)) });
     return true;
   });
 
   useEffect(() => {
-    function dismiss() {
-      setPreview(null);
-    }
-
-    // Vidstack seeks on keyup. Remember every handled arrow until release, even if
-    // Shift comes up first or the user moves focus while holding an arrow.
-    const held = new Map<string, { shift: boolean; target: EventTarget | null }>();
-    function consume(event: KeyboardEvent) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    function keyDown(event: KeyboardEvent) {
+    const dismiss = () => setPreview(null);
+    const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") dismiss();
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      const press = held.get(event.key);
-      if (press) {
-        if (press.shift === event.shiftKey && press.target === event.target) onArrow(event);
-        consume(event);
-      } else if (onArrow(event)) {
-        held.set(event.key, { shift: event.shiftKey, target: event.target });
-        consume(event);
-      }
-    }
-    function keyUp(event: KeyboardEvent) {
-      if (held.delete(event.key)) consume(event);
-    }
-    function blur() {
-      held.clear();
-      dismiss();
-    }
-    const controller = new AbortController();
-    const options = { capture: true, signal: controller.signal };
-    window.addEventListener("keydown", keyDown, options);
-    window.addEventListener("keyup", keyUp, options);
-    window.addEventListener("blur", blur, { signal: controller.signal });
-    return () => controller.abort();
+    };
+    window.addEventListener("keydown", dismissOnEscape, { capture: true });
+    window.addEventListener("blur", dismiss);
+    return () => {
+      window.removeEventListener("keydown", dismissOnEscape, { capture: true });
+      window.removeEventListener("blur", dismiss);
+    };
   }, []);
 
   function sectionAt({ clientX }: { clientX: number }) {

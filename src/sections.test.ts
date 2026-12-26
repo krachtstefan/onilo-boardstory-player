@@ -49,6 +49,8 @@ describe("Vor", () => {
   test("moves on when Chrome reports a seek to 133.17 two microseconds short", () => {
     const cues = [{ start: 0 }, { start: 133.17 }, { start: 134.74 }];
     expect(positionAt(cues, 133.169998, 150).next?.start).toBe(134.74);
+    // Ten times that error still counts as having arrived.
+    expect(positionAt(cues, 133.16998, 150).next?.start).toBe(134.74);
     expect(positionAt(cues, 133.169, 150).next?.start).toBe(133.17);
   });
 

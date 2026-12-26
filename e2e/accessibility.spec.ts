@@ -116,6 +116,15 @@ const states: PageCase[] = [
       await expect(page.getByRole("dialog")).toBeVisible();
     },
   },
+  {
+    name: "listening after a playback error",
+    path: "/",
+    ready: async (page) => {
+      await page.route(exampleStory.videoUrl, (route) => route.abort());
+      await page.goto("/design?screen=listening");
+      await expect(page.getByRole("button", { name: "Nochmal versuchen" })).toBeVisible();
+    },
+  },
   { name: "recording", path: "/design?screen=recording", ready: videoReady },
   { name: "review", path: "/design?screen=review", ready: videoReady },
   { name: "dashboard", path: "/design?screen=dashboard", ready: heading("Aufnahmen") },

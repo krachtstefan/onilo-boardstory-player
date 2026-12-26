@@ -2,27 +2,27 @@ import { t } from "@/i18n";
 import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
 import { PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import type { Ref } from "react";
+import { useArrowKeys } from "./capture-keys";
 import { NextIcon, PreviousIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
 import { jumpTo } from "./story-navigation";
 
-/** Zurück, Pause and Vor. Both jumps always land on the start of an Abschnitt. */
+/**
+ * Zurück, Pause and Vor. Both jumps always land on the start of an Abschnitt. With `shortcuts`, ←
+ * and → do the same, and with Shift they jump by chapter.
+ */
 export function TransportKeys({
   position,
   disabled = false,
   shortcuts = false,
-  focusPlay = false,
+  playKey,
 }: {
   position: StoryPosition;
   disabled?: boolean;
   shortcuts?: boolean;
-  focusPlay?: boolean;
+  playKey?: Ref<HTMLButtonElement>;
 }) {
-  const play = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (focusPlay) play.current?.focus();
-  }, [focusPlay]);
   const remote = useMediaRemote();
   const player = useMediaPlayer();
   const paused = useMediaState("paused");
@@ -34,13 +34,24 @@ export function TransportKeys({
       : { icon: <PauseIcon className="fill-current" />, label: t("player.pause") };
   const { previous, next, sections } = position;
   const explanation = sections.length === 0 ? t("player.noSections") : undefined;
-  const sectionKeys = shortcuts && sections.length > 0;
+  const arrows = shortcuts && !disabled && sections.length > 0;
+  useArrowKeys(arrows, ({ key, shiftKey, target }) => {
+    if (!player || !(target instanceof Element)) return false;
+    // On a direct visit the page itself has focus until the first click or Tab.
+    if (target !== document.body && !player.el?.contains(target)) return false;
+    // There, Shift and an arrow preview a section.
+    if (shiftKey && target.closest("[data-media-time-slider]")) return false;
+    const back = key === "ArrowLeft";
+    if (shiftKey) jumpTo(player, remote, position, back ? "previousChapter" : "nextChapter");
+    else jumpTo(player, remote, position, back ? "previous" : "next");
+    return true;
+  });
   return (
     <PlayerKeys>
       <PlayerKey
         icon={<PreviousIcon />}
         label={t("player.previous")}
-        aria-keyshortcuts={sectionKeys ? "ArrowLeft" : undefined}
+        aria-keyshortcuts={arrows ? "ArrowLeft" : undefined}
         aria-label={
           previous === null
             ? t("player.previous")
@@ -52,7 +63,7 @@ export function TransportKeys({
       />
       <PlayerKey
         tone="primary"
-        ref={play}
+        ref={playKey}
         disabled={disabled}
         {...action}
         onClick={() => remote.togglePaused()}
@@ -60,7 +71,7 @@ export function TransportKeys({
       <PlayerKey
         icon={<NextIcon />}
         label={t("player.next")}
-        aria-keyshortcuts={sectionKeys ? "ArrowRight" : undefined}
+        aria-keyshortcuts={arrows ? "ArrowRight" : undefined}
         aria-label={
           next === null ? t("player.next") : t("player.nextSection", { number: next.number })
         }

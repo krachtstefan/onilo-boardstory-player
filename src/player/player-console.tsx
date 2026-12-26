@@ -1,109 +1,53 @@
 import { t } from "@/i18n";
 import type { PlaybackSpeed } from "@/playback-speed";
-import type { StoryPosition } from "@/sections";
-import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref, useRef } from "react";
 import { MainAction } from "./main-action";
 import { SoundKeys } from "./sound-keys";
-import { StoryTimeline } from "./story-timeline";
-import { TransportKeys } from "./transport-keys";
 
-type ConsoleView =
-  | {
-      phase: "listening";
-      position: StoryPosition;
-      videoUrl: string | undefined;
-      ready: boolean;
-      focusPlay?: boolean;
-      onRecord: () => void;
-      onSpeedChange: (speed: PlaybackSpeed) => void;
-    }
-  | {
-      phase: "recording" | "review";
-      timeline: ReactNode;
-      keys: ReactNode;
-      main: Omit<ComponentProps<typeof MainAction>, "ref">;
-      announcement: string;
-    };
+/** What one phase puts into the console. */
+export type ConsoleControls = {
+  timeline: ReactNode;
+  keys: ReactNode;
+  main: Omit<ComponentProps<typeof MainAction>, "ref">;
+  /** Without it the speed is locked. */
+  onSpeedChange?: (speed: PlaybackSpeed) => void;
+  /** Tells screen readers that the phase has changed. */
+  announcement?: string;
+};
 
-/** The student console stays mounted as the controls change with each phase. */
+/**
+ * The student console: a timeline above the phase's own keys, the main action and the keys that
+ * never change. It stays mounted while the phases change. Its keys shrink when it gets narrow, so
+ * they stay in one row.
+ */
 export function PlayerConsole({
-  view,
+  controls: { timeline, keys, main, onSpeedChange, announcement },
   speed,
-  settingsOpen,
   onSettingsOpenChange,
   mainAction = null,
 }: {
-  view: ConsoleView;
+  controls: ConsoleControls;
   speed: PlaybackSpeed;
-  settingsOpen: boolean;
   onSettingsOpenChange: (open: boolean) => void;
   mainAction?: Ref<HTMLButtonElement>;
 }) {
   const section = useRef<HTMLElement>(null);
-  const shortcuts = !settingsOpen;
-  const listening = view.phase === "listening";
-  const action = listening
-    ? {
-        action: "record" as const,
-        label: t("player.record"),
-        disabled: !view.ready,
-        onClick: view.onRecord,
-      }
-    : view.main;
   return (
-    <section
-      ref={section}
-      aria-label={t("player.controls")}
-      className={listening ? "@container/listening" : undefined}
-    >
-      {listening ? (
-        <StoryTimeline
-          position={view.position}
-          videoUrl={view.videoUrl}
-          disabled={!view.ready}
-          sectionShortcuts={shortcuts}
-        />
-      ) : (
-        view.timeline
-      )}
-      <div
-        className={cn(
-          "mt-1 grid grid-cols-[1fr_auto_1fr] items-end",
-          !listening && "@max-[745px]:grid-cols-[1fr_auto] @max-[745px]:gap-y-4",
-        )}
-      >
-        <div className="justify-self-start">
-          {listening ? (
-            <TransportKeys
-              position={view.position}
-              disabled={!view.ready}
-              shortcuts={shortcuts}
-              focusPlay={view.focusPlay ?? false}
-            />
-          ) : (
-            view.keys
-          )}
-        </div>
-        <div
-          className={
-            listening
-              ? undefined
-              : "@max-[745px]:order-first @max-[745px]:col-span-2 @max-[745px]:justify-self-center"
-          }
-        >
-          <MainAction ref={mainAction} {...action} />
-        </div>
+    <section ref={section} aria-label={t("player.controls")} className="@container/console">
+      {timeline}
+      <div className="mt-1 grid grid-cols-[1fr_auto_1fr] items-end">
+        <div className="justify-self-start">{keys}</div>
+        <MainAction ref={mainAction} {...main} />
         <div className="justify-self-end">
           <SoundKeys
             speed={speed}
-            onSpeedChange={listening ? view.onSpeedChange : undefined}
+            onSpeedChange={onSpeedChange}
             onOpenChange={onSettingsOpenChange}
             container={section}
           />
         </div>
       </div>
-      {!listening && <output className="sr-only">{view.announcement}</output>}
+      <output className="sr-only">{announcement}</output>
     </section>
   );
 }
