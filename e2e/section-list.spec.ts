@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
-import { videoReady } from "./pages";
+import { exampleStory } from "../src/example-story";
+import { moveTo, videoReady } from "./pages";
 
 // From 1024px on the list scrolls, below that the page does.
 const sizes = [
@@ -119,31 +120,23 @@ test("the list scrolls back to the current section without hiding it behind the 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/editor");
   await videoReady(page);
-  const video = page.locator("video");
-  const goTo = (time: number) =>
-    video.evaluate((element: HTMLVideoElement, seconds) => {
-      element.currentTime = seconds;
-    }, time);
+  const sections = exampleStory.sections;
+  const goTo = (number: number) => moveTo(page, sections[number - 1]!.start);
   const current = page.locator("li[aria-current=true]").filter({ has: page.getByRole("textbox") });
-  await goTo(175);
-  await expect(current).toContainText("80");
+  await goTo(sections.length);
+  await expect(current).toContainText(String(sections.length));
   await expect(current).toBeInViewport({ ratio: 1 });
   // Row by row, so that each one comes in from above.
-  for (const [number, time] of [
-    [30, 62],
-    [29, 60],
-    [28, 58],
-    [1, 2],
-  ] as const) {
-    await goTo(time);
+  for (const number of [30, 29, 28, 1]) {
+    await goTo(number);
     await expect(current.getByRole("button").first()).toHaveText(String(number));
     await expect.poll(() => distanceToHeader(page, current)).toBeGreaterThanOrEqual(0);
     await expect(current).toBeInViewport({ ratio: 1 });
   }
   // The button in the header is in the list, but nobody is working in a row.
   await help(page).focus();
-  await goTo(175);
-  await expect(current).toContainText("80");
+  await goTo(sections.length);
+  await expect(current).toContainText(String(sections.length));
   await expect(current).toBeInViewport({ ratio: 1 });
 });
 

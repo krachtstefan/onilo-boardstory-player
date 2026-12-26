@@ -11,18 +11,33 @@ export type PageCase = {
 export const heading = (name: string) => (page: Page) =>
   expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
 
+/** The timeline's preview has a video too. */
+export const video = (page: Page) => page.locator("video").first();
+
+export async function moveTo(page: Page, seconds: number) {
+  await video(page).evaluate((element: HTMLVideoElement, to) => {
+    element.currentTime = to;
+  }, seconds);
+  await videoReady(page);
+}
+
 export const videoReady = (page: Page) =>
   page.waitForFunction(() => {
-    const video = document.querySelector("video");
-    return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking;
+    const element = document.querySelector("video");
+    return element && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !element.seeking;
   });
+
+export function holdRequest() {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { release, released };
+}
 
 /** Give Chrome the opening frames, then hold the next range until the test restores the connection. */
 export async function bufferStory(page: Page) {
-  let release!: () => void;
-  const restored = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const { release, released } = holdRequest();
   const path = exampleStory.videoUrl;
   await page.route(path, async (route) => {
     const range = route.request().headers()["range"];
@@ -33,19 +48,16 @@ export async function bufferStory(page: Page) {
       // Chrome also probes the tail for metadata.
       await route.continue();
     } else {
-      await restored;
+      await released;
       await route.continue();
     }
   });
   await page.goto("/player", { waitUntil: "domcontentloaded" });
   await videoReady(page);
   await page.getByRole("button", { name: "Abspielen" }).click();
-  await page
-    .locator("video")
-    .first()
-    .evaluate((element: HTMLVideoElement) => {
-      element.currentTime = 100;
-    });
+  await video(page).evaluate((element: HTMLVideoElement) => {
+    element.currentTime = 100;
+  });
   return release;
 }
 

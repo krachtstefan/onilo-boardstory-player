@@ -1,27 +1,78 @@
 import { type Page, expect, test } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
-import { bufferStory, openNewStory, videoReady } from "./pages";
+import { bufferStory, holdRequest, moveTo, openNewStory, video, videoReady } from "./pages";
 
-const video = (page: Page) => page.locator("video").first();
 const timeline = (page: Page) => page.getByRole("slider", { name: "Zeitleiste" });
 const button = (page: Page, name: RegExp) => page.getByRole("button", { name });
 
-test("at 200% zoom the fullscreen picture and every playback key fit together", async ({
+test("at 200% zoom the picture and every key fit before and after entering fullscreen", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 640, height: 400 });
   await page.goto("/player");
   await videoReady(page);
   const fullscreen = button(page, /^Vollbild$/);
-  await fullscreen.click();
-  await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
-  await expect(video(page)).toBeInViewport({ ratio: 1 });
-  expect((await video(page).boundingBox())?.height).toBeGreaterThan(120);
-  for (const key of await page.getByRole("button").all()) {
-    await expect(key).toBeInViewport({ ratio: 1 });
+  for (const expanded of [false, true]) {
+    if (expanded) {
+      await fullscreen.click();
+      await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
+    }
+    await expect(video(page)).toBeInViewport({ ratio: 1 });
+    expect((await video(page).boundingBox())?.height).toBeGreaterThan(120);
+    for (const key of await page.getByRole("button").all()) {
+      await expect(key).toBeInViewport({ ratio: 1 });
+    }
+    await timeline(page).press("Shift+ArrowRight");
+    await expect(timeline(page).locator("video")).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
   }
-  await timeline(page).press("Shift+ArrowRight");
-  await expect(timeline(page).locator("video")).toBeInViewport({ ratio: 1 });
+});
+
+test("Vor still reaches a chapter just before the title changes", async ({ page }) => {
+  await page.goto("/player");
+  await videoReady(page);
+  for (const section of exampleStory.sections) {
+    if (!section.title || !section.start) continue;
+    await moveTo(page, section.start - 0.05);
+    await expect(page.getByTitle(section.title)).toBeHidden();
+    await button(page, /^Vor zu/).click();
+    await expect(video(page)).toHaveJSProperty("currentTime", section.start);
+    await expect(page.getByTitle(section.title)).toBeVisible();
+  }
+});
+
+test("Vor can step through every reading screen while paused", async ({ page }) => {
+  await page.goto("/player");
+  await videoReady(page);
+  for (const [index, section] of exampleStory.sections.entries()) {
+    if (index === 0) continue;
+    await page.getByRole("button", { name: `Vor zu Abschnitt ${index + 1}`, exact: true }).click();
+    await videoReady(page);
+    const time = await video(page).evaluate((element: HTMLVideoElement) => element.currentTime);
+    expect(time).toBeCloseTo(section.start, 5);
+  }
+  await expect(button(page, /^Vor$/)).toBeDisabled();
+  await expect(video(page)).toHaveJSProperty("paused", true);
+});
+
+test("a rejected play request offers a keyboard retry", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.goto("/player");
+  await videoReady(page);
+  await video(page).evaluate((element: HTMLVideoElement) => {
+    element.play = () => Promise.reject(new DOMException("Playback failed", "NotSupportedError"));
+  });
+  const play = button(page, /^Abspielen$/);
+  await play.press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("Die Geschichte konnte nicht geladen werden.");
+  await expect(play).toBeDisabled();
+  const retry = button(page, /^Nochmal versuchen$/);
+  await expect(retry).toBeInViewport({ ratio: 1 });
+  await retry.press("Enter");
+  await videoReady(page);
+  await expect(play).toBeFocused();
+  await play.press("Enter");
+  await expect(video(page)).toHaveJSProperty("paused", false);
 });
 
 test("playing continues across a dense mark, a drag and keyboard seeking", async ({ page }) => {
@@ -114,12 +165,9 @@ test("a stall shows a delayed indicator and playback continues when the next byt
 test("loading keeps the controls in place and a failed request can be retried by keyboard", async ({
   page,
 }) => {
-  let release!: () => void;
-  const promise = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const { release, released } = holdRequest();
   await page.route(exampleStory.videoUrl, async (route) => {
-    await promise;
+    await released;
     await route.abort();
   });
   await page.goto("/player", { waitUntil: "domcontentloaded" });
@@ -127,6 +175,8 @@ test("loading keeps the controls in place and a failed request can be retried by
   const play = button(page, /^Abspielen$/);
   await expect(play).toBeDisabled();
   await expect(button(page, /^Vor zu/)).toBeDisabled();
+  await button(page, /^Vor zu/).press("Tab");
+  await expect(button(page, /^Vorlesen und aufnehmen$/)).toBeFocused();
   const before = await play.boundingBox();
   release();
   await expect(page.getByRole("alert")).toHaveText("Die Geschichte konnte nicht geladen werden.");
@@ -138,13 +188,6 @@ test("loading keeps the controls in place and a failed request can be retried by
   expect(await play.boundingBox()).toEqual(before);
   await expect(page.getByRole("alert")).toBeHidden();
 });
-
-async function moveTo(page: Page, seconds: number) {
-  await video(page).evaluate((element: HTMLVideoElement, time) => {
-    element.currentTime = time;
-  }, seconds);
-  await videoReady(page);
-}
 
 for (const speed of [1, 0.75]) {
   test(`Zurück uses three seconds of story time at ${speed}×, including fast presses`, async ({

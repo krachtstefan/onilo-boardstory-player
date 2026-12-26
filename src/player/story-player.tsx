@@ -45,6 +45,7 @@ export function StoryPlayer({
   settingsOpen = false,
   load = "visible",
   onPlayer,
+  onPlayFail,
   title,
   children,
 }: {
@@ -64,6 +65,7 @@ export function StoryPlayer({
   load?: "visible" | "eager";
   /** Hands the player to parts of the page outside of it. Has to be stable, such as a state setter. */
   onPlayer?: (player: MediaPlayerInstance | null) => void;
+  onPlayFail?: MediaPlayerProps["onPlayFail"];
   children: ReactNode;
 }) {
   const ref = useCallback(
@@ -78,6 +80,7 @@ export function StoryPlayer({
       ref={ref}
       load={load}
       onSeeked={leaveEnd}
+      onPlayFail={onPlayFail}
       title={title}
       aria-label={title}
       keyShortcuts={playerShortcuts}

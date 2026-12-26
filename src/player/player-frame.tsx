@@ -4,8 +4,9 @@ import { t } from "@/i18n";
 import { type Story, type StoryPosition, positionAt } from "@/sections";
 import { useMediaState } from "@vidstack/react";
 import { cn } from "cn";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import type { PlaybackPolicy } from "./playback-policy";
+import { PlayerMessage } from "./player-message";
 import { StoryPlayer, StoryVideo } from "./story-player";
 
 /**
@@ -15,35 +16,60 @@ import { StoryPlayer, StoryVideo } from "./story-player";
 export function PlayerFrame({
   story,
   policy,
-  sound,
-  message,
+  listening,
   settingsOpen,
   children,
 }: {
   story: Story;
   policy: PlaybackPolicy;
-  sound?: ComponentProps<typeof StoryPlayer>["sound"];
-  message?: ReactNode;
+  listening?: {
+    sound: ComponentProps<typeof StoryPlayer>["sound"];
+    onRetry: () => void;
+  };
   settingsOpen: boolean;
   children: (position: StoryPosition, ready: boolean) => ReactNode;
 }) {
+  const [playFailed, setPlayFailed] = useState(false);
   return (
-    <div className="relative flex min-h-svh flex-col items-center pt-3.5 pb-3">
-      <header className="mx-4 mb-4 flex items-center gap-4 self-start min-[1201px]:absolute min-[1201px]:top-7.5 min-[1201px]:left-4 min-[1201px]:m-0 min-[1201px]:flex-col min-[1201px]:items-start">
+    <div
+      className={cn(
+        "relative flex min-h-svh flex-col items-center pt-3.5 pb-3",
+        listening && "h-svh [@media(max-height:540px)]:py-1.5",
+      )}
+    >
+      <header
+        className={cn(
+          "mx-4 mb-4 flex items-center gap-4 self-start min-[1201px]:absolute min-[1201px]:top-7.5 min-[1201px]:left-4 min-[1201px]:m-0 min-[1201px]:flex-col min-[1201px]:items-start",
+          // On short screens the home key shares the title row.
+          listening &&
+            "short-player:absolute short-player:top-4 short-player:right-[max(36px,50vw-380px)] short-player:z-10 short-player:m-0 short-player:[&_img]:hidden",
+        )}
+      >
         <OniloLogo />
         <HomeLink />
       </header>
       {/* As large as the window allows with the controls in view, but never too narrow for them. */}
-      <main className="w-[max(min(100vw-32px,800px),min(1120px,100vw-32px,(100svh-360px)*16/9+24px))] min-[1201px]:w-[max(800px,min(1120px,100vw-344px,(100svh-292px)*16/9+24px))]">
+      <main className="min-h-0 w-[max(min(100vw-32px,800px),min(1120px,100vw-32px,(100svh-360px)*16/9+24px))] flex-1 min-[1201px]:w-[max(800px,min(1120px,100vw-344px,(100svh-292px)*16/9+24px))]">
         <StoryPlayer
           title={story.title}
           videoUrl={story.videoUrl}
           policy={policy}
-          sound={sound}
+          sound={listening?.sound}
           settingsOpen={settingsOpen}
-          className="gap-2.5 rounded-3xl border-2 bg-card p-2.5 shadow-frame"
+          onPlayFail={
+            listening &&
+            ((error) => {
+              // A pause or a source change can interrupt an outstanding play request.
+              if (error.name !== "AbortError") setPlayFailed(true);
+            })
+          }
+          className={cn(
+            "gap-2.5 rounded-3xl border-2 bg-card p-2.5 shadow-frame",
+            listening &&
+              "max-h-full [@media(max-height:540px)]:gap-1.5 [@media(max-height:540px)]:py-1.5",
+          )}
         >
-          <StoryContent story={story} message={message}>
+          <StoryContent story={story} playFailed={playFailed} onRetry={listening?.onRetry}>
             {children}
           </StoryContent>
         </StoryPlayer>
@@ -55,21 +81,30 @@ export function PlayerFrame({
 /** The chapter title stays until the next one starts. Without one, count the sections. */
 function StoryContent({
   story,
-  message,
+  playFailed,
+  onRetry,
   children,
 }: {
   story: Story;
-  message: ReactNode;
+  playFailed: boolean;
+  onRetry: (() => void) | undefined;
   children: (position: StoryPosition, ready: boolean) => ReactNode;
 }) {
   const currentTime = useMediaState("currentTime");
   const duration = useMediaState("duration");
   const canPlay = useMediaState("canPlay");
   const error = useMediaState("error");
+  const status = error || playFailed ? "failed" : canPlay ? "ready" : "loading";
   const position = positionAt(story.sections, currentTime, duration);
   return (
     <>
-      <div className="flex min-h-11 items-center justify-between gap-6 px-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0">
+      <div
+        className={cn(
+          "flex min-h-11 shrink-0 items-center justify-between gap-6 px-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-0",
+          onRetry &&
+            "short-player:min-h-14 short-player:pr-40 group-data-fullscreen/player:short-player:pr-3",
+        )}
+      >
         <h1 title={story.title} className="max-w-full truncate type-title text-primary">
           {story.title}
         </h1>
@@ -86,9 +121,17 @@ function StoryContent({
           </p>
         )}
       </div>
-      <StoryVideo className="rounded-xl">{message}</StoryVideo>
-      <div className="@container rounded-xl bg-background px-3 pt-1.5 pb-2.5">
-        {children(position, canPlay && !error)}
+      {/* WebKit otherwise sizes the video before flex shrinks its frame, clipping the picture. */}
+      <StoryVideo className="min-h-0 rounded-xl [&_video]:absolute [&_video]:inset-0">
+        {onRetry && <PlayerMessage status={status} onRetry={onRetry} />}
+      </StoryVideo>
+      <div
+        className={cn(
+          "@container shrink-0 rounded-xl bg-background px-3 pt-1.5 pb-2.5",
+          onRetry && "[@media(max-height:540px)]:py-1",
+        )}
+      >
+        {children(position, status === "ready")}
       </div>
     </>
   );

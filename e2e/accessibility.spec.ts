@@ -27,6 +27,16 @@ const sizes = [
 const states: PageCase[] = [
   ...pages,
   {
+    name: "fullscreen player",
+    path: "/player",
+    ready: async (page) => {
+      await videoReady(page);
+      const fullscreen = page.getByRole("button", { name: "Vollbild", exact: true });
+      await fullscreen.click();
+      await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
+    },
+  },
+  {
     name: "player with volume and slower speed selected",
     path: "/player",
     ready: async (page) => {

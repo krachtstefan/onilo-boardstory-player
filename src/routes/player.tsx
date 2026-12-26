@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { t } from "../i18n";
 import { MainAction } from "../player/main-action";
 import { PlayerControls, PlayerFrame } from "../player/player-frame";
-import { PlayerMessage } from "../player/player-message";
 import { SoundKeys } from "../player/sound-keys";
 import { StoryTimeline } from "../player/story-timeline";
 import { TransportKeys } from "../player/transport-keys";
@@ -30,17 +29,15 @@ function Player() {
   return (
     <PlayerFrame
       key={retries}
-      message={
-        <PlayerMessage
-          onRetry={() => {
-            setSettingsOpen(false);
-            setRetries(retries + 1);
-          }}
-        />
-      }
+      listening={{
+        sound,
+        onRetry: () => {
+          setSettingsOpen(false);
+          setRetries(retries + 1);
+        },
+      }}
       story={{ title, videoUrl: videoUrl ?? "", sections }}
       policy={{ phase: "listening", speed }}
-      sound={sound}
       settingsOpen={settingsOpen}
     >
       {(position, ready) => (

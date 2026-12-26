@@ -6,14 +6,18 @@ import { LoaderCircleIcon, RotateCcwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 /** Keep the same video area and controls through loading and recovery. */
-export function PlayerMessage({ onRetry }: { onRetry: () => void }) {
-  const error = useMediaState("error");
-  const ready = useMediaState("canPlay");
+export function PlayerMessage({
+  status,
+  onRetry,
+}: {
+  status: "loading" | "ready" | "failed";
+  onRetry: () => void;
+}) {
   const waiting = useMediaState("waiting");
-  if (ready && !error) return waiting ? <Buffering /> : null;
+  if (status === "ready") return waiting ? <Buffering /> : null;
   return (
     <div className="absolute inset-0 grid place-content-center justify-items-center gap-4 bg-accent-strong px-3 text-center type-action">
-      {error ? (
+      {status === "failed" ? (
         <>
           <p role="alert">{t("player.loadFailed")}</p>
           <button

@@ -2,6 +2,8 @@
 @import "@fontsource-variable/nunito/wght.css";
 @import "@fontsource-variable/nunito/wght-italic.css";
 
+@custom-variant short-player (@media (max-height: 540px) and (max-width: 1200px));
+
 /*
  * Shared design tokens. Components use the semantic names, never raw hex values.
  * docs/design.md lists where each colour comes from and its measured contrast.

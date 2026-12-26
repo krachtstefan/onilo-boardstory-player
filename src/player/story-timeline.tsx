@@ -28,6 +28,8 @@ const percent = (time: number, duration: number) => `${share(time, duration)}%`;
 /** Pixels a mouse may move while its button is down before a click becomes a drag. */
 const CLICK_TOLERANCE = 3;
 
+type Preview = "hidden" | "pointer" | { keyboardIndex: number };
+
 /**
  * For what the timeline shows under the pointer. It changes on a press, before the event reaches
  * React, and React ignores an event whose target is gone.
@@ -88,8 +90,9 @@ export function StoryTimeline({
   /** Where the button went down, as long as it can still become a click. */
   const pressedAt = useRef<number>(undefined);
   // The preview streams a second copy of the video, so it only mounts once someone needs it.
-  const [preview, setPreview] = useState<"hidden" | "pointer" | number>("hidden");
-  const selected = typeof preview === "number" ? sections[preview] : undefined;
+  const [preview, setPreview] = useState<Preview>("hidden");
+  const keyboardIndex = typeof preview === "object" ? preview.keyboardIndex : undefined;
+  const selected = keyboardIndex === undefined ? undefined : sections[keyboardIndex];
   const previewKey = useRef<string | null>(null);
   useEffect(() => {
     if (preview === "hidden") return undefined;
@@ -100,18 +103,22 @@ export function StoryTimeline({
     return () => window.removeEventListener("keydown", dismissOnEscape);
   }, [preview]);
 
+  function pointAt(section: Section) {
+    slider.current?.$state.pointerValue.set(share(section.start, duration));
+  }
+
   // Capture before Vidstack: it seeks on keyup, even if Shift was released first.
   function previewSection(event: ReactKeyboardEvent) {
     if (disabled || compact || !duration || !sections.length) return;
     const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (event.shiftKey && direction) {
       previewKey.current = event.key;
-      const from = typeof preview === "number" ? preview : position.index;
+      const from = keyboardIndex ?? position.index;
       const index = Math.max(0, Math.min(sections.length - 1, from + direction));
       const section = sections[index];
       if (section) {
-        setPreview(index);
-        slider.current?.$state.pointerValue.set(share(section.start, duration));
+        setPreview({ keyboardIndex: index });
+        pointAt(section);
       }
     } else if (selected && event.key === "Enter") {
       remote.seek(selected.start);
@@ -140,7 +147,7 @@ export function StoryTimeline({
       return;
     }
     const section = sectionAt(event);
-    if (section) slider.current?.$state.pointerValue.set(share(section.start, duration));
+    if (section) pointAt(section);
   }
 
   return (

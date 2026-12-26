@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
-import { animationsDone, videoReady } from "./pages";
+import { animationsDone, holdRequest, moveTo, video, videoReady } from "./pages";
 
 const editor = {
   name: "editor",
@@ -120,17 +120,8 @@ const middles = (elements: readonly Locator[]) =>
 
 const rows = async (elements: readonly Locator[]) => new Set(await middles(elements)).size;
 
-/** The timeline's preview has a video too. */
-const video = (page: Page) => page.locator("video").first();
 const time = (page: Page) =>
   video(page).evaluate((element: HTMLVideoElement) => element.currentTime);
-
-async function moveTo(page: Page, seconds: number) {
-  await video(page).evaluate((element: HTMLVideoElement, to) => {
-    element.currentTime = to;
-  }, seconds);
-  await videoReady(page);
-}
 
 const addButton = (page: Page) => page.getByRole("button", { name: "Neuer Abschnitt" });
 const sectionRows = (page: Page) =>
@@ -442,10 +433,7 @@ test("the editor shows everything about the video without scrolling", async ({ p
 });
 
 test("nothing in the editor moves when the video has loaded", async ({ page }) => {
-  let release!: () => void;
-  const released = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const { release, released } = holdRequest();
   await page.route(exampleStory.videoUrl, async (route) => {
     await released;
     await route.fallback();
@@ -470,12 +458,13 @@ test("nothing in the editor moves when the video has loaded", async ({ page }) =
 test("N adds one section while it is held, and only types in a title", async ({ page }) => {
   await page.goto("/editor");
   await videoReady(page);
-  await expect(sectionRows(page)).toHaveCount(80);
+  const count = exampleStory.sections.length;
+  await expect(sectionRows(page)).toHaveCount(count);
   await video(page).click();
   await moveTo(page, 38);
   await expect(addButton(page)).toBeEnabled();
   await page.keyboard.down("n");
-  await expect(sectionRows(page)).toHaveCount(81);
+  await expect(sectionRows(page)).toHaveCount(count + 1);
   // The place is taken now. The press still shows until the key is up.
   await expect(addButton(page)).toBeDisabled();
   await expect(addButton(page)).toHaveAttribute("data-pressed");
@@ -488,13 +477,13 @@ test("N adds one section while it is held, and only types in a title", async ({ 
   await page.keyboard.down("n");
   await page.keyboard.up("n");
   await expect(addButton(page)).not.toHaveAttribute("data-pressed");
-  await expect(sectionRows(page)).toHaveCount(81);
+  await expect(sectionRows(page)).toHaveCount(count + 1);
 
   const title = page.getByRole("textbox", { name: "Titel von Abschnitt 2", exact: true });
   await title.click();
   await page.keyboard.type("nNn");
   await expect(title).toHaveValue("nNn");
-  await expect(sectionRows(page)).toHaveCount(81);
+  await expect(sectionRows(page)).toHaveCount(count + 1);
 });
 
 test("overlapping shortcuts for one step release only after both keys come up", async ({

@@ -38,11 +38,18 @@ describe("Zurück", () => {
 });
 
 describe("Vor", () => {
-  test("moves on even when a seek lands just before its target", () => {
-    expect(at(9.5).next?.start).toBe(10);
-    expect(at(9.96).next).toEqual({ start: 20, number: 3 });
-    expect(at(9.96).index).toBe(1);
-    expect(at(9.96).chapter.title).toBe("Bald geht es los");
+  test("keeps the upcoming section available right up to its cue", () => {
+    expect(at(9.96).next).toEqual({ start: 10, number: 2 });
+    expect(at(9.96).index).toBe(0);
+    expect(at(9.96).chapter.title).toBeUndefined();
+    expect(at(10).next).toEqual({ start: 20, number: 3 });
+    expect(at(10).chapter.title).toBe("Bald geht es los");
+  });
+
+  test("moves on when Chrome reports a seek to 133.17 two microseconds short", () => {
+    const cues = [{ start: 0 }, { start: 133.17 }, { start: 134.74 }];
+    expect(positionAt(cues, 133.169998, 150).next?.start).toBe(134.74);
+    expect(positionAt(cues, 133.169, 150).next?.start).toBe(133.17);
   });
 
   test("ends in the last section", () => {

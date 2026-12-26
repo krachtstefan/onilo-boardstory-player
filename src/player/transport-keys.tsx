@@ -25,7 +25,11 @@ export function TransportKeys({
   const player = useMediaPlayer();
   const paused = useMediaState("paused");
   const ended = useMediaState("ended");
-  const PlayKey = ended ? RotateCcwIcon : paused ? PlayIcon : PauseIcon;
+  const action = ended
+    ? { icon: <RotateCcwIcon />, label: t("player.retry") }
+    : paused
+      ? { icon: <PlayIcon className="fill-current" />, label: t("player.play") }
+      : { icon: <PauseIcon className="fill-current" />, label: t("player.pause") };
   const { previous, next, sections } = position;
   const explanation = sections.length === 0 ? t("player.noSections") : undefined;
   function jump(direction: "previous" | "next") {
@@ -52,8 +56,7 @@ export function TransportKeys({
         tone="primary"
         ref={play}
         disabled={disabled}
-        icon={<PlayKey className={ended ? undefined : "fill-current"} />}
-        label={ended ? t("player.retry") : paused ? t("player.play") : t("player.pause")}
+        {...action}
         onClick={() => remote.togglePaused()}
       />
       <PlayerKey

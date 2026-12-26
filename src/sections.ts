@@ -5,8 +5,8 @@ export type Story = { title: string; videoUrl: string; sections: readonly Sectio
 
 /** Seconds into a section after which "Zurück" repeats it instead of going one further back. */
 const REPEAT_AFTER = 3;
-/** A seek can land a frame before its target. Without this, "Vor" would get stuck there. */
-const TOLERANCE = 0.1;
+/** Chrome reports the example's seek to 133.17 as 133.169998. Allow only that rounding error. */
+const SEEK_ROUNDING = 0.000002;
 
 /** One snapshot for the heading, timeline and jump buttons. Untitled sections inherit the last title. */
 export function positionAt(sections: readonly Section[], time: number, duration: number) {
@@ -14,7 +14,7 @@ export function positionAt(sections: readonly Section[], time: number, duration:
   let first: Section | undefined;
   let end = duration;
   for (const [i, section] of sections.entries()) {
-    if (section.start <= time + TOLERANCE) {
+    if (section.start <= time + SEEK_ROUNDING) {
       index = i;
       if (section.title) first = section;
     } else if (section.title) {

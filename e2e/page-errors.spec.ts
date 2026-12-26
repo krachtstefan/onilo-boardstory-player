@@ -30,19 +30,20 @@ test("the example can be edited and opened in the player without page errors", a
   const marks = page
     .getByRole("slider", { name: "Zeitleiste" })
     .locator("[data-slot=section-mark]");
-  await expect(rows).toHaveCount(80);
+  const count = exampleStory.sections.length;
+  await expect(rows).toHaveCount(count);
   // The first section starts at the beginning of the timeline and needs no mark.
-  await expect(marks).toHaveCount(79);
+  await expect(marks).toHaveCount(count - 1);
 
   await page.getByRole("button", { name: "Abschnitt 2 entfernen" }).click();
-  await expect(rows).toHaveCount(79);
-  await expect(marks).toHaveCount(78);
+  await expect(rows).toHaveCount(count - 1);
+  await expect(marks).toHaveCount(count - 2);
 
   await page.getByRole("button", { name: "Zu Abschnitt 5 springen" }).click();
   for (const _ of Array(20).keys()) await page.getByRole("button", { name: "Bild vor" }).click();
   await add.click();
-  await expect(rows).toHaveCount(80);
-  await expect(marks).toHaveCount(79);
+  await expect(rows).toHaveCount(count);
+  await expect(marks).toHaveCount(count - 1);
 
   const title = page.getByRole("textbox", { name: "Titel der Boardstory" });
   await title.fill("Unser Klima");
@@ -60,7 +61,7 @@ test("the example can be edited and opened in the player without page errors", a
   const reset = page.getByRole("button", { name: "Beispiel zurücksetzen" });
   await reset.click();
   await page.getByRole("dialog").getByRole("button", { name: "Zurücksetzen" }).click();
-  await expect(rows).toHaveCount(80);
+  await expect(rows).toHaveCount(count);
   await expect(title).toHaveValue(exampleStory.title);
   await expect(reset).toBeEnabled();
   await expect(reset).toBeFocused();

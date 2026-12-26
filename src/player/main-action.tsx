@@ -1,4 +1,5 @@
 import { raised } from "@/components/ui/raised";
+import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import type { Ref } from "react";
@@ -46,11 +47,11 @@ export function MainAction({
 }) {
   const { tone, icon } = actions[action];
   return (
-    <button
+    <Button
       ref={ref}
       type="button"
-      disabled={disabled}
-      data-disabled={disabled || undefined}
+      focusableWhenDisabled
+      disabled={disabled ?? false}
       onClick={onClick}
       className="group/raised flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none @max-[745px]/listening:w-33 @max-[745px]/listening:text-base/5 @max-[745px]/listening:whitespace-normal"
     >
@@ -64,6 +65,6 @@ export function MainAction({
         {icon}
       </span>
       {label}
-    </button>
+    </Button>
   );
 }

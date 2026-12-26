@@ -98,7 +98,7 @@ test("the controls above the player share one line and never change places", asy
   ] as const) {
     await test.step(`${width} × ${height}`, async () => {
       await page.setViewportSize({ width, height });
-      await pickStory(page, "Der Mond macht Pause (Beispiel)");
+      await pickStory(page, `${exampleStory.title} (Beispiel)`);
       await expect(resetOrDelete).toHaveText("Zurücksetzen");
       const before = await boxes();
       expect(new Set(before.map((box) => box && `${box.y} ${box.height}`)).size).toBe(1);
@@ -124,7 +124,7 @@ test("the controls above the player share one line and never change places", asy
 test("the control for the story has one width per window, whatever title it shows", async ({
   page,
 }) => {
-  const example = "Der Mond macht Pause (Beispiel)";
+  const example = `${exampleStory.title} (Beispiel)`;
   const short = "Ole";
   const long = "Der kleine Drache und die lange Reise zum Regenbogen am Meer, ".padEnd(100, "wo ");
   await page.goto("/editor");

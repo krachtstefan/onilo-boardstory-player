@@ -67,7 +67,7 @@ export const submissions: Submission[] = [
     student: "Leni",
     avatar: "rabbit",
     story: moon,
-    passageLabel: "Abschnitte 46–80",
+    passageLabel: "1:38–2:54",
     passage: { start: 98, end: 174, speed: 1 },
     levels: voiceLevels,
     recordedAt: "2026-12-17T10:42",

@@ -15,13 +15,14 @@ import {
   upload,
 } from "./test/editor";
 import { deleteStory, exampleId, openStory } from "./story-library";
+import { exampleStory } from "./example-story";
 import { fillDisk } from "./test/fill-disk";
 import { whileHeld } from "./test/hold-store";
 import { databaseName, loseVideos } from "./test/lose-videos";
 import { objectUrls } from "./test/object-urls";
 import { visit } from "./test/visit";
 
-const exampleTitle = "Der Mond macht Pause";
+const exampleTitle = exampleStory.title;
 
 const example = `${exampleTitle} (Beispiel)`;
 

@@ -12,6 +12,7 @@ import {
   upload,
 } from "./test/editor";
 import { editSections, resetExample } from "./story-library";
+import { exampleStory } from "./example-story";
 import { fillDisk } from "./test/fill-disk";
 import { visit } from "./test/visit";
 
@@ -878,7 +879,7 @@ describe("when the video doesn't load", () => {
     expect(screen.queryByText("Das Video wird geladen …")).toBeNull();
     fireEvent.click(addButton());
     expect(screen.queryByText(/kann kein neuer Abschnitt/)).toBeNull();
-    expect(await stored()).toHaveLength(80);
+    expect(await stored()).toHaveLength(exampleStory.sections.length);
   });
 
   test("an uploaded story's message doesn't blame the connection", async () => {
@@ -941,7 +942,7 @@ describe("removing all sections", () => {
 });
 
 describe("the example", () => {
-  const original = "Der Mond macht Pause";
+  const original = exampleStory.title;
 
   test("can be renamed, and the list still says that it's the example", async () => {
     await visit("/editor");
@@ -969,7 +970,7 @@ describe("the example", () => {
     await screen.findByText("Beispiel zurückgesetzt.");
     await waitFor(async () => expect(await openStoryTitle()).toBe(`${original} (Beispiel)`));
     expect((await storyTitle()).value).toBe(original);
-    expect(rows()).toHaveLength(80);
+    expect(rows()).toHaveLength(exampleStory.sections.length);
     const button = await resetButton();
     await waitFor(() => expect(document.activeElement).toBe(button));
   });
@@ -983,7 +984,7 @@ describe("the example", () => {
     await screen.findByText("Beispiel zurückgesetzt.");
     await waitFor(async () => expect((await storyTitle()).value).toBe(original));
     expect(screen.queryByText("Geben Sie einen Titel ein.")).toBeNull();
-    expect(rows()).toHaveLength(80);
+    expect(rows()).toHaveLength(exampleStory.sections.length);
   });
 
   test.each([
