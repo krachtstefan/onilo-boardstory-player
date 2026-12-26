@@ -167,6 +167,7 @@ const textButtonTones = [
   { tone: "default", label: "Abbrechen" },
   { tone: "primary", label: "Weiter" },
   { tone: "submit", label: "Abgeben" },
+  { tone: "destructive", label: "Löschen" },
 ] as const;
 
 /** What children see around a recording. */

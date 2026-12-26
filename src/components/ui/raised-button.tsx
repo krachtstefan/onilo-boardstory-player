@@ -24,8 +24,8 @@ export function RaisedButton({
         className={cn(
           raised({ tone }),
           "gap-2 px-4",
-          // Words are easier to read in black. Icons keep the color of the key.
-          tone !== "primary" && "text-foreground [&_svg]:text-primary",
+          // Words are easier to read in black, except for red ones that warn. Icons keep the color of the key.
+          tone !== "primary" && tone !== "destructive" && "text-foreground [&_svg]:text-primary",
         )}
       >
         {children}

@@ -184,7 +184,7 @@ A story without sections has no screen here. “Zurück” and “Vor” are dis
 - **The headphone hint appears at “Ton aus”.** It was in “Mehr” first, but children turn the sound on with the button. It shows once per recording, disappears after five seconds and never takes the focus.
 - **The recording status says when the microphone is silent.** “Ich höre dich nicht” replaces “Du nimmst auf”. It reacts to a muted microphone, not to a child who pauses.
 - **An interrupted recording isn't lost.** The child can listen to the part before the interruption and submit it.
-- **“Löschen” asks first, “Nochmal” doesn't.** The old recording stays until the new one is at least one second long.
+- **“Löschen” asks first, “Nochmal” doesn't.** The old recording stays until the new one is at least one second long. The questions before deleting and before leaving have the children's raised buttons, like the submit dialog. Teachers keep their flat ones in the same dialog.
 
 ## Vidstack 1.15.7
 

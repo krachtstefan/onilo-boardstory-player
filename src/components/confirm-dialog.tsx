@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { RaisedButton } from "@/components/ui/raised-button";
 import { t } from "@/i18n";
 import type { ComponentProps } from "react";
 
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   onConfirm,
   finalFocus,
   container,
+  raised = false,
 }: {
   open: boolean;
   onCancel: () => void;
@@ -33,6 +35,8 @@ export function ConfirmDialog({
   /** Safari doesn't focus a clicked button, so the dialog can't find its way back alone. */
   finalFocus: ComponentProps<typeof DialogContent>["finalFocus"];
   container?: ComponentProps<typeof DialogContent>["container"];
+  /** The children's big keys instead of the teachers' buttons. */
+  raised?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
@@ -44,10 +48,21 @@ export function ConfirmDialog({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription className="wrap-anywhere">{description}</DialogDescription>
         <div className="mt-1 flex flex-wrap justify-end gap-3">
-          <DialogClose render={<Button variant="outline">{cancel}</Button>} />
-          <Button variant="destructive" onClick={onConfirm}>
-            {action}
-          </Button>
+          {raised ? (
+            <>
+              <DialogClose render={<RaisedButton>{cancel}</RaisedButton>} />
+              <RaisedButton tone="destructive" onClick={onConfirm}>
+                {action}
+              </RaisedButton>
+            </>
+          ) : (
+            <>
+              <DialogClose render={<Button variant="outline">{cancel}</Button>} />
+              <Button variant="destructive" onClick={onConfirm}>
+                {action}
+              </Button>
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>

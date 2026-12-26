@@ -336,6 +336,7 @@ function StudentConsole({
         onSubmit={(student) => take && void submit(take, student)}
       />
       <ConfirmDialog
+        raised
         container={player?.el}
         finalFocus={() => deleteKey.current ?? mainAction.current}
         open={dialog === "delete" && take !== null && !leaving.asks}
@@ -349,6 +350,7 @@ function StudentConsole({
         }}
       />
       <ConfirmDialog
+        raised
         container={player?.el}
         finalFocus={() => submitKey.current ?? mainAction.current}
         open={leaving.asks}
