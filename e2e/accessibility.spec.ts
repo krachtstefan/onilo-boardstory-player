@@ -130,6 +130,14 @@ const states: PageCase[] = [
       await expect(page.getByRole("dialog", { name: title })).toBeVisible();
     },
   })),
+  {
+    name: "player waiting for the microphone",
+    path: "/",
+    ready: async (page) => {
+      await startTake(page, { waits: true });
+      await expect(page.getByRole("button", { name: "Abbrechen" })).toBeVisible();
+    },
+  },
   { name: "player recording", path: "/", ready: (page) => record(page) },
   {
     name: "player recording with the hint about headphones",
@@ -159,6 +167,15 @@ const states: PageCase[] = [
     },
   },
   { name: "player reviewing a take", path: "/", ready: (page) => review(page) },
+  {
+    name: "player reviewing a take with “Mehr” open",
+    path: "/",
+    ready: async (page) => {
+      await review(page);
+      await page.getByRole("button", { name: /^Mehr/ }).click();
+      await expect(page.getByRole("slider", { name: "Lautstärke" })).toBeVisible();
+    },
+  },
   {
     name: "player reviewing a take that was interrupted",
     path: "/",

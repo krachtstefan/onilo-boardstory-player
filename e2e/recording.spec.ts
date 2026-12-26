@@ -37,7 +37,9 @@ async function record(page: Page, start: number, seconds = 1.5) {
   await moveTo(page, start);
   await button(page, "Vorlesen und aufnehmen").click();
   await expect(page.getByRole("timer")).toBeVisible();
-  await expect.poll(() => storyTime(page)).toBeGreaterThan(start + seconds);
+  await expect
+    .poll(() => storyTime(page), { timeout: (seconds + 5) * 1000 })
+    .toBeGreaterThan(start + seconds);
 }
 
 async function recordAndStop(page: Page, start: number, seconds?: number) {
@@ -254,27 +256,30 @@ test("a lost microphone ends the take and keeps it", async ({ page }) => {
   await expect(button(page, "Abgeben")).toBeVisible();
 });
 
-test("a take only starts once the story moves", async ({ page }) => {
+test("a take waits for a part of the story that hasn't loaded", async ({ page }) => {
   await provideMicrophone(page);
   const release = await limitStory(page);
   await page.goto("/player", { waitUntil: "domcontentloaded" });
   await videoReady(page);
+  await video(page).evaluate((element: HTMLVideoElement) => {
+    element.currentTime = 60;
+  });
   await button(page, "Vorlesen und aufnehmen").click();
-  // Chrome already calls the video playing, but its clock stands still.
-  await expect(video(page)).toHaveJSProperty("paused", false);
-  await page.waitForTimeout(1000);
-  expect(await storyTime(page)).toBe(0);
   await expect(button(page, "Abbrechen")).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.testMicrophone.live())).toBe(1);
+  await expect(video(page)).toHaveJSProperty("paused", true);
   await expect(page.getByText("Du nimmst auf")).toBeHidden();
   release();
   await expect(page.getByRole("timer")).toBeVisible();
-  await expect.poll(() => storyTime(page)).toBeGreaterThan(2);
+  await expect.poll(() => storyTime(page)).toBeGreaterThan(62);
   await button(page, "Aufnahme stoppen").click();
   await button(page, "Abgeben").click();
   await submitAs(page, "Hase", "Leni");
   const [submission] = await submitted(page);
   if (!submission) throw new Error("There is no submission");
-  expect(Math.abs(submission.seconds - submission.end)).toBeLessThan(0.3);
+  expect(submission.start).toBe(60);
+  expect(Math.abs(submission.seconds - (submission.end - 60))).toBeLessThan(0.3);
 });
 
 test("a story that stops loading ends the take and keeps it", async ({ page }) => {

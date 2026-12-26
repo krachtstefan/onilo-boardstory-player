@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
-import { SendHorizontalIcon, Trash2Icon } from "lucide-react";
+import { Trash2Icon } from "lucide-react";
 import type { Ref } from "react";
-import { FilledMicIcon } from "./icons";
+import { FilledMicIcon, FilledSendIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
 
 /** What a student can do with a finished recording: delete it, read again or submit it. */
@@ -36,7 +36,7 @@ export function ReviewKeys({
         ref={submitKey}
         tone="submit"
         aria-haspopup="dialog"
-        icon={<SendHorizontalIcon className="fill-current stroke-none" />}
+        icon={<FilledSendIcon />}
         label={t("player.submit")}
         onClick={onSubmit}
       />

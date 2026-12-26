@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { RaisedButton } from "@/components/ui/raised-button";
 import { t } from "@/i18n";
-import { SendHorizontalIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { FilledSendIcon } from "./icons";
 import type { Student } from "./student-memory";
 
 const LONGEST_NAME = 40;
@@ -81,26 +82,29 @@ function KnownStudent({
   return (
     <>
       <Header>{t("submission.known", { name: student.name })}</Header>
-      <div className="flex min-h-0 flex-col items-center gap-3 overflow-auto px-6 py-5">
-        <StudentAvatar animal={student.animal} className="size-26 [&_svg]:size-15" />
-        <p className="max-w-full text-center type-dialog-title wrap-anywhere">{student.name}</p>
-        <NotSaved failed={failed} />
+      {/* Includes the buttons, because the keyboard only scrolls around something with the focus. */}
+      <div className="min-h-0 overflow-auto">
+        <div className="flex flex-col items-center gap-3 px-6 py-5">
+          <StudentAvatar animal={student.animal} className="size-26 [&_svg]:size-15" />
+          <p className="max-w-full text-center type-dialog-title wrap-anywhere">{student.name}</p>
+          <NotSaved failed={failed} />
+        </div>
+        <Footer>
+          <RaisedButton disabled={saving} onClick={onSomeoneElse}>
+            {t("submission.no")}
+          </RaisedButton>
+          <RaisedButton
+            data-first
+            tone="submit"
+            disabled={saving}
+            focusableWhenDisabled
+            onClick={() => onSubmit(student)}
+          >
+            <FilledSendIcon className="size-5" />
+            {t("submission.yes")}
+          </RaisedButton>
+        </Footer>
       </div>
-      <Footer>
-        <RaisedButton disabled={saving} onClick={onSomeoneElse}>
-          {t("submission.no")}
-        </RaisedButton>
-        <RaisedButton
-          data-first
-          tone="submit"
-          disabled={saving}
-          focusableWhenDisabled
-          onClick={() => onSubmit(student)}
-        >
-          <SendIcon />
-          {t("submission.yes")}
-        </RaisedButton>
-      </Footer>
     </>
   );
 }
@@ -211,7 +215,7 @@ function StudentForm({
       <Footer>
         <DialogClose disabled={saving} render={<RaisedButton>{t("dialog.cancel")}</RaisedButton>} />
         <RaisedButton type="submit" form={id} tone="submit" disabled={saving} focusableWhenDisabled>
-          <SendIcon />
+          <FilledSendIcon className="size-5" />
           {t("player.submit")}
         </RaisedButton>
       </Footer>
@@ -237,7 +241,7 @@ function Header({ children }: { children: ReactNode }) {
 
 function Footer({ children }: { children: ReactNode }) {
   return (
-    <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-divider px-6 pt-4 pb-5 [@media(max-height:480px)]:pt-2 [@media(max-height:480px)]:pb-3">
+    <footer className="sticky bottom-0 flex shrink-0 bg-card flex-wrap justify-end gap-3 border-t border-divider px-6 pt-4 pb-5 [@media(max-height:480px)]:pt-2 [@media(max-height:480px)]:pb-3">
       {children}
     </footer>
   );
@@ -245,8 +249,4 @@ function Footer({ children }: { children: ReactNode }) {
 
 function NotSaved({ failed }: { failed: boolean }) {
   return <FieldError className="mt-4">{failed && t("submission.notSaved")}</FieldError>;
-}
-
-function SendIcon() {
-  return <SendHorizontalIcon aria-hidden="true" className="size-5 fill-current stroke-none" />;
 }

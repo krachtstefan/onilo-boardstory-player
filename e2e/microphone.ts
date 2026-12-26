@@ -6,6 +6,8 @@ type Microphone = {
   permission?: PermissionState;
   /** The name of the error the browser refuses with. */
   refusal?: string;
+  /** The browser never answers. */
+  waits?: boolean;
   /** How loud the voice is, from 0 for a muted microphone to 1. */
   volume?: number;
 };
@@ -42,6 +44,7 @@ export async function provideMicrophone(page: Page, options: Microphone = {}) {
         onchange: null,
       });
     navigator.mediaDevices.getUserMedia = async () => {
+      if (microphone.waits) await new Promise(() => {});
       if (microphone.refusal) throw new DOMException("No microphone", microphone.refusal);
       microphone.permission = "granted";
       const context = new AudioContext();
