@@ -29,7 +29,7 @@ export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, pass
     video.playbackRate = passage.speed * (1 + nudge);
   }
 
-  function follow() {
+  function synchronize(seek: boolean) {
     const target = elapsedAt(passage, video.currentTime);
     // The voice can be a moment shorter than its passage.
     const isOver = voice.ended && target > voice.currentTime - TOLERANCE;
@@ -43,8 +43,8 @@ export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, pass
     if (isOver || video.seeking) return;
     const ahead = voice.currentTime - target;
     const distance = Math.abs(ahead);
-    if (voice.paused ? distance > TOLERANCE : distance > FAR) {
-      if (voice.paused || performance.now() - jumped >= JUMP_EVERY) {
+    if (seek ? distance > TOLERANCE : plays && distance > FAR) {
+      if (seek || performance.now() - jumped >= JUMP_EVERY) {
         voice.currentTime = target;
         jumped = performance.now();
       }
@@ -56,12 +56,15 @@ export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, pass
   }
 
   const listeners = new AbortController();
-  for (const type of ["playing", "pause", "seeking", "seeked", "waiting"]) {
+  const follow = () => synchronize(false);
+  const align = () => synchronize(true);
+  for (const type of ["playing", "pause", "seeking", "waiting"]) {
     video.addEventListener(type, follow, { signal: listeners.signal });
   }
+  video.addEventListener("seeked", align, { signal: listeners.signal });
   // Events can be missing or late, for example after a stall in Safari.
   const timer = setInterval(follow, CHECK_EVERY);
-  follow();
+  align();
   return () => {
     clearInterval(timer);
     listeners.abort();

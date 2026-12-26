@@ -95,14 +95,21 @@ test("a voice that is more than half a second off jumps, and then has a second t
   expect(voice.currentTime).toBeCloseTo(4);
 });
 
-test("while the video loads, the voice waits", async () => {
+test("buffering preserves the next word, then the video lets the voice catch up", async () => {
   await video.play();
+  media.playTo(video, 13);
+  media.playTo(voice, 3.8);
+  await wait(100);
   const loading = vi.spyOn(video, "readyState", "get").mockReturnValue(2);
   video.dispatchEvent(new Event("waiting"));
+  await wait(1000);
   expect(voice.paused).toBe(true);
+  expect(voice.currentTime).toBe(3.8);
   loading.mockRestore();
   await wait(100);
   expect(voice.paused).toBe(false);
+  expect(voice.currentTime).toBe(3.8);
+  expect(video.playbackRate).toBeCloseTo(0.6);
 });
 
 test("a voice that ends a little before the video doesn't start again", async () => {
