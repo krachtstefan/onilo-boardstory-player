@@ -97,6 +97,7 @@ const nothing = () => undefined;
 const mainActions = [
   { action: "record", label: "Vorlesen und aufnehmen" },
   { action: "cancel", label: "Abbrechen" },
+  { action: "wait", label: "Abbrechen" },
   { action: "stop", label: "Aufnahme stoppen" },
   { action: "play", label: "Aufnahme anhören" },
   { action: "pause", label: "Pause" },
@@ -157,6 +158,9 @@ function PlayerKeyStates() {
               <MainAction action={action} label={label} onClick={nothing} />
             </Sample>
           ))}
+          <Sample label="wait, mit Countdown">
+            <MainAction action="wait" count={3} label="Abbrechen" onClick={nothing} />
+          </Sample>
         </Samples>
       </Section>
     </>

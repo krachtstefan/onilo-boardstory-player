@@ -1,6 +1,6 @@
 # Recording in `/player`
 
-Open “Geschichte ansehen” on the [starting page](screenshots/player/home.jpg) and go to the text you want to read. Press “Vorlesen und aufnehmen”. The recording starts there, without a countdown. In the last second of the story it starts from the beginning.
+Open “Geschichte ansehen” on the [starting page](screenshots/player/home.jpg) and go to the text you want to read. Press “Vorlesen und aufnehmen”. After a [countdown](#countdown), the recording starts there. In the last second of the story it starts from the beginning.
 
 ![While recording, the voice level and 0:07 take the place of the three playback keys, next to a red stop button](screenshots/recording/recording.jpg)
 
@@ -16,11 +16,17 @@ If Chrome is going to ask, the player explains that first. “Weiter” opens th
 
 ### Waiting for the microphone
 
-Take as long as you need to answer the browser's question. Once the microphone opens, the player has five seconds to start the recording. “Abbrechen” stops waiting.
+Take as long as you need to answer the browser's question. Once the microphone opens, the player has five seconds to start the recording, not counting the countdown. “Abbrechen” stops waiting.
 
 The story stays paused until the microphone sends sound. A wireless headset can take a few seconds. If nothing arrives in time, the player says that the microphone isn't working. If sound arrives but the recorder or the picture takes too long to start, the player turns off the microphone and says “Die Aufnahme hat nicht geklappt.”
 
-![The round button says Abbrechen and the playback keys are disabled](screenshots/recording/waiting.jpg)
+![The round button shows a loading circle above Abbrechen, and the playback keys are disabled](screenshots/recording/waiting.jpg)
+
+### Countdown
+
+Once the microphone sends sound, the round button counts 3, 2, 1. The story stands still, so the child can look at the first words. Then the story and the recording start together. Nothing said during the countdown is recorded. “Abbrechen” stops it, and switching tabs does too. “Nochmal” counts down again.
+
+![The round button shows a 3 above Abbrechen, and the story stands still](screenshots/recording/countdown.jpg)
 
 ### Blocked microphone
 

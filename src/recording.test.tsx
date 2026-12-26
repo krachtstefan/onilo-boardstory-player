@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { recordings, submissions } from "./database";
+import { countDown } from "./player/countdown";
 import * as store from "./submission-store";
 import { fakeMedia } from "./test/fake-media";
 import { fakeMicrophone } from "./test/fake-microphone";
@@ -10,10 +11,14 @@ import { fillDisk } from "./test/fill-disk";
 import { objectUrls } from "./test/object-urls";
 import { stubLayout, visit } from "./test/visit";
 
+vi.mock("./player/countdown", { spy: true });
+
 let media: ReturnType<typeof fakeMedia>;
 let microphone: ReturnType<typeof fakeMicrophone>;
 
 beforeEach(async () => {
+  // Three seconds for every take would add up.
+  vi.mocked(countDown).mockResolvedValue();
   sessionStorage.clear();
   await Promise.all([submissions.clear(), recordings.clear()]);
   stubLayout({ visible: true });
@@ -101,6 +106,24 @@ describe("starting", () => {
     await openPlayer();
     await press("Vorlesen und aufnehmen");
     expect(await screen.findByRole("dialog", { name: "Darf Onilo dich hören?" })).toBeTruthy();
+  });
+
+  test("the round button counts down, and “Abbrechen” still works", async () => {
+    vi.mocked(countDown).mockImplementation((show) => {
+      show(3);
+      return new Promise(() => {});
+    });
+    await openPlayer();
+    await seek(60);
+    await press("Vorlesen und aufnehmen");
+    expect(await screen.findByText("3", { selector: "button *" })).toBeTruthy();
+    expect(announced()).toContain("3");
+    expect(story().paused).toBe(true);
+    await press("Abbrechen");
+    await isListening();
+    expect(announced()).not.toContain("3");
+    expect(microphone.live()).toBe(0);
+    expect(story().currentTime).toBe(60);
   });
 
   test("while the browser asks, nothing plays or sounds as if it was recording", async () => {

@@ -47,7 +47,12 @@ export type Attempt =
       returnTo: number | null;
       notices: readonly Notice[];
     }
-  | (Session & { phase: "requesting"; step: "checking" | "explaining" | "opening" })
+  | (Session & {
+      phase: "requesting";
+      step: "checking" | "explaining" | "opening";
+      /** The number the child sees before the take begins, once the microphone is open. */
+      countdown: number | null;
+    })
   | (Session & {
       phase: "recording";
       /** Whether the microphone hasn't sent a signal for a while. */
@@ -66,6 +71,7 @@ export type AttemptEvent =
   | { type: "allowed" }
   | { type: "failed"; problem: StartProblem }
   | { type: "cancel" }
+  | { type: "counting"; count: number }
   /** Microphone and video are both running. */
   | { type: "ready" }
   | { type: "hearing"; heard: boolean }
@@ -108,7 +114,7 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
       if (event.type === "failed") return { ...attempt, notices: [event.problem] };
       if (event.type !== "start") return attempt;
       const { type: _, ...session } = event;
-      return { phase: "requesting", step: "checking", ...session, previous: null };
+      return { phase: "requesting", step: "checking", countdown: null, ...session, previous: null };
     }
     case "requesting":
       switch (event.type) {
@@ -120,8 +126,10 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
           return back(attempt, [event.problem]);
         case "cancel":
           return back(attempt);
+        case "counting":
+          return { ...attempt, countdown: event.count };
         case "ready": {
-          const { step: _, ...session } = attempt;
+          const { step: _, countdown: __, ...session } = attempt;
           return { ...session, phase: "recording", silent: false };
         }
         default:
@@ -158,6 +166,7 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
       return {
         phase: "requesting",
         step: "checking",
+        countdown: null,
         id: event.id,
         from: start,
         start,
@@ -208,6 +217,7 @@ function announce(before: Attempt, after: Attempt) {
   if (after.phase === "recording") {
     return after.silent ? t("player.notHearing") : t("player.recording");
   }
+  if (after.phase === "requesting" && after.countdown !== null) return String(after.countdown);
   if (before.phase !== "finalizing") return "";
   const kept = after.phase === "reviewing" && after.take !== before.previous;
   const texts = takeNotices(after);

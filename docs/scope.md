@@ -32,6 +32,6 @@ An assessment describes a selected performance. Teachers cannot infer how much p
 
 Target desktop Chrome and Safari in German. The shared browser demonstrates both roles. Anyone with access to that profile can open the teacher view. Use demonstration data only. Browser storage can be cleared or evicted.
 
-**Only if time remains:** practising a single section with automatic stopping or a countdown. Preserve the meaning and position of “Zurück” and “Vor”.
+**Only if time remains:** practising a single section with automatic stopping. Preserve the meaning and position of “Zurück” and “Vor”.
 
 **Deferred beyond the assignment:** offline startup, service workers, asset precaching, background sync, accounts, folders, search or sharing for stories, mobile and tablet layouts, further languages, separate narration and timed text tracks. An uploaded video with a mixed soundtrack only allows changing the entire soundtrack. Text embedded in the image cannot be hidden.

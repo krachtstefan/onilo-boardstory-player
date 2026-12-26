@@ -270,6 +270,25 @@ test("a blocked microphone says so, and Escape goes back to the story", async ({
   await expect(video(page)).toHaveJSProperty("muted", false);
 });
 
+test("the story waits for the countdown, and “Abbrechen” stops it", async ({ page }) => {
+  await openPlayer(page);
+  await moveTo(page, 60);
+  await button(page, "Vorlesen und aufnehmen").click();
+  const cancel = button(page, "Abbrechen");
+  for (const count of ["3", "2", "1"]) {
+    // oxlint-disable-next-line no-await-in-loop
+    await expect(cancel).toContainText(count);
+  }
+  expect(await storyTime(page)).toBe(60);
+  await expect(video(page)).toHaveJSProperty("paused", true);
+  await cancel.click();
+  await expect(button(page, "Vorlesen und aufnehmen")).toBeFocused();
+  expect(await page.evaluate(() => window.testMicrophone.live())).toBe(0);
+  await page.waitForTimeout(1200);
+  expect(await storyTime(page)).toBe(60);
+  await expect(page.getByRole("timer")).toBeHidden();
+});
+
 test("“Abbrechen” at the round button cancels the question instead of asking again", async ({
   page,
 }) => {
@@ -294,6 +313,7 @@ test("fullscreen shows the callout, the dialogs and the message", async ({ page 
   await button(page, "Vorlesen und aufnehmen").click();
   await isShown(page.getByRole("dialog", { name: "Darf Onilo dich hören?" }));
   await button(page, "Weiter").click();
+  await expect(page.getByRole("timer")).toBeVisible();
   await expect.poll(() => storyTime(page)).toBeGreaterThan(1.5);
   await button(page, "Aufnahme stoppen").click();
   await button(page, "Löschen").click();
@@ -362,6 +382,7 @@ test("loading the video again moves the focus once, not again after a take", asy
   await videoReady(page);
   await expect(button(page, "Abspielen")).toBeFocused();
   await button(page, "Vorlesen und aufnehmen").press("Enter");
+  await expect(page.getByRole("timer")).toBeVisible();
   await expect.poll(() => storyTime(page)).toBeGreaterThan(1.2);
   await button(page, "Aufnahme stoppen").press("Enter");
   await button(page, "Löschen").press("Enter");

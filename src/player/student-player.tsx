@@ -188,7 +188,8 @@ function StudentConsole({
         return {
           ...controls,
           main: {
-            action: "cancel",
+            action: attempt.step === "explaining" ? "cancel" : "wait",
+            count: attempt.countdown,
             label: t("player.cancel"),
             onClick: () => {
               send({ type: "cancel" });

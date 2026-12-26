@@ -1,5 +1,6 @@
 import type { PlaybackSpeed } from "@/playback-speed";
 import type { AttemptEvent, StartProblem } from "./attempt";
+import { countDown } from "./countdown";
 import { barsOf, measure, watchSilence } from "./loudness";
 import { closeMicrophone, microphoneProblem, openMicrophone, sendsSound } from "./microphone";
 
@@ -8,7 +9,7 @@ const MEASURE_EVERY = 100;
 /** Milliseconds between two looks at the video's clock, and how long it may stand still. */
 const LOOK_EVERY = 50;
 const LONGEST_PAUSE = 200;
-/** Milliseconds allowed from microphone access to readiness, and for each later stall. */
+/** Milliseconds allowed from microphone access to readiness, without the countdown, and for each later stall. */
 const LONGEST_STALL = 5000;
 /** Milliseconds to wait for the recorder's last data. */
 const LONGEST_FINISH = 3000;
@@ -21,9 +22,9 @@ export type RunningTake = {
 };
 
 /**
- * Opens the microphone, then plays the story and records the voice alongside it. Works on the
- * <video> itself, because the player blocks requests to play or seek during a take. Everything that
- * happens goes to `send`.
+ * Opens the microphone and counts down, then plays the story and records the voice alongside it.
+ * Works on the <video> itself, because the player blocks requests to play or seek during a take.
+ * Everything that happens goes to `send`.
  */
 export function startTake({
   id,
@@ -124,6 +125,11 @@ export function startTake({
     });
     await moveTo(video, start, signal);
     if (state !== "opening") return;
+    // The child gets time to look at the first words. That doesn't count against the start.
+    window.clearTimeout(timers.startup);
+    const left = deadline - performance.now();
+    await countDown((count) => send({ type: "counting", count }), signal);
+    timers.startup = window.setTimeout(() => fail("failed"), left);
     video.playbackRate = speed;
     recordWhilePlaying(created, () => begin(created, hear));
     await video.play();

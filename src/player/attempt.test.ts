@@ -57,6 +57,21 @@ test("a take goes from listening to review and submission, one event at a time",
   });
 });
 
+test("the countdown is shown and announced until the take runs, and starts over for the next one", () => {
+  const counting: AttemptEvent[] = [
+    start,
+    { type: "allowed" },
+    { type: "counting", count: 3 },
+    { type: "counting", count: 2 },
+  ];
+  expect(after(start, { type: "allowed" })).toMatchObject({ countdown: null });
+  expect(after(...counting)).toMatchObject({ phase: "requesting", id: "a", countdown: 2 });
+  expect(heard(...counting)).toBe("2");
+  expect(heard(...counting, { type: "cancel" })).toBe("");
+  expect(after(...counting, { type: "ready" })).not.toHaveProperty("countdown");
+  expect(after(...reviewing, { type: "retry", id: "b" })).toMatchObject({ countdown: null });
+});
+
 test("“Du nimmst auf” is only announced once the take runs", () => {
   expect(heard(start)).toBe("");
   expect(heard(start, { type: "asking" }, { type: "allowed" })).toBe("");
@@ -266,7 +281,13 @@ test("an event that doesn't belong to a phase changes nothing", () => {
     after(...reviewing, { type: "submit" }),
   ];
   const strays: Record<Attempt["phase"], AttemptEvent[]> = {
-    idle: [{ type: "ready" }, { type: "stop" }, { type: "retry", id: "b" }, { type: "submit" }],
+    idle: [
+      { type: "counting", count: 3 },
+      { type: "ready" },
+      { type: "stop" },
+      { type: "retry", id: "b" },
+      { type: "submit" },
+    ],
     requesting: [start, { type: "stop" }, { type: "finished", take: first }, { type: "submit" }],
     recording: [start, { type: "ready" }, { type: "finished", take: first }, { type: "submit" }],
     finalizing: [

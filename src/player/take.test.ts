@@ -1,8 +1,11 @@
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { fakeMedia } from "../test/fake-media";
 import { fakeMicrophone } from "../test/fake-microphone";
 import type { AttemptEvent } from "./attempt";
+import { countDown } from "./countdown";
 import { startTake } from "./take";
+
+vi.mock("./countdown", { spy: true });
 
 let media: ReturnType<typeof fakeMedia>;
 let microphone: ReturnType<typeof fakeMicrophone>;
@@ -13,6 +16,8 @@ let running: ReturnType<typeof startTake> | undefined;
 
 beforeEach(async () => {
   vi.useFakeTimers();
+  // Most takes here start at once.
+  vi.mocked(countDown).mockResolvedValue();
   media = fakeMedia({ ticks: true });
   microphone = fakeMicrophone();
   events = [];
@@ -83,6 +88,65 @@ test("the story waits for a microphone that needs a moment", async () => {
   await wait(10);
   expect(video.paused).toBe(false);
   expect(types()).toEqual(["ready"]);
+});
+
+describe("the countdown", () => {
+  beforeEach(() => void vi.mocked(countDown).mockReset());
+  const counting = [3, 2, 1].map((count) => ({ type: "counting", count }));
+
+  test("shows 3, 2 and 1 once the microphone sends sound, and only then does the story play", async () => {
+    const arrives = microphone.holdSound();
+    start();
+    await wait(3000);
+    expect(events).toEqual([]);
+    arrives();
+    await wait(10);
+    expect(events).toEqual(counting.slice(0, 1));
+    await wait(1000);
+    expect(events).toEqual(counting.slice(0, 2));
+    await wait(1900);
+    expect(events).toEqual(counting);
+    expect(video.paused).toBe(true);
+    expect(video.currentTime).toBe(10);
+    expect(microphone.recorders.at(-1)?.state).toBe("inactive");
+    await wait(100);
+    expect(video.paused).toBe(false);
+    expect(events).toEqual([...counting, { type: "ready" }]);
+  });
+
+  test("doesn't use up the five seconds for the start", async () => {
+    const arrives = microphone.holdSound();
+    media.getStuck(video);
+    start();
+    await wait(4000);
+    arrives();
+    await wait(3000);
+    await wait(990);
+    expect(events).toEqual(counting);
+    await wait(10);
+    expect(events).toEqual([...counting, { type: "failed", problem: "failed" }]);
+    await wait(10);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test.each([
+    ["cancelled", () => running?.release(), []],
+    ["the child switches tabs", () => hide(true), [{ type: "cancel" }]],
+    [
+      "the microphone is pulled out",
+      () => microphone.unplug(),
+      [{ type: "failed", problem: "missing" }],
+    ],
+  ])("stops when %s", async (_, end, told) => {
+    start();
+    await wait(1500);
+    end();
+    await wait(10_000);
+    expect(events).toEqual([...counting.slice(0, 2), ...told]);
+    expect(microphone.live()).toBe(0);
+    expect(video.paused).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 test("a microphone that sends nothing for five seconds counts as busy", async () => {

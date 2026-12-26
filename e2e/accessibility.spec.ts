@@ -138,6 +138,21 @@ const states: PageCase[] = [
       await expect(page.getByRole("button", { name: "Abbrechen" })).toBeVisible();
     },
   },
+  {
+    name: "player counting down",
+    path: "/",
+    ready: async (page) => {
+      // Stays at 3 while axe looks.
+      await page.addInitScript(() => {
+        const run = window.setInterval.bind(window);
+        Object.assign(window, {
+          setInterval: (handler: () => void, ms?: number) => (ms === 1000 ? 0 : run(handler, ms)),
+        });
+      });
+      await startTake(page);
+      await expect(page.getByRole("button", { name: "Abbrechen" })).toContainText("3");
+    },
+  },
   { name: "player recording", path: "/", ready: (page) => record(page) },
   {
     name: "player recording with the hint about headphones",
