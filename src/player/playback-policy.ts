@@ -4,6 +4,7 @@ import type { PlaybackSpeed } from "@/playback-speed";
 
 export type PlaybackPolicy =
   | { phase: "listening"; speed: PlaybackSpeed }
+  /** From the first request for the microphone until the audio has arrived. */
   | { phase: "recording"; speed: PlaybackSpeed }
   | { phase: "review"; passage: Passage };
 
@@ -30,7 +31,10 @@ export function playbackProps(policy: PlaybackPolicy, settingsOpen: boolean, pla
     onMediaSeekingRequest: seek,
     onMediaPlayRequest(event: MediaPlayRequestEvent) {
       // Vidstack 1.15.7 takes a seek into the last second for the end and starts playback.
-      if (playBlocked || event.trigger?.type === "seeked") block(event);
+      // A take starts the video itself, once the microphone is on.
+      if (playBlocked || policy.phase === "recording" || event.trigger?.type === "seeked") {
+        block(event);
+      }
     },
     onMediaPauseRequest(event: Event) {
       if (policy.phase === "recording") block(event);

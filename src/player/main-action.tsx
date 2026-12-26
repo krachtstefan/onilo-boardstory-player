@@ -1,7 +1,7 @@
 import { raised } from "@/components/ui/raised";
 import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
-import { PauseIcon, PlayIcon } from "lucide-react";
+import { PauseIcon, PlayIcon, XIcon } from "lucide-react";
 import type { Ref } from "react";
 import { FilledMicIcon } from "./icons";
 
@@ -9,6 +9,10 @@ const actions = {
   record: {
     tone: "record",
     icon: <FilledMicIcon className="size-10.5" />,
+  },
+  cancel: {
+    tone: "default",
+    icon: <XIcon strokeWidth={3} className="size-10" />,
   },
   stop: {
     tone: "stop",

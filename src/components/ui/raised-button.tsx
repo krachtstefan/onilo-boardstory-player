@@ -1,0 +1,26 @@
+import { Button } from "@base-ui/react/button";
+import type { VariantProps } from "class-variance-authority";
+import { cn } from "cn";
+import { raised } from "./raised";
+
+/** A raised key with its text inside, for the children's callouts and dialogs. */
+export function RaisedButton({
+  tone,
+  children,
+  className,
+  ...props
+}: Omit<Button.Props, "className"> &
+  Pick<VariantProps<typeof raised>, "tone"> & { className?: string }) {
+  return (
+    <Button
+      data-slot="raised-button"
+      className={cn(
+        "group/raised type-control whitespace-nowrap focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:text-disabled-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <span className={cn(raised({ tone }), "gap-2 px-4")}>{children}</span>
+    </Button>
+  );
+}

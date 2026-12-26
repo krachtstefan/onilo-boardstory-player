@@ -10,6 +10,14 @@ export function PopoverTrigger(props: PopoverPrimitive.Trigger.Props) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
+export function PopoverTitle(props: PopoverPrimitive.Title.Props) {
+  return <PopoverPrimitive.Title data-slot="popover-title" {...props} />;
+}
+
+export function PopoverDescription(props: PopoverPrimitive.Description.Props) {
+  return <PopoverPrimitive.Description data-slot="popover-description" {...props} />;
+}
+
 const looks = {
   /** Raised like the children's keys, with an arrow. */
   callout: callout.box,
@@ -22,17 +30,20 @@ export function PopoverContent({
   className,
   children,
   container,
+  anchor,
   side = "top",
   sideOffset = look === "callout" ? 14 : 4,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<PopoverPrimitive.Portal.Props, "container"> &
-  Pick<PopoverPrimitive.Positioner.Props, "side" | "sideOffset"> & {
+  Pick<PopoverPrimitive.Positioner.Props, "side" | "sideOffset" | "anchor"> & {
     look?: keyof typeof looks;
   }) {
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
+        // Without a trigger, the popover needs something else to point at.
+        anchor={anchor}
         side={side}
         sideOffset={sideOffset}
         // Base UI measures the first position as fixed. Applied as absolute inside the player, it is off
