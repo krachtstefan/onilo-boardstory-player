@@ -27,6 +27,13 @@ export const de = {
     section: "Abschnitt {{number}}",
     sectionOfTotal: "Abschnitt {{number}} von {{total}}",
   },
+  /** Teachers read these. Each is stored with a submission. */
+  passage: {
+    wholeStory: "Ganze Geschichte",
+    titledSection: "Abschnitt {{number}}: {{title}}",
+    sections: "Abschnitte {{from}}–{{to}}",
+    times: "{{from}}–{{to}}",
+  },
   time: {
     minutes_one: "{{count}} Minute",
     minutes_other: "{{count}} Minuten",
