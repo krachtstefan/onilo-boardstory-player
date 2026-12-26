@@ -12,7 +12,8 @@ import {
   useMediaState,
 } from "@vidstack/react";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { type Attempt, type StartProblem, type Take, takeNotices } from "./attempt";
+import { type PlaybackSpeed } from "@/playback-speed";
+import { type Attempt, type Take, isStartProblem, takeNotices, takeOf } from "./attempt";
 import { HeadphoneHint, useHeadphoneHint } from "./headphone-hint";
 import { listeningControls } from "./listening-controls";
 import type { MicrophoneMeter } from "./microphone-meter";
@@ -89,15 +90,13 @@ export function StudentPlayer({ story }: { story: StudentStory }) {
   );
 }
 
-function policyOf(attempt: Attempt, speed: PlaybackPolicySpeed): PlaybackPolicy {
+function policyOf(attempt: Attempt, speed: PlaybackSpeed): PlaybackPolicy {
   if (attempt.phase === "idle") return { phase: "listening", speed };
   if (attempt.phase === "reviewing" || attempt.phase === "saving") {
     return { phase: "review", passage: attempt.take.passage };
   }
   return { phase: "recording", speed: attempt.speed };
 }
-
-type PlaybackPolicySpeed = ReturnType<typeof useListeningSettings>["speed"];
 
 /** The story's sound during a take. It starts off, and the listening settings never hear of it. */
 function useTakeSound(listeningVolume: number) {
@@ -127,8 +126,8 @@ function StudentConsole({
   story: StudentStory;
   recording: Omit<Recording, "start"> & { start: () => void };
   leaving: Leaving;
-  speed: PlaybackPolicySpeed;
-  onSpeedChange: (speed: PlaybackPolicySpeed) => void;
+  speed: PlaybackSpeed;
+  onSpeedChange: (speed: PlaybackSpeed) => void;
   initialVolume: number;
 }) {
   const { position } = view;
@@ -141,7 +140,7 @@ function StudentConsole({
   const [dialog, setDialog] = useState<"delete" | "submit" | null>(null);
   const [known, setKnown] = useState<Student | null>(null);
   const [toast] = useState(createToastManager);
-  const take = attempt.phase === "reviewing" || attempt.phase === "saving" ? attempt.take : null;
+  const take = takeOf(attempt);
   usePassageBounds(take?.passage ?? null);
   const voice = useVoice(take, initialVolume);
   const showsHint = useHeadphoneHint(
@@ -163,7 +162,10 @@ function StudentConsole({
         storyTitle: story.title,
         ...student,
         ...passage,
-        passageLabel: passageLabel(passage, position),
+        passageLabel: passageLabel(passage, {
+          sections: story.sections,
+          duration: submitted.storyDuration,
+        }),
         levels: submitted.levels,
         audio: submitted.audio,
       });
@@ -207,14 +209,14 @@ function StudentConsole({
       };
     }
     if (attempt.phase === "recording" || attempt.phase === "finalizing") {
-      const { start: from, speed: pace, phase } = attempt;
+      const { start: from, speed: pace, phase, silent } = attempt;
       return {
         timeline: <StoryProgress position={position} />,
         keys: (
           <LiveStatus
             meter={meter}
             elapsed={Math.max(0, position.time - from) / pace}
-            silent={attempt.phase === "recording" && attempt.silent}
+            silent={silent}
           />
         ),
         main: {
@@ -365,15 +367,6 @@ function StudentConsole({
     </VoiceSoundContext>
   );
 }
-
-const startProblems: readonly string[] = [
-  "blocked",
-  "missing",
-  "busy",
-  "failed",
-] satisfies StartProblem[];
-
-const isStartProblem = (notice: string): notice is StartProblem => startProblems.includes(notice);
 
 function LiveStatus({
   meter,

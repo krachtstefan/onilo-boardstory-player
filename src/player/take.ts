@@ -1,10 +1,10 @@
 import type { PlaybackSpeed } from "@/playback-speed";
-import type { AttemptEvent } from "./attempt";
+import type { AttemptEvent, StartProblem } from "./attempt";
 import { barsOf, measure, watchSilence } from "./loudness";
 import { closeMicrophone, microphoneProblem, openMicrophone, sendsSound } from "./microphone";
 
-/** Seconds between two measurements of the loudness. */
-const MEASURE_EVERY = 0.1;
+/** Milliseconds between two measurements of the loudness. */
+const MEASURE_EVERY = 100;
 /** Milliseconds between two looks at the video's clock, and how long it may stand still. */
 const LOOK_EVERY = 50;
 const LONGEST_PAUSE = 200;
@@ -79,7 +79,7 @@ export function startTake({
     closeAll();
   }
 
-  function fail(error: unknown, problem = microphoneProblem(error)) {
+  function fail(problem: StartProblem) {
     if (state !== "opening") return;
     release();
     send({ type: "failed", problem });
@@ -97,7 +97,7 @@ export function startTake({
       track.addEventListener("ended", () => interrupt("disconnected"), { signal });
     }
     if (!(await sendsSound(opened))) {
-      fail(undefined, "busy");
+      fail("busy");
       return;
     }
     if (state !== "opening") return;
@@ -165,8 +165,8 @@ export function startTake({
   function startRecorder(created: MediaRecorder) {
     try {
       created.start();
-    } catch (error) {
-      fail(error, "failed");
+    } catch {
+      fail("failed");
     }
   }
 
@@ -197,16 +197,16 @@ export function startTake({
       levels.push(level);
       onLevel(level);
       heardAnything ||= heard;
-      const silent = watch(heard, MEASURE_EVERY);
+      const silent = watch(heard, MEASURE_EVERY / 1000);
       if (silent !== wasSilent) send({ type: "hearing", heard: !silent });
       wasSilent = silent;
-    }, MEASURE_EVERY * 1000);
+    }, MEASURE_EVERY);
     send({ type: "ready" });
   }
 
   function interrupt(reason: Extract<AttemptEvent, { type: "interrupted" }>["reason"]) {
     if (state === "recording") finishWith({ type: "interrupted", reason });
-    else fail(undefined, reason === "disconnected" ? "missing" : "failed");
+    else fail(reason === "disconnected" ? "missing" : "failed");
   }
 
   function finishWith(event: AttemptEvent) {
@@ -236,6 +236,7 @@ export function startTake({
         passage: { start, end, speed },
         audio: new Blob(chunks, { type: recorder?.mimeType ?? "" }),
         levels: barsOf(levels),
+        storyDuration: video.duration,
         // Without a single measurement nobody knows.
         silent: levels.length > 0 && !heardAnything,
       },
@@ -252,7 +253,7 @@ export function startTake({
     { signal },
   );
   // An error after a cancelled start is only an echo of the cancellation.
-  open().catch((error: unknown) => fail(error, microphone ? "failed" : undefined));
+  open().catch((error: unknown) => fail(microphone ? "failed" : microphoneProblem(error)));
 
   return { stop: () => finishWith({ type: "stop" }), release };
 }

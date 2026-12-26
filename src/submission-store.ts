@@ -5,7 +5,7 @@ import type { Passage } from "./passage";
 /** What students have submitted in this browser. */
 export type StoredSubmission = Passage & {
   id: string;
-  /** The story can be deleted later. Its title and its video stay. */
+  /** The story can be deleted later. Its title stays, and so does its video if it still exists now. */
   storyId: string;
   storyTitle: string;
   animal: Animal;

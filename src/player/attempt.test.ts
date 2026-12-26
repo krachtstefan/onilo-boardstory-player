@@ -6,6 +6,7 @@ const take = (id: string, start: number, end: number, more: Partial<Take> = {}):
   passage: { start, end, speed: 1 },
   audio: new Blob(["voice"]),
   levels: [0.5],
+  storyDuration: 178.5,
   silent: false,
   ...more,
 });
@@ -191,6 +192,8 @@ test("a silent microphone changes the status and back, and says so once", () => 
   const silent: AttemptEvent[] = [...ready, { type: "hearing", heard: false }];
   expect(after(...silent)).toMatchObject({ phase: "recording", silent: true });
   expect(heard(...silent)).toBe("Ich höre dich nicht");
+  // Stopping doesn't bring the voice back.
+  expect(after(...silent, { type: "stop" })).toMatchObject({ phase: "finalizing", silent: true });
   const again: AttemptEvent[] = [...silent, { type: "hearing", heard: true }];
   expect(after(...again)).toMatchObject({ phase: "recording", silent: false });
   expect(heard(...again)).toBe("Du nimmst auf");

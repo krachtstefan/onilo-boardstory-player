@@ -9,6 +9,8 @@ export type Take = {
   audio: Blob;
   /** Loudness across the recording, from 0 to 1. */
   levels: readonly number[];
+  /** Seconds the whole story lasts. After an error, the player may not know that when submitting. */
+  storyDuration: number;
   /** Whether the microphone never sent a signal. */
   silent: boolean;
 };
@@ -51,7 +53,7 @@ export type Attempt =
       /** Whether the microphone hasn't sent a signal for a while. */
       silent: boolean;
     })
-  | (Session & { phase: "finalizing"; reason: Interruption | null })
+  | (Session & { phase: "finalizing"; silent: boolean; reason: Interruption | null })
   | { phase: "reviewing"; take: Take; notices: readonly Notice[] }
   | { phase: "saving"; take: Take };
 
@@ -129,9 +131,8 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
         return attempt.silent === !event.heard ? attempt : { ...attempt, silent: !event.heard };
       }
       if (event.type !== "stop" && event.type !== "interrupted") return attempt;
-      const { silent: _, ...session } = attempt;
       return {
-        ...session,
+        ...attempt,
         phase: "finalizing",
         reason: event.type === "interrupted" ? event.reason : null,
       };
@@ -183,9 +184,26 @@ export function takeNotices(attempt: Attempt): string[] {
   });
 }
 
-const interruptions: readonly Notice[] = ["stalled", "disconnected", "paused", "hidden"];
+// As records, so the types notice when one is missing.
+const interruptions: Record<Interruption, true> = {
+  stalled: true,
+  disconnected: true,
+  paused: true,
+  hidden: true,
+};
+const startProblems: Record<StartProblem, true> = {
+  blocked: true,
+  missing: true,
+  busy: true,
+  failed: true,
+};
 
-const isInterruption = (notice: Notice): notice is Interruption => interruptions.includes(notice);
+const isInterruption = (notice: Notice): notice is Interruption => notice in interruptions;
+export const isStartProblem = (notice: Notice): notice is StartProblem => notice in startProblems;
+
+/** The take a student is listening to or submitting. */
+export const takeOf = (attempt: Attempt) =>
+  attempt.phase === "reviewing" || attempt.phase === "saving" ? attempt.take : null;
 
 /**
  * What screen readers hear after a transition. It depends on both phases, because a take that

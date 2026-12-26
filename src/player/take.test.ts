@@ -113,6 +113,7 @@ test("stop keeps the passage, the sound and its levels, and closes the microphon
   expect(result()).toMatchObject({
     id: "a",
     passage: { start: 10, end: 13, speed: 0.75 },
+    storyDuration: video.duration,
     silent: false,
   });
   expect(result()?.audio.type).toBe("audio/webm;codecs=opus");

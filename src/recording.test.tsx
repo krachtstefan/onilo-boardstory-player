@@ -361,6 +361,26 @@ describe("submitting", () => {
     expect(await recordings.count()).toBe(1);
   });
 
+  test("the passage keeps its label while the video loads again", async () => {
+    await openPlayer();
+    await record(170, 178.5);
+    await button("Aufnahme anhören");
+    const release = media.holdBack();
+    const broken = story();
+    Object.defineProperty(broken, "error", { value: { code: 2, message: "Connection lost" } });
+    fireEvent.error(broken);
+    await press("Nochmal versuchen");
+    await press("Abgeben");
+    const dialog = within(await screen.findByRole("dialog", { name: "Wer bist du?" }));
+    fireEvent.click(dialog.getByRole("radio", { name: "Hase" }));
+    fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Leni" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Abgeben" }));
+    await waitFor(async () => expect(await submissions.count()).toBe(1));
+    const [saved] = await submissions.toArray();
+    expect(saved?.passageLabel).toBe("Abschnitte 79–80");
+    release();
+  });
+
   test("the next time, the same child only has to say yes, and another one starts empty", async () => {
     await openPlayer();
     await recordAndStop();
