@@ -40,10 +40,14 @@ export function RecordingTimeline({
         keyStep={5}
         value={elapsed}
         onValueChange={onSeek}
-        onKeyDown={homeAndEnd(
-          () => onSeek(0),
-          () => onSeek(duration),
-        )}
+        onKeyDown={
+          disabled
+            ? undefined
+            : homeAndEnd(
+                () => onSeek(0),
+                () => onSeek(duration),
+              )
+        }
         className={cn("relative cursor-pointer touch-none rounded-lg", compact ? "h-10" : "h-12")}
       >
         <span

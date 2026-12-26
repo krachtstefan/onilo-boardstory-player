@@ -39,7 +39,7 @@ type PlayerProps = {
  * story's sound. If the video can't be loaded, the voice plays alone.
  */
 export function SubmissionPlayer(props: PlayerProps) {
-  const { submission, voice, playRef } = props;
+  const { submission, voice, active, playRef } = props;
   const video = useStoryVideo(submission.storyId);
   const videoUrl = useMediaUrl(video.status === "ready" ? video.source : undefined);
   const videoMissing = video.status === "missing";
@@ -49,6 +49,7 @@ export function SubmissionPlayer(props: PlayerProps) {
       videoUrl={videoUrl}
       policy={{ phase: "review", passage: submission }}
       sound={{ muted: true }}
+      playBlocked={!active || voice.status !== "ready"}
       videoStatus={
         <PictureStatus
           voice={voice}

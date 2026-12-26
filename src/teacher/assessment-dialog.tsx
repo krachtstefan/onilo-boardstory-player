@@ -108,7 +108,8 @@ function Review({
   const isDone = saving === "done" || deletion === "done";
   const voice = useRecordedVoice(submission.id);
   // Nobody can assess what they can't hear.
-  const isLocked = voice.status === "failed";
+  const isLocked = voice.status !== "ready";
+  const voiceFailed = voice.status === "failed";
   const unsaved = useUnsavedChanges(open && (isDirty || isBusy));
   const latestUnsaved = useRef(unsaved);
   useEffect(() => {
@@ -211,14 +212,14 @@ function Review({
           <p id={`${id}-saved`} className="mt-0.5 mb-3 type-small text-muted-foreground">
             {saved ? (
               <Trans
-                i18nKey={isLocked ? "assessment.savedLocked" : "assessment.saved"}
+                i18nKey={voiceFailed ? "assessment.savedLocked" : "assessment.saved"}
                 values={{ level: levelLabel(saved.level) }}
                 components={{ b: <b className="text-foreground" /> }}
               />
             ) : (
               t("assessment.notYet")
             )}
-            {isLocked && ` ${t("assessment.locked")}`}
+            {voiceFailed && ` ${t("assessment.locked")}`}
           </p>
           <RadioGroup
             ref={levelGroup}

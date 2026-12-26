@@ -4,7 +4,13 @@ import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { recordings, videos } from "./database";
 import { addStory, deleteStory, editSections, renameStory } from "./story-library";
-import { deleteSubmission, readSubmissions, watchSubmissions } from "./submission-store";
+import {
+  assessSubmission,
+  deleteSubmission,
+  loadRecording,
+  readSubmissions,
+  watchSubmissions,
+} from "./submission-store";
 import { fakeMedia } from "./test/fake-media";
 import { fillDisk, refuseDeletes, refuseReads } from "./test/break-store";
 import { objectUrls } from "./test/object-urls";
@@ -137,7 +143,9 @@ async function review(name = "Emil") {
 
 async function open(name = "Emil") {
   fireEvent.click(await openButton(name));
-  return review(name);
+  const opened = await review(name);
+  await opened.playable();
+  return opened;
 }
 
 const question = async (name: string) => within(await screen.findByRole("dialog", { name }));
@@ -331,6 +339,39 @@ describe("listening", () => {
 });
 
 describe("assessing", () => {
+  test("a submission can't play or be assessed until its voice has loaded", async () => {
+    await submit("emil", { assessment: { level: "good", note: "Liest ruhig." } });
+    const { promise, resolve } = Promise.withResolvers<Blob | undefined>();
+    vi.mocked(loadRecording).mockReturnValueOnce(promise);
+    vi.mocked(assessSubmission).mockClear();
+    await visit("/recordings?submission=emil");
+    const { button, press, choose, dialog, level, playable } = await review();
+    expect(dialog.getByRole<HTMLTextAreaElement>("textbox").readOnly).toBe(true);
+    choose("Sehr gut");
+    expect(level()).toBe("Gut");
+    expect(button("Bewertung speichern").getAttribute("aria-disabled")).toBe("true");
+    press("Bewertung speichern");
+    const form = dialog.getByRole("textbox").closest("form");
+    if (!form) throw new Error("Missing assessment form");
+    fireEvent.submit(form);
+    expect(assessSubmission).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(video()?.currentTime).toBe(60));
+    const player = video()?.closest("[data-media-player]");
+    if (!player) throw new Error("Missing Vidstack player");
+    const playRequest = new Event("media-play-request", { cancelable: true });
+    fireEvent(player, playRequest);
+    expect(playRequest.defaultPrevented).toBe(true);
+
+    const slider = dialog.getByRole("slider", { name: "Zeitleiste der Aufnahme" });
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(video()?.currentTime).toBe(60);
+
+    resolve(await loadRecording("emil"));
+    await playable();
+    expect(button("Bewertung speichern").getAttribute("aria-disabled")).not.toBe("true");
+  });
+
   test("needs a level, then updates the row and says so", async () => {
     await submit("emil");
     await visit("/recordings");
