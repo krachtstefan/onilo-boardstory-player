@@ -42,7 +42,7 @@ _Avoid_: user, account
 The student's voice captured while a **passage** plays.
 
 **Recording attempt**:
-A **student recording** that the student can review, discard or submit. If something interrupts it, the part up to there is still a recording attempt. It stays out of the teacher's dashboard until the student submits it.
+A **student recording** that the student can review, discard or submit. If something interrupts it, the part up to there is still a recording attempt. It stays out of the teacher's dashboard until the student submits it. The code calls it a take.
 
 **Submission**:
 A **recording attempt** the student explicitly shares for review. A student can submit several readings of the same **passage**.

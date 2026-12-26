@@ -14,7 +14,7 @@ export const Route = createFileRoute("/player")({
 });
 
 function Player() {
-  // "Zurück" loads the story again, also when the child then decides to stay. A new copy of the video
+  // The browser's Back button loads the story again, also when the child then decides to stay. A new copy of the video
   // would restart the player.
   const loaded = Route.useLoaderData();
   const [story] = useState(loaded);

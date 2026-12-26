@@ -2,7 +2,7 @@
 
 A desktop prototype for reading practice in primary school. A teacher prepares a video and divides it into sections. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: 26 December 2026.** In `/editor`, teachers upload videos, divide them into sections and choose the story that opens in the player. In `/player`, children [listen to that story](docs/listening.md) or the example, [record themselves reading a passage](docs/recording.md) and submit it. Recording hasn't been tried with a real microphone yet. Submissions stay in this browser, but `/recordings` only has its sidebar and intro until #8. `/design` shows the approved teacher screens with invented submissions. The [design notes](docs/design.md) explain the choices.
+**Status: 26 December 2026.** In `/editor`, teachers upload videos, divide them into sections and choose the story that opens in the player. In `/player`, children [listen to that story](docs/listening.md) or the example, [record themselves reading a passage](docs/recording.md) and submit it. Recording hasn't been tried with a real microphone yet. Submissions stay in this browser, but `/recordings` only has its sidebar and intro until #8. `/design` shows the approved screens for listening and for teachers, with invented submissions. The [design notes](docs/design.md) explain the choices.
 
 ## Roadmap and original estimate
 
