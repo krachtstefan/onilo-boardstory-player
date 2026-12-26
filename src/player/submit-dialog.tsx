@@ -196,6 +196,7 @@ function StudentForm({
         <Input
           ref={nameField}
           id={`${id}-name`}
+          placeholder={t("submission.nameExample")}
           aria-describedby={`${id}-name-missing`}
           aria-invalid={missing.name}
           aria-required

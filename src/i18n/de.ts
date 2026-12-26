@@ -141,6 +141,8 @@ export const de = {
     },
     animalMissing: "Wähle zuerst ein Tier.",
     name: "Dein Name",
+    /** Not only a name, which could look as if the field was already filled in. */
+    nameExample: "zum Beispiel Leni",
     nameMissing: "Schreibe hier deinen Namen.",
     known: "Bist du {{name}}?",
     yes: "Ja, abgeben",
