@@ -159,15 +159,13 @@ Reloading the page or closing the tab shows the browser's own warning. Without a
 
 ## Verification
 
-I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. These checks are still open in both browsers:
+I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. Reading very quietly, listening without headphones, pulling out the microphone and “Langsamer” worked too. These checks are still open:
 
 - The browser's question, and the player's explanation before it
-- Whether voice and picture fit together at both speeds. Record 1:00 to 1:30 with “Langsamer” and go to 0:20 in the review. The story should be at 1:15
-- Whether a quiet child stays above the limit for “Ich höre dich nicht”, and a muted microphone below it
-- How much of the narrator ends up in the recording, with and without headphones
-- Pulling out the microphone, switching tabs and pressing the media keys while recording
-- A wireless headset that starts slowly
+- Whether a muted microphone brings up “Ich höre dich nicht”
+- Switching tabs and pressing the media keys while recording
+- A wireless headset that starts more slowly than AirPods
 
 The Playwright tests record, listen and submit in Chrome with the microphone described above. The recorder, the audio file and the playback behind it are real. The voice began about 10 ms after the picture, and loading pauses left no gap. A pause that the browser doesn't report can move the voice by up to 0.2 seconds.
 
-I also ran the recording tests in Playwright's WebKit 27.2, with a small change to the test microphone. Starting, silence, a lost microphone, sync at both speeds, volume and leaving passed there. In a normal profile, a script submitted twice and found both audio files in the database. That isn't Safari with a microphone, so Safari stays on the list above.
+I also ran the recording tests in Playwright's WebKit 27.2, with a small change to the test microphone. Starting, silence, a lost microphone, sync at both speeds, volume and leaving passed there. In a normal profile, a script submitted twice and found both audio files in the database. That isn't Safari with a microphone, so the list above applies to Safari too.
