@@ -63,7 +63,7 @@ function result() {
 test("a take is ready once the video plays and the recorder runs", async () => {
   const answer = microphone.holdBack();
   start({ speed: 0.75 });
-  await wait(1000);
+  await wait(60_000);
   expect(video.paused).toBe(true);
   expect(events).toEqual([]);
   answer();
@@ -92,6 +92,72 @@ test("a microphone that sends nothing for five seconds counts as busy", async ()
   expect(events).toEqual([{ type: "failed", problem: "busy" }]);
   expect(microphone.live()).toBe(0);
   expect(video.paused).toBe(true);
+});
+
+test("the first frame has five seconds from microphone access, including warm-up", async () => {
+  const arrives = microphone.holdSound();
+  const close = vi.spyOn(AudioContext.prototype, "close");
+  media.getStuck(video);
+  start();
+  await wait(3000);
+  arrives();
+  await wait(1999);
+  expect(events).toEqual([]);
+  expect(microphone.live()).toBe(1);
+  await wait(1);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+  expect(close).toHaveBeenCalledOnce();
+  await wait(60_000);
+  expect(video.paused).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("seeking to the start is part of the five seconds", async () => {
+  vi.spyOn(video, "seeking", "get").mockReturnValue(true);
+  start();
+  await wait(5000);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  video.dispatchEvent(new Event("seeked"));
+  await wait(10);
+  expect(video.paused).toBe(true);
+  expect(microphone.live()).toBe(0);
+});
+
+test("waiting before recorder start neither announces a paused take nor extends startup", async () => {
+  let arrives: (() => void) | undefined;
+  video.addEventListener("playing", () => {
+    arrives = microphone.holdSound();
+  });
+  start();
+  await wait(2000);
+  media.playTo(video, 12);
+  media.getStuck(video);
+  video.dispatchEvent(new Event("waiting"));
+  arrives?.();
+  await wait(2999);
+  expect(microphone.recorders.at(-1)?.state).toBe("paused");
+  expect(events).toEqual([]);
+  await wait(1);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+  await wait(60_000);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("movement after waiting still needs the actual recorder's start event", async () => {
+  let arrives: (() => void) | undefined;
+  video.addEventListener("playing", () => {
+    arrives = microphone.holdSound();
+  });
+  start();
+  await wait(10);
+  video.dispatchEvent(new Event("waiting"));
+  await wait(100);
+  expect(events).toEqual([]);
+  arrives?.();
+  await wait(100);
+  expect(types()).toEqual(["ready"]);
 });
 
 test("cancelling during warm-up stops the probe and its timeout immediately", async () => {

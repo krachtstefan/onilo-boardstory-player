@@ -16,7 +16,9 @@ If Chrome is going to ask, the player explains that first. “Weiter” opens th
 
 ### Waiting for the microphone
 
-The story stays paused until the microphone sends sound. A wireless headset can take a few seconds. “Abbrechen” stops waiting. If nothing arrives for five seconds, the player says that the microphone isn't working.
+Take as long as you need to answer the browser's question. Once the microphone opens, the player has five seconds to start the recording. “Abbrechen” stops waiting.
+
+The story stays paused until the microphone sends sound. A wireless headset can take a few seconds. If nothing arrives in time, the player says that the microphone isn't working. If sound arrives but the recorder or the picture takes too long to start, the player turns off the microphone and says “Die Aufnahme hat nicht geklappt.”
 
 ![The round button says Abbrechen and the playback keys are disabled](screenshots/recording/waiting.jpg)
 

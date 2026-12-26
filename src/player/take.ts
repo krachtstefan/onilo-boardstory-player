@@ -8,7 +8,7 @@ const MEASURE_EVERY = 100;
 /** Milliseconds between two looks at the video's clock, and how long it may stand still. */
 const LOOK_EVERY = 50;
 const LONGEST_PAUSE = 200;
-/** Milliseconds the video may load before the take ends. */
+/** Milliseconds allowed from microphone access to readiness, and for each later stall. */
 const LONGEST_STALL = 5000;
 /** Milliseconds to wait for the recorder's last data. */
 const LONGEST_FINISH = 3000;
@@ -48,9 +48,13 @@ export function startTake({
   let microphone: MediaStream | undefined;
   let sound: AudioContext | undefined;
   let recorder: MediaRecorder | undefined;
-  let recorderStopped = false;
   let clock: ReturnType<typeof watchClock> | undefined;
-  const timers: { measure?: number; stall?: number | undefined; finish?: number } = {};
+  const timers: {
+    startup?: number;
+    measure?: number;
+    stall?: number | undefined;
+    finish?: number;
+  } = {};
   const chunks: Blob[] = [];
   const levels: number[] = [];
   let heardAnything = false;
@@ -59,6 +63,7 @@ export function startTake({
   function stopListening() {
     listeners.abort();
     clock?.stop();
+    window.clearTimeout(timers.startup);
     window.clearInterval(timers.measure);
     window.clearTimeout(timers.stall);
   }
@@ -93,6 +98,7 @@ export function startTake({
       return;
     }
     microphone = opened;
+    const deadline = performance.now() + LONGEST_STALL;
     for (const track of opened.getAudioTracks()) {
       track.addEventListener("ended", () => interrupt("disconnected"), { signal });
     }
@@ -101,14 +107,20 @@ export function startTake({
       return;
     }
     if (state !== "opening") return;
+    // The probe reports a busy microphone itself. Seeking and starting share what time is left.
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) {
+      fail("failed");
+      return;
+    }
+    timers.startup = window.setTimeout(() => fail("failed"), remaining);
     const hear = listenTo(opened);
     const created = new MediaRecorder(opened);
     recorder = created;
     created.addEventListener("dataavailable", ({ data }) => chunks.push(data));
     created.addEventListener("stop", () => {
-      recorderStopped = true;
-      if (state === "ending") finish();
-      else interrupt("disconnected");
+      if (state !== "ending") interrupt("disconnected");
+      finish();
     });
     await moveTo(video, start, signal);
     if (state !== "opening") return;
@@ -119,11 +131,17 @@ export function startTake({
 
   /** The recorder only runs while the video moves, so the voice stays as long as its passage. */
   function recordWhilePlaying(created: MediaRecorder, onRunning: () => void) {
+    const initialTime = video.currentTime;
     video.addEventListener(
       "playing",
       () => {
         startRecorder(created);
         if (state !== "opening") return;
+        // start() sets state to "recording" before the first sound arrives.
+        let started = false;
+        function checkReady() {
+          if (started && created.state === "recording" && !video.paused) onRunning();
+        }
         const watched = watchClock(video, {
           stands() {
             if (created.state === "recording") created.pause();
@@ -134,7 +152,7 @@ export function startTake({
             window.clearTimeout(timers.stall);
             timers.stall = undefined;
             if (created.state === "paused") created.resume();
-            onRunning();
+            checkReady();
           },
         });
         clock = watched;
@@ -142,7 +160,8 @@ export function startTake({
           "start",
           () => {
             // Chrome can report "playing" long before the first frame moves.
-            if (video.currentTime > start) onRunning();
+            started = true;
+            if (video.currentTime > initialTime) checkReady();
             else watched.stand();
           },
           { signal },
@@ -193,6 +212,7 @@ export function startTake({
 
   function begin(created: MediaRecorder, hear: ReturnType<typeof listenTo>) {
     if (state !== "opening") return;
+    window.clearTimeout(timers.startup);
     state = "recording";
     const watch = watchSilence();
     let wasSilent = false;
@@ -223,10 +243,6 @@ export function startTake({
     end = video.currentTime;
     stopListening();
     send(event);
-    if (recorderStopped) {
-      finish();
-      return;
-    }
     if (recorder && recorder.state !== "inactive") recorder.stop();
     timers.finish = window.setTimeout(finish, LONGEST_FINISH);
   }
