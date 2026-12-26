@@ -43,7 +43,10 @@ export function useRecording(player: MediaPlayerInstance | null) {
   const session = isRunning && "id" in attempt ? attempt.id : null;
   const begin = useEffectEvent(() => {
     const element = video();
-    if (!element || !("start" in attempt)) return null;
+    if (!element || !("start" in attempt)) {
+      send({ type: "failed", problem: "failed" });
+      return null;
+    }
     meter.clear();
     const { id, start, speed } = attempt;
     return startTake({
@@ -81,7 +84,10 @@ export function useRecording(player: MediaPlayerInstance | null) {
     /** Starts at the current position. At the end of the story that is the beginning. */
     start(speed: PlaybackSpeed) {
       const element = video();
-      if (!element) return;
+      if (!element) {
+        send({ type: "failed", problem: "failed" });
+        return;
+      }
       element.pause();
       const { currentTime: from, duration } = element;
       const start = from >= duration - NEAR_END ? 0 : from;

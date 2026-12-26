@@ -105,6 +105,7 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
   }
   switch (attempt.phase) {
     case "idle": {
+      if (event.type === "failed") return { ...attempt, notices: [event.problem] };
       if (event.type !== "start") return attempt;
       const { type: _, ...session } = event;
       return { phase: "requesting", step: "checking", ...session, previous: null };
