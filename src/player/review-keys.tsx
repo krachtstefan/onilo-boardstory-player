@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import { SendHorizontalIcon, Trash2Icon } from "lucide-react";
+import type { Ref } from "react";
 import { FilledMicIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
 
@@ -8,15 +9,18 @@ export function ReviewKeys({
   onDelete,
   onRetry,
   onSubmit,
+  submitKey,
 }: {
   onDelete: () => void;
   onRetry: () => void;
   onSubmit: () => void;
+  submitKey?: Ref<HTMLButtonElement>;
 }) {
   return (
     <PlayerKeys>
       <PlayerKey
         tone="destructive"
+        aria-haspopup="dialog"
         icon={<Trash2Icon />}
         label={t("player.delete")}
         onClick={onDelete}
@@ -29,7 +33,9 @@ export function ReviewKeys({
         onClick={onRetry}
       />
       <PlayerKey
+        ref={submitKey}
         tone="submit"
+        aria-haspopup="dialog"
         icon={<SendHorizontalIcon className="fill-current stroke-none" />}
         label={t("player.submit")}
         onClick={onSubmit}

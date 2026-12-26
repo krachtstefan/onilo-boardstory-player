@@ -17,10 +17,10 @@ export type Take = {
 export type StartProblem = "blocked" | "missing" | "busy" | "failed";
 
 /** Why a take ended without the student or the end of the story. */
-export type Interruption = "stalled" | "disconnected" | "paused" | "hidden";
+type Interruption = "stalled" | "disconnected" | "paused" | "hidden";
 
 /** What the student needs to know until they press something. */
-export type Notice = StartProblem | Interruption | "silent" | "notSaved";
+type Notice = StartProblem | Interruption | "silent" | "notSaved";
 
 type Session = {
   /** The id of the take. */

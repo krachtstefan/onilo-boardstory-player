@@ -103,7 +103,7 @@ export const de = {
         text: "Vielleicht benutzt es ein anderes Programm. Schließe es und versuche es nochmal.",
       },
       failed: {
-        title: "Die Aufnahme konnte nicht starten.",
+        title: "Die Aufnahme hat nicht geklappt.",
         text: "Versuche es noch einmal.",
       },
     },
@@ -116,13 +116,43 @@ export const de = {
     partKept: "Du kannst den Teil bis dahin anhören.",
     notHeard: "Wir konnten dich nicht hören. Prüfe das Mikrofon und lies nochmal vor.",
     headphones: "Mit Kopfhörern hört man nur deine Stimme.",
+    deleteQuestion: "Aufnahme löschen?",
+    deleteWarning: "Dann ist sie weg.",
+    leaveQuestion: "Deine Aufnahme ist noch nicht abgegeben.",
+    leaveWarning: "Wenn du jetzt gehst, ist sie weg.",
+    leave: "Löschen und gehen",
+    stay: "Hier bleiben",
     delete: "Löschen",
     retry: "Nochmal",
     retryName: "Nochmal vorlesen",
     submit: "Abgeben",
   },
+  /** Submitting a take. */
+  submission: {
+    who: "Wer bist du?",
+    chooseAnimal: "Wähle ein Tier",
+    animals: {
+      bird: "Vogel",
+      cat: "Katze",
+      fish: "Fisch",
+      rabbit: "Hase",
+      squirrel: "Eichhörnchen",
+      turtle: "Schildkröte",
+    },
+    animalMissing: "Wähle zuerst ein Tier.",
+    name: "Dein Name",
+    nameMissing: "Schreibe hier deinen Namen.",
+    known: "Bist du {{name}}?",
+    yes: "Ja, abgeben",
+    no: "Nein, jemand anderes",
+    notSaved:
+      "Das Abgeben hat nicht geklappt. Deine Aufnahme ist noch da. Versuche es nochmal oder hole dir Hilfe.",
+    done: "Deine Aufnahme ist abgegeben.",
+    notifications: "Benachrichtigungen",
+  },
   dialog: {
     cancel: "Abbrechen",
+    close: "Dialog schließen",
   },
   editor: {
     intro:
@@ -255,7 +285,6 @@ export const de = {
     private: "Bewertung und Notiz werden den Kindern im Player nicht angezeigt.",
     deleteRecording: "Aufnahme löschen",
     save: "Bewertung speichern",
-    close: "Dialog schließen",
   },
   /** The teacher's player. Only the one for a submission uses `timeline` and the `skip` keys. */
   playback: {

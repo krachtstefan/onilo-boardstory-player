@@ -7,6 +7,7 @@ import {
   type ComponentProps,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -32,6 +33,8 @@ type FrameProps = {
   story: { title: string; videoUrl: string | undefined; sections: readonly Section[] };
   policy: PlaybackPolicy;
   sound?: ComponentProps<typeof StoryPlayer>["sound"];
+  /** As in StoryPlayer. "Nochmal versuchen" hands over a new player. */
+  onPlayer?: ComponentProps<typeof StoryPlayer>["onPlayer"];
   children: (view: PlayerView) => ReactNode;
 };
 
@@ -56,6 +59,7 @@ function Frame({
   story,
   policy,
   sound,
+  onPlayer,
   children,
   isRetry,
   onRetry,
@@ -63,6 +67,13 @@ function Frame({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [playFailed, setPlayFailed] = useState(false);
   const [player, setPlayer] = useState<MediaPlayerInstance | null>(null);
+  const handOver = useCallback(
+    (next: MediaPlayerInstance | null) => {
+      setPlayer(next);
+      onPlayer?.(next);
+    },
+    [onPlayer],
+  );
   const canPlay = useMediaState("canPlay", { current: player });
   const mediaError = useMediaState("error", { current: player });
   const status = mediaError || playFailed ? "failed" : canPlay ? "ready" : "loading";
@@ -86,12 +97,11 @@ function Frame({
           policy={policy}
           sound={sound}
           settingsOpen={settingsOpen}
-          onPlayer={setPlayer}
+          onPlayer={handOver}
           playBlocked={status !== "ready"}
           onPlayFail={(error) => {
-            // A pause or a source change can interrupt an outstanding play request. A take that
-            // can't start returns to the phase before it.
-            if (error.name !== "AbortError" && policy.phase !== "recording") setPlayFailed(true);
+            // A pause or a source change can interrupt an outstanding play request.
+            if (error.name !== "AbortError") setPlayFailed(true);
           }}
           className="max-h-full gap-2.5 rounded-3xl border-2 bg-card p-2.5 shadow-frame [@media(max-height:540px)]:gap-1.5 [@media(max-height:540px)]:py-1.5"
         >

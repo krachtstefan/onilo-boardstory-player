@@ -107,7 +107,7 @@ function DialogForm({
           </Fact>
         </dl>
         <DialogClose
-          aria-label={t("assessment.close")}
+          aria-label={t("dialog.close")}
           render={
             <Button variant="ghost" size="icon">
               <XIcon />
