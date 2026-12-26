@@ -129,6 +129,20 @@ describe("the countdown", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  test("a seek that finishes after the deadline never enters the countdown", async () => {
+    vi.spyOn(video, "seeking", "get").mockReturnValue(true);
+    start();
+    await wait(100);
+    // The seek completion runs before Chrome delivers the due timeout.
+    vi.spyOn(performance, "now").mockReturnValue(performance.now() + 5000);
+    video.dispatchEvent(new Event("seeked"));
+    await wait(0);
+    expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+    expect(video.paused).toBe(true);
+    expect(microphone.live()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   test.each([
     ["cancelled", () => running?.release(), []],
     ["the child switches tabs", () => hide(true), [{ type: "cancel" }]],
@@ -222,6 +236,64 @@ test("movement after waiting still needs the actual recorder's start event", asy
   arrives?.();
   await wait(100);
   expect(types()).toEqual(["ready"]);
+});
+
+test("a late recorder discards its audio and retries from the same words", async () => {
+  let releaseSound: (() => void) | undefined;
+  video.addEventListener(
+    "playing",
+    () => {
+      releaseSound = microphone.holdSound();
+    },
+    { once: true },
+  );
+  const take = start();
+  await wait(660);
+  media.playTo(video, 10.66);
+  releaseSound?.();
+  await wait(10);
+  expect(video.currentTime).toBeCloseTo(10);
+  expect(types()).toEqual(["ready"]);
+  await wait(2000);
+  media.playTo(video, 12);
+  take.stop();
+  await wait(10);
+  expect(result()?.passage).toEqual({ start: 10, end: 12, speed: 1 });
+  expect(await result()?.audio.text()).toMatch(/^voice for 20\d\d ms$/);
+});
+
+test.each([0.15, 0.25])(
+  "a microphone whose sound arrives %s seconds late still records on the first try",
+  async (late) => {
+    let releaseSound: (() => void) | undefined;
+    video.addEventListener("playing", () => {
+      releaseSound = microphone.holdSound();
+    });
+    start();
+    await wait(late * 1000);
+    media.playTo(video, 10 + late);
+    releaseSound?.();
+    await wait(10);
+    expect(types()).toEqual(["ready"]);
+    expect(video.currentTime).toBeCloseTo(10 + late);
+  },
+);
+
+test("a busy computer that starts a little late twice still records", async () => {
+  video.addEventListener("playing", () => media.playTo(video, 10.2));
+  start();
+  await wait(100);
+  expect(types()).toEqual(["ready"]);
+});
+
+test("missing the opening twice releases the microphone instead of saving a partial take", async () => {
+  video.addEventListener("playing", () => media.playTo(video, 10.66));
+  start();
+  await wait(100);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+  expect(video.paused).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 test("cancelling during warm-up stops the probe and its timeout immediately", async () => {

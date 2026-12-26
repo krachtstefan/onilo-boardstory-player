@@ -9,6 +9,13 @@ const MEASURE_EVERY = 100;
 /** Milliseconds between two looks at the video's clock, and how long it may stand still. */
 const LOOK_EVERY = 50;
 const LONGEST_PAUSE = 200;
+/** Seconds the story may be ahead when the recorder starts, measured at the child's reading speed. */
+const ON_TIME = 0.1;
+/**
+ * The same for the second try, and for the recorder's first sound. Sound that a slow microphone
+ * delivers late isn't lost, and a stricter limit would keep such a microphone from ever recording.
+ */
+const NEARLY_ON_TIME = 0.3;
 /** Milliseconds allowed from microphone access to readiness, without the countdown, and for each later stall. */
 const LONGEST_STALL = 5000;
 /** Milliseconds to wait for the recorder's last data. */
@@ -99,7 +106,7 @@ export function startTake({
       return;
     }
     microphone = opened;
-    const deadline = performance.now() + LONGEST_STALL;
+    let deadline = performance.now() + LONGEST_STALL;
     for (const track of opened.getAudioTracks()) {
       track.addEventListener("ended", () => interrupt("disconnected"), { signal });
     }
@@ -109,72 +116,18 @@ export function startTake({
     }
     if (state !== "opening") return;
     // The probe reports a busy microphone itself. Seeking and starting share what time is left.
-    const remaining = deadline - performance.now();
-    if (remaining <= 0) {
-      fail("failed");
-      return;
-    }
-    timers.startup = window.setTimeout(() => fail("failed"), remaining);
+    timers.startup = window.setTimeout(() => fail("failed"), startupTimeLeft(deadline));
     const hear = listenTo(opened);
-    const created = new MediaRecorder(opened);
-    recorder = created;
-    created.addEventListener("dataavailable", ({ data }) => chunks.push(data));
-    created.addEventListener("stop", () => {
-      if (state !== "ending") interrupt("disconnected");
-      finish();
-    });
     await moveTo(video, start, signal);
-    if (state !== "opening") return;
+    signal.throwIfAborted();
     // The child gets time to look at the first words. That doesn't count against the start.
+    const left = startupTimeLeft(deadline);
     window.clearTimeout(timers.startup);
-    const left = deadline - performance.now();
     await countDown((count) => send({ type: "counting", count }), signal);
+    signal.throwIfAborted();
+    deadline = performance.now() + left;
     timers.startup = window.setTimeout(() => fail("failed"), left);
     video.playbackRate = speed;
-    recordWhilePlaying(created, () => begin(created, hear));
-    await video.play();
-  }
-
-  /** The recorder only runs while the video moves, so the voice stays as long as its passage. */
-  function recordWhilePlaying(created: MediaRecorder, onRunning: () => void) {
-    const initialTime = video.currentTime;
-    video.addEventListener(
-      "playing",
-      () => {
-        startRecorder(created);
-        if (state !== "opening") return;
-        // start() sets state to "recording" before the first sound arrives.
-        let started = false;
-        function checkReady() {
-          if (started && created.state === "recording" && !video.paused) onRunning();
-        }
-        const watched = watchClock(video, {
-          stands() {
-            if (created.state === "recording") created.pause();
-            if (state !== "recording") return;
-            timers.stall ??= window.setTimeout(() => interrupt("stalled"), LONGEST_STALL);
-          },
-          moves() {
-            window.clearTimeout(timers.stall);
-            timers.stall = undefined;
-            if (created.state === "paused") created.resume();
-            checkReady();
-          },
-        });
-        clock = watched;
-        created.addEventListener(
-          "start",
-          () => {
-            // Chrome can report "playing" long before the first frame moves.
-            started = true;
-            if (video.currentTime > initialTime) checkReady();
-            else watched.stand();
-          },
-          { signal },
-        );
-      },
-      { once: true, signal },
-    );
     video.addEventListener(
       "ended",
       () => {
@@ -183,22 +136,86 @@ export function startTake({
       },
       { signal },
     );
-    video.addEventListener(
-      "pause",
-      () => {
-        // At the end of the story, "pause" comes just before "ended".
-        if (video.paused && !video.ended) interrupt("paused");
-      },
-      { signal },
-    );
+    function onPause() {
+      // At the end of the story, "pause" comes just before "ended".
+      if (video.paused && !video.ended) interrupt("paused");
+    }
+
+    // Chrome can deliver "playing" after the opening words have already gone by.
+    // Retry from the requested position, without another countdown or a new deadline.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) await moveTo(video, start, signal);
+      signal.throwIfAborted();
+      startupTimeLeft(deadline);
+      video.addEventListener("pause", onPause, { signal });
+      const initialTime = video.currentTime;
+      await video.play();
+      signal.throwIfAborted();
+      startupTimeLeft(deadline);
+      const isOnTime = atOpening(attempt === 0 ? ON_TIME : NEARLY_ON_TIME);
+      if (isOnTime && (await recordOpening(opened, hear, initialTime, deadline))) return;
+      video.removeEventListener("pause", onPause);
+    }
+    fail("failed");
   }
 
-  function startRecorder(created: MediaRecorder) {
-    try {
-      created.start();
-    } catch {
-      fail("failed");
+  function atOpening(tolerance: number) {
+    return Math.abs(video.currentTime - start) / speed <= tolerance;
+  }
+
+  /** False if the actual recorder, rather than the warm-up probe, missed the opening. */
+  async function recordOpening(
+    stream: MediaStream,
+    hear: ReturnType<typeof listenTo>,
+    initialTime: number,
+    deadline: number,
+  ) {
+    const created = new MediaRecorder(stream);
+    recorder = created;
+    const capture = new AbortController();
+    created.addEventListener("dataavailable", ({ data }) => chunks.push(data), {
+      signal: capture.signal,
+    });
+    created.addEventListener(
+      "stop",
+      () => {
+        if (state !== "ending") interrupt("disconnected");
+        finish();
+      },
+      { signal: capture.signal },
+    );
+    // start() changes state immediately; the event waits for actual audio.
+    created.start();
+    const watched = watchClock(video, {
+      stands() {
+        if (created.state === "recording") created.pause();
+        if (state === "recording")
+          timers.stall ??= window.setTimeout(() => interrupt("stalled"), LONGEST_STALL);
+      },
+      moves() {
+        window.clearTimeout(timers.stall);
+        timers.stall = undefined;
+        if (created.state === "paused") created.resume();
+      },
+    });
+    clock = watched;
+    await untilEvent(created, "start", signal);
+    signal.throwIfAborted();
+    if (video.currentTime <= initialTime) watched.stand();
+    while (created.state === "paused") await untilEvent(created, "resume", signal);
+    signal.throwIfAborted();
+    startupTimeLeft(deadline);
+    if (video.paused) throw new Error("Playback stopped during recording startup");
+    if (created.state === "inactive") return true; // Its stop listener reports the failure.
+    if (!atOpening(NEARLY_ON_TIME)) {
+      capture.abort();
+      watched.stop();
+      chunks.length = 0;
+      created.stop();
+      return false;
     }
+    begin(created, hear);
+    return true;
   }
 
   function listenTo(stream: MediaStream) {
@@ -289,13 +306,34 @@ export function startTake({
   return { stop: () => finishWith({ type: "stop" }), release };
 }
 
+/** A late event can run before an already-due timeout. Check the clock before proceeding. */
+function startupTimeLeft(deadline: number) {
+  const left = deadline - performance.now();
+  if (left <= 0) throw new Error("Recording startup timed out");
+  return left;
+}
+
 /** Stops the video at this moment of the story, without a jump if it is already there. */
 async function moveTo(video: HTMLVideoElement, time: number, signal: AbortSignal) {
   video.pause();
   if (Math.abs(video.currentTime - time) > 0.01) video.currentTime = time;
   else if (!video.seeking) return;
-  await new Promise<void>((resolve) => {
-    video.addEventListener("seeked", () => resolve(), { once: true, signal });
+  await untilEvent(video, "seeked", signal);
+}
+
+function untilEvent(target: EventTarget, type: string, signal: AbortSignal) {
+  signal.throwIfAborted();
+  return new Promise<void>((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    target.addEventListener(
+      type,
+      () => {
+        signal.removeEventListener("abort", abort);
+        resolve();
+      },
+      { once: true, signal },
+    );
   });
 }
 

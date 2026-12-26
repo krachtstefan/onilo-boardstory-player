@@ -99,6 +99,7 @@ export function fakeMicrophone() {
     resume() {
       this.state = "recording";
       this.#since = performance.now();
+      setTimeout(() => this.dispatchEvent(new Event("resume")));
     }
     stop() {
       if (this.state === "recording") this.pause();

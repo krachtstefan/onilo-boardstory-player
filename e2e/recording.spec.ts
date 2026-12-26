@@ -214,6 +214,18 @@ test("a take waits for a part of the story that hasn't loaded", async ({ page })
   await videoReady(page);
   await video(page).evaluate((element: HTMLVideoElement) => {
     element.currentTime = 60;
+    // The media clock keeps running while the main thread is busy delivering "playing".
+    // Delay only the first start: the retry must still record from exactly 60.
+    element.addEventListener(
+      "playing",
+      () => {
+        const end = performance.now() + 650;
+        while (performance.now() < end) {
+          /* simulate a long browser task */
+        }
+      },
+      { once: true, capture: true },
+    );
   });
   await button(page, "Vorlesen und aufnehmen").click();
   await expect(button(page, "Abbrechen")).toBeVisible();

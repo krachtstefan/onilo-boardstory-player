@@ -28,16 +28,20 @@ const LONGEST_WARM_UP = 5000;
  * and a recorder only says that it has started once it gets something.
  */
 export async function sendsSound(stream: MediaStream, signal: AbortSignal) {
+  signal.throwIfAborted();
   const probe = new MediaRecorder(stream);
   let timer: number | undefined;
+  let abort: (() => void) | undefined;
   try {
-    return await new Promise<boolean>((resolve) => {
+    return await new Promise<boolean>((resolve, reject) => {
       probe.addEventListener("start", () => resolve(true), { once: true, signal });
-      signal.addEventListener("abort", () => resolve(false), { once: true });
+      abort = () => reject(signal.reason);
+      signal.addEventListener("abort", abort, { once: true });
       timer = window.setTimeout(() => resolve(false), LONGEST_WARM_UP);
       probe.start();
     });
   } finally {
+    if (abort) signal.removeEventListener("abort", abort);
     window.clearTimeout(timer);
     if (probe.state !== "inactive") probe.stop();
   }
