@@ -242,19 +242,20 @@ export function startTake({
     });
   }
 
+  function onVisibilityChange() {
+    if (!document.hidden) return;
+    if (state === "opening") {
+      release();
+      send({ type: "cancel" });
+    } else interrupt("hidden");
+  }
+
   // The video can fail before playback, while seeking to the start.
   video.addEventListener("error", () => interrupt("stalled"), { signal });
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      if (!document.hidden) return;
-      if (state === "opening") send({ type: "cancel" });
-      else interrupt("hidden");
-    },
-    { signal },
-  );
-  // An error after a cancelled start is only an echo of the cancellation.
-  open().catch((error: unknown) => fail(microphone ? "failed" : microphoneProblem(error)));
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal });
+  // The child may have switched tabs while the browser checked the permission.
+  if (document.hidden) onVisibilityChange();
+  else open().catch((error: unknown) => fail(microphone ? "failed" : microphoneProblem(error)));
 
   return { stop: () => finishWith({ type: "stop" }), release };
 }

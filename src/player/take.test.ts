@@ -228,6 +228,19 @@ test("switching tabs before the take runs cancels it", async () => {
   hide(true);
   expect(events).toEqual([{ type: "cancel" }]);
   answer();
+  await wait(10);
+  expect(events).toEqual([{ type: "cancel" }]);
+  expect(microphone.live()).toBe(0);
+  expect(video.paused).toBe(true);
+});
+
+test("switching tabs during the permission check never opens a microphone in the background", async () => {
+  hide(true);
+  start();
+  await wait(10);
+  expect(events).toEqual([{ type: "cancel" }]);
+  expect(microphone.questions).toBe(0);
+  expect(video.paused).toBe(true);
 });
 
 test("a microphone pulled out before the take runs is missing", async () => {
