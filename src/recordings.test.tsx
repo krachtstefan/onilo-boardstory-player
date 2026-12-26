@@ -1,11 +1,12 @@
 import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { recordings, videos } from "./database";
-import { addStory, deleteStory, renameStory } from "./story-library";
+import { addStory, deleteStory, editSections, renameStory } from "./story-library";
 import { deleteSubmission, readSubmissions, watchSubmissions } from "./submission-store";
 import { fakeMedia } from "./test/fake-media";
-import { fillDisk, refuseDeletes, refuseReads } from "./test/fill-disk";
+import { fillDisk, refuseDeletes, refuseReads } from "./test/break-store";
 import { objectUrls } from "./test/object-urls";
 import { deleteAllSubmissions, submit } from "./test/submit";
 import { stubLayout, visit } from "./test/visit";
@@ -188,7 +189,7 @@ describe("the address", () => {
     "“%s” isn't available, and the list still works",
     async (id) => {
       await submit("emil");
-      await visit(`/recordings?submission=${id}`);
+      const { router } = await visit(`/recordings?submission=${id}`);
       const message = await screen.findByText(
         "Diese Aufnahme ist in diesem Browser nicht verfügbar.",
       );
@@ -197,6 +198,8 @@ describe("the address", () => {
       expect(message.isConnected).toBe(false);
       press("Abbrechen");
       await closed();
+      expect(address(router)).toBe("/recordings");
+      expect(screen.queryByText(/nicht verfügbar/)).toBeNull();
     },
   );
 
@@ -228,7 +231,7 @@ describe("listening", () => {
     expect(leni.element.textContent).toContain("Normal · 1×");
   });
 
-  test("another active story or a new title changes nothing", async () => {
+  test("another active story, a new title or other sections change nothing", async () => {
     const dragon = await addStory({
       title: "Der Drache",
       video: new Blob(["dragon"]),
@@ -236,6 +239,10 @@ describe("listening", () => {
     });
     await submit("emil", { storyId: dragon, storyTitle: "Der Drache" });
     await renameStory({ id: dragon }, "Der kleine Drache");
+    await editSections({ id: dragon }, () => [
+      { id: "first", start: 0 },
+      { id: "second", start: 70 },
+    ]);
     const lantern = await addStory({
       title: "Eine Laterne",
       video: new Blob(["lantern"]),
@@ -433,9 +440,43 @@ describe("assessing", () => {
     expect([level(), note()]).toEqual(["Gut", "Eine lange Notiz"]);
     expect(screen.queryByText(/^Bewertung gespeichert/)).toBeNull();
     vi.restoreAllMocks();
+    // Thinking about deleting it doesn't save anything.
+    press("Aufnahme löschen");
+    const asked = await question("Aufnahme von Emil löschen?");
+    fireEvent.click(asked.getByRole("button", { name: "Abbrechen" }));
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    expect(dialog.getByText("Die Bewertung konnte nicht gespeichert werden.")).toBeTruthy();
     press("Bewertung speichern");
     await closed();
     expect(await saved("emil")).toEqual({ level: "good", note: "Eine lange Notiz" });
+  });
+
+  test("a list that can't be read again changes nothing about a stored assessment", async () => {
+    await submit("emil");
+    await visit("/recordings");
+    const { press, choose, closed } = await open();
+    choose("Gut");
+    vi.mocked(readSubmissions).mockRejectedValueOnce(new Error("Disk broken"));
+    press("Bewertung speichern");
+    await closed();
+    expect(screen.getByText("Bewertung gespeichert: Aufnahme von Emil.")).toBeTruthy();
+    expect(await saved("emil")).toEqual({ level: "good", note: "" });
+  });
+
+  test("a list that can't be read again keeps the draft", async () => {
+    await submit("emil");
+    let fail!: () => void;
+    vi.mocked(watchSubmissions).mockImplementationOnce((onChange, onError) => {
+      fail = onError;
+      void readSubmissions().then(onChange);
+      return () => {};
+    });
+    await visit("/recordings");
+    const { write, note } = await open();
+    write("Entwurf");
+    act(() => fail());
+    expect(await screen.findByText(/^Die Aufnahmen konnten nicht geladen werden/)).toBeTruthy();
+    expect(note()).toBe("Entwurf");
   });
 
   test("a submission deleted in another tab closes and says so", async () => {
@@ -506,5 +547,28 @@ describe("deleting", () => {
     fireEvent.click(asked.getByRole("button", { name: "Löschen" }));
     await closed();
     expect(await readSubmissions()).toEqual([]);
+  });
+
+  test("leaving while it is deleted waits, and stays if that fails", async () => {
+    await submit("emil");
+    const { router } = await visit("/recordings");
+    const { press } = await open();
+    press("Aufnahme löschen");
+    const asked = await question("Aufnahme von Emil löschen?");
+    let fail!: () => void;
+    vi.mocked(deleteSubmission).mockImplementationOnce(
+      () =>
+        new Dexie.Promise((_, reject) => {
+          fail = () => reject(new Error("Disk broken"));
+        }),
+    );
+    fireEvent.click(asked.getByRole("button", { name: "Löschen" }));
+    await act(async () => router.history.push("/editor"));
+    act(() => fail());
+    await asked.findByText(/^Die Aufnahme konnte nicht gelöscht werden/);
+    expect(address(router)).toBe("/recordings?submission=emil");
+    expect(screen.queryByText("Änderungen verwerfen?")).toBeNull();
+    fireEvent.click(asked.getByRole("button", { name: "Abbrechen" }));
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
   });
 });

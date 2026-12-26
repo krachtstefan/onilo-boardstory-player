@@ -302,7 +302,7 @@ export const de = {
     delete: "Löschen",
     notDeleted: "Die Aufnahme konnte nicht gelöscht werden. Versuchen Sie es noch einmal.",
   },
-  /** The teacher's player. Only the one for a submission uses `timeline` and the `skip` keys. */
+  /** The teacher's player. Only the one for a submission uses `timeline`, the `skip` keys and what is missing. */
   playback: {
     label: "Wiedergabe",
     videoLoading: "Das Video wird geladen …",

@@ -3,6 +3,25 @@ import type { StoredSubmission } from "../src/submission-store";
 import { databaseName } from "../src/test/lose-videos";
 import { moveTo, video } from "./pages";
 
+declare global {
+  interface Window {
+    /** The last voice the page has loaded. */
+    testVoice?: HTMLAudioElement;
+  }
+}
+
+/** Remembers the voice, so a test can see whether it plays. */
+export const watchVoice = (page: Page) =>
+  page.addInitScript(() => {
+    const NativeAudio = window.Audio;
+    window.Audio = class extends NativeAudio {
+      constructor(source?: string) {
+        super(source);
+        window.testVoice = this;
+      }
+    };
+  });
+
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 

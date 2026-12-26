@@ -80,6 +80,9 @@ type Draft = { level?: AssessmentLevel; note?: string };
 
 const unchanged: Draft = {};
 
+/** A change on its way to the database. */
+type Write = "idle" | "running" | "failed" | "done";
+
 function Review({
   ref,
   submission,
@@ -99,14 +102,18 @@ function Review({
   const isDirty = level !== (saved?.level ?? null) || note.trim() !== (saved?.note ?? "");
   const [missingLevel, setMissingLevel] = useState(false);
   const [question, setQuestion] = useState<"discard" | "delete" | null>(null);
-  const [write, setWrite] = useState<
-    "idle" | "saving" | "notSaved" | "deleting" | "notDeleted" | "done"
-  >("idle");
-  const isBusy = write === "saving" || write === "deleting";
+  const [saving, setSaving] = useState<Write>("idle");
+  const [deletion, setDeletion] = useState<Write>("idle");
+  const isBusy = saving === "running" || deletion === "running";
+  const isDone = saving === "done" || deletion === "done";
   const voice = useRecordedVoice(submission.id);
   // Nobody can assess what they can't hear.
   const isLocked = voice.status === "failed";
   const unsaved = useUnsavedChanges(open && (isDirty || isBusy));
+  const latestUnsaved = useRef(unsaved);
+  useEffect(() => {
+    latestUnsaved.current = unsaved;
+  });
 
   const id = useId();
   const levelGroup = useRef<HTMLDivElement>(null);
@@ -120,6 +127,11 @@ function Review({
     onClose();
   }
 
+  function leave() {
+    isClosing.current = true;
+    unsaved.leave();
+  }
+
   useImperativeHandle(ref, () => ({
     requestClose() {
       if (isBusy) return;
@@ -130,18 +142,15 @@ function Review({
 
   // The teacher can press Back while a change is being stored. Go there instead of to the list.
   const finish = useEffectEvent(() => {
-    if (unsaved.isLeaving) {
-      isClosing.current = true;
-      unsaved.leave();
-    } else if (write === "done") close();
+    if (unsaved.isLeaving) leave();
+    else if (isDone) close();
   });
-  const isFinished = write === "done" || (unsaved.isLeaving && !isBusy && !isDirty);
+  const isFinished = isDone || (unsaved.isLeaving && !isBusy && !isDirty);
   useEffect(() => {
     if (isFinished) finish();
   }, [isFinished]);
 
-  const asksToDiscard =
-    !isBusy && write !== "done" && (question === "discard" || unsaved.isLeaving);
+  const asksToDiscard = !isBusy && !isDone && (question === "discard" || unsaved.isLeaving);
   useEffect(() => {
     // The question would be invisible behind the picture.
     if (asksToDiscard && document.fullscreenElement) void document.exitFullscreen();
@@ -154,22 +163,25 @@ function Review({
       levelGroup.current?.querySelector<HTMLElement>('[role="radio"]')?.focus();
       return;
     }
-    setWrite("saving");
+    setSaving("running");
     try {
       await onSave({ level, note: note.trim() });
-      setWrite("done");
+      setSaving("done");
     } catch {
-      setWrite("notSaved");
+      setSaving("failed");
     }
   }
 
   async function remove() {
-    setWrite("deleting");
+    if (isBusy) return;
+    setDeletion("running");
     try {
       await onDelete();
-      setWrite("done");
+      setDeletion("done");
     } catch {
-      setWrite("notDeleted");
+      setDeletion("failed");
+      // The teacher may have pressed Back in the meantime. They would miss that it didn't work.
+      latestUnsaved.current.stay();
     }
   }
 
@@ -259,13 +271,15 @@ function Review({
           ref={deleteButton}
           variant="destructive"
           aria-haspopup="dialog"
+          disabled={isBusy}
+          focusableWhenDisabled
           onClick={() => setQuestion("delete")}
         >
           <Trash2Icon />
           {t("assessment.deleteRecording")}
         </Button>
         <FieldError id={`${id}-notSaved`} className="mt-0 ml-auto">
-          {write === "notSaved" && t("assessment.notSaved")}
+          {saving === "failed" && t("assessment.notSaved")}
         </FieldError>
         <div className="ml-auto flex flex-wrap gap-3">
           <Button variant="outline" disabled={isBusy} focusableWhenDisabled onClick={close}>
@@ -294,10 +308,8 @@ function Review({
         cancel={t("assessment.keepEditing")}
         onConfirm={() => {
           setQuestion(null);
-          if (unsaved.isLeaving) {
-            isClosing.current = true;
-            unsaved.leave();
-          } else close();
+          if (unsaved.isLeaving) leave();
+          else close();
         }}
         finalFocus={() => !isClosing.current && noteField.current}
       />
@@ -305,13 +317,13 @@ function Review({
         open={open && question === "delete" && !asksToDiscard}
         onCancel={() => {
           setQuestion(null);
-          setWrite("idle");
+          setDeletion("idle");
         }}
         title={t("assessment.deleteQuestion", { recording: title })}
         description={t("assessment.deleteWarning")}
         action={t("assessment.delete")}
-        busy={write === "deleting"}
-        error={write === "notDeleted" ? t("assessment.notDeleted") : undefined}
+        busy={deletion === "running"}
+        error={deletion === "failed" ? t("assessment.notDeleted") : undefined}
         onConfirm={() => void remove()}
         finalFocus={() => !isClosing.current && deleteButton.current}
       />

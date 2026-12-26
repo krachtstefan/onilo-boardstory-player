@@ -13,14 +13,15 @@ import {
   video,
   videoReady,
 } from "./pages";
-import { button, record, recordAndStop, storyTime, submitAs, submitted } from "./recording";
-
-declare global {
-  interface Window {
-    /** The last voice the page has played. */
-    testVoice?: HTMLAudioElement;
-  }
-}
+import {
+  button,
+  record,
+  recordAndStop,
+  storyTime,
+  submitAs,
+  submitted,
+  watchVoice,
+} from "./recording";
 
 const takeTimeline = (page: Page) =>
   page.getByRole("slider", { name: "Zeitleiste deiner Aufnahme" });
@@ -110,15 +111,7 @@ test("at the slower speed, the timeline counts the time of the voice", async ({ 
 
 for (const speed of [1, 0.75]) {
   test(`at ${speed}× the voice stays with the video, also after a seek`, async ({ page }) => {
-    await page.addInitScript(() => {
-      const NativeAudio = window.Audio;
-      window.Audio = class extends NativeAudio {
-        constructor(source?: string) {
-          super(source);
-          window.testVoice = this;
-        }
-      };
-    });
+    await watchVoice(page);
     await openPlayer(page);
     if (speed === 0.75) await slowDown(page);
     await recordAndStop(page, 60, 5);

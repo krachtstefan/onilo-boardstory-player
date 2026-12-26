@@ -4,7 +4,7 @@ import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vite-plus/test";
 import type { StoredSubmission } from "./submission-store";
-import { fillDisk, refuseDeletes, refuseReads } from "./test/fill-disk";
+import { fillDisk, refuseDeletes, refuseReads } from "./test/break-store";
 import { databaseName } from "./test/lose-videos";
 
 type Library = typeof import("./story-library");

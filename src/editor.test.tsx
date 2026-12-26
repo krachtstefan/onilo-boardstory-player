@@ -13,7 +13,7 @@ import {
 } from "./test/editor";
 import { editSections, resetExample } from "./story-library";
 import { exampleStory } from "./example-story";
-import { fillDisk } from "./test/fill-disk";
+import { fillDisk } from "./test/break-store";
 import { visit } from "./test/visit";
 
 const rows = () =>

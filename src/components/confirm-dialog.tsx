@@ -59,7 +59,12 @@ export function ConfirmDialog({
           {raised ? (
             <>
               <DialogClose render={<RaisedButton>{cancel}</RaisedButton>} />
-              <RaisedButton tone="destructive" onClick={onConfirm}>
+              <RaisedButton
+                tone="destructive"
+                disabled={busy}
+                focusableWhenDisabled
+                onClick={onConfirm}
+              >
                 {action}
               </RaisedButton>
             </>

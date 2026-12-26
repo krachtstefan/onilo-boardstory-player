@@ -38,7 +38,8 @@ function Recordings() {
       onOpen={(id) =>
         void navigate({
           search: { submission: id },
-          state: { openedFromList: true },
+          // An old bookmark shows the list too, with a message nobody needs to see again.
+          state: { openedFromList: selectedId === undefined },
           resetScroll: false,
         })
       }

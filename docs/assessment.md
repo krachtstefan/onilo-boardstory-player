@@ -26,6 +26,12 @@ The title and the passage stay as they were when the child submitted. Editing or
 
 A new browser profile shows the first. For the second, search for “Einhorn”.
 
+### Unreadable database
+
+If the browser can't open its database, the page says so instead of claiming that nobody has submitted anything. I only got there by making the database fail in a script before the page loaded.
+
+![Die Aufnahmen konnten nicht geladen werden. The message suggests a reload or a normal window](screenshots/assessment/not-loaded.jpg)
+
 ## Listen
 
 Press “Öffnen” or click anywhere in the row. The dialog opens paused at 0:00. The speed the child chose is at the top right. Press “Abspielen” to hear the child while the story plays without its own sound. The volume belongs to the child's voice. Playback stops where the child stopped reading.
@@ -67,7 +73,7 @@ Without a level, the dialog stays open and says what is missing.
 
 ### Unsaved changes
 
-Change something, then press Escape, ×, the browser's Back button or somewhere outside the dialog. “Weiter bearbeiten” returns to the note with everything still there. “Abbrechen” in the dialog drops the changes without asking. A reload shows the browser's own warning.
+Change something, then press Escape, ×, the browser's Back button or somewhere outside the dialog. “Weiter bearbeiten” returns to the note with everything still there. “Abbrechen” in the dialog drops the changes without asking. If you press Back and then Forward, the question goes away and you can go on writing. A reload shows the browser's own warning.
 
 ![Änderungen verwerfen? with Weiter bearbeiten and Verwerfen](screenshots/assessment/unsaved.jpg)
 
@@ -144,7 +150,7 @@ At 640 × 400, the space left at 200% zoom in a 1280 × 800 window, the whole di
 
 **In Chrome, by script.** [Playwright](../e2e/recordings.spec.ts) submits in `/player`, then finds, plays, assesses and reopens the reading. It checks the 40-second example, that the voice stays within 0.2 seconds of the picture, Back, Forward and reload, focus, the volume, both missing media and the failed writes. It deletes an uploaded story and plays the reading that is left. The [accessibility suite](../e2e/accessibility.spec.ts) runs axe on the list and every state above at four window sizes.
 
-**In Playwright's WebKit, by script.** The same tests passed once in a normal profile, with a small change to the test microphone. That is Safari's engine, not Safari.
+**In Playwright's WebKit, by script.** The same tests pass in a normal profile, with a small change to the test microphone. In one run the recording in `/player` started at the wrong place in the story. It didn't happen again in nine more runs, and I don't know why it did. That is Safari's engine, not Safari.
 
 **Simulated.** The voices are a hum. The full disk, the missing voice and the blocked video are made by the tests, as in the steps above.
 

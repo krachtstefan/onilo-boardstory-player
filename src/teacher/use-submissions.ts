@@ -2,7 +2,9 @@ import { type StoredSubmission, readSubmissions, watchSubmissions } from "@/subm
 import { useEffect, useState } from "react";
 
 type Submissions =
-  | { status: "loading" | "failed"; rows?: undefined }
+  | { status: "loading"; rows?: undefined }
+  /** Keeps what it had, because the teacher may be writing about one of them. */
+  | { status: "failed"; rows: readonly StoredSubmission[] | undefined }
   | { status: "ready"; rows: readonly StoredSubmission[] };
 
 /** The submissions as they are stored right now, newest first. */
@@ -12,13 +14,20 @@ export function useSubmissions() {
     () =>
       watchSubmissions(
         (rows) => setSubmissions({ status: "ready", rows }),
-        () => setSubmissions({ status: "failed" }),
+        () => setSubmissions(({ rows }) => ({ status: "failed", rows })),
       ),
     [],
   );
   return {
     submissions,
-    /** Shows a change that has just been stored, without waiting for the database to report it. */
-    refresh: async () => setSubmissions({ status: "ready", rows: await readSubmissions() }),
+    /**
+     * Shows a change that has just been stored, without waiting for the database to report it. Never
+     * fails, because the change is stored either way.
+     */
+    refresh: () =>
+      readSubmissions().then(
+        (rows) => setSubmissions({ status: "ready", rows }),
+        () => setSubmissions(({ rows }) => ({ status: "failed", rows })),
+      ),
   };
 }

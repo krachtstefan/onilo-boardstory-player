@@ -12,18 +12,18 @@ export type RecordedVoice = {
 /** The voice of one submission. It counts as failed if it's missing or the browser can't play it. */
 export function useRecordedVoice(id: string): RecordedVoice {
   const [attempt, setAttempt] = useState(0);
-  const [read, setRead] = useState<{ attempt: number; audio: Blob | undefined }>();
+  const [read, setRead] = useState<{ id: string; attempt: number; audio: Blob | undefined }>();
   useEffect(() => {
     let current = true;
     const settle = (audio?: Blob) => {
-      if (current) setRead({ attempt, audio });
+      if (current) setRead({ id, attempt, audio });
     };
     loadRecording(id).then(settle, () => settle());
     return () => {
       current = false;
     };
   }, [id, attempt]);
-  const isRead = read?.attempt === attempt;
+  const isRead = read?.id === id && read.attempt === attempt;
   const voice = useVoiceElement(isRead ? read.audio : undefined);
   return {
     status: isRead && !read.audio ? "failed" : (voice?.status ?? "loading"),

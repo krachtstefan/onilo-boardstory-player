@@ -3,6 +3,7 @@ import { exampleStory } from "../src/example-story";
 import { provideMicrophone } from "./microphone";
 import {
   heading,
+  moveTo,
   openNewStory,
   pickStory,
   storyPicker,
@@ -10,15 +11,8 @@ import {
   video,
   videoReady,
 } from "./pages";
-import { button, record, recordAndStop, storyTime, submitAs } from "./recording";
+import { button, record, recordAndStop, storyTime, submitAs, watchVoice } from "./recording";
 import { breakStore, emil, leni, loseVoice, reviewOf, reviewReady, seed } from "./submissions";
-
-declare global {
-  interface Window {
-    /** The last voice the page has loaded. */
-    testVoice?: HTMLAudioElement;
-  }
-}
 
 const openButton = (page: Page, name: string) =>
   page.getByRole("button", { name: new RegExp(`^Öffnen: Aufnahme von ${name},`) });
@@ -30,23 +24,18 @@ const addressOf = (page: Page) => {
   return pathname + search;
 };
 
-/** Remembers every voice, so a test can see whether it plays. */
-const watchVoice = (page: Page) =>
-  page.addInitScript(() => {
-    const NativeAudio = window.Audio;
-    window.Audio = class extends NativeAudio {
-      constructor(source?: string) {
-        super(source);
-        window.testVoice = this;
-      }
-    };
-  });
-
 const voice = (page: Page) =>
   page.evaluate(() => {
     const { currentTime, paused, volume, muted, playbackRate } = window.testVoice ?? {};
     return { currentTime, paused, volume, muted, playbackRate };
   });
+
+/** Plays until the voice is clearly under way. */
+async function hear(page: Page) {
+  await button(page, "Abspielen").click();
+  await expect.poll(async () => (await voice(page)).currentTime).toBeGreaterThan(0.5);
+  expect((await voice(page)).paused).toBe(false);
+}
 
 async function openFromList(page: Page, name: string) {
   await openButton(page, name).click();
@@ -175,16 +164,21 @@ test("Forward from one submission to another stops the first and plays the secon
   await expect.poll(() => storyTime(page)).toBe(98);
   await expect(video(page)).toHaveJSProperty("playbackRate", 1);
   await expect(button(page, "Abspielen")).toBeFocused();
+  await hear(page);
+  await expect.poll(() => storyTime(page)).toBeGreaterThan(98.4);
   await page.goBack();
   await reviewReady(page, "Emil");
   await expect.poll(() => storyTime(page)).toBe(60);
   await expect(video(page)).toHaveJSProperty("playbackRate", 0.75);
+  await hear(page);
+  expect(await storyTime(page)).toBeLessThan(65);
   await page.goBack();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(addressOf(page)).toBe("/recordings");
 });
 
 test("Back, Forward and a refresh follow the address", async ({ page }) => {
+  await watchVoice(page);
   await seed(page, [emil, leni]);
   await openFromList(page, "Emil");
   expect(addressOf(page)).toBe("/recordings?submission=emil");
@@ -196,6 +190,7 @@ test("Back, Forward and a refresh follow the address", async ({ page }) => {
   await reviewReady(page, "Emil");
   await page.reload();
   await reviewReady(page, "Emil");
+  await hear(page);
   // The entry before is still the list, also after the refresh.
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -240,7 +235,10 @@ test("an old bookmark says so above the list and in an empty profile", async ({ 
   await seed(page, [emil], "/recordings?submission=gone");
   await expect(unavailable(page)).toBeVisible();
   await openFromList(page, "Emil");
+  await button(page, "Dialog schließen").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(unavailable(page)).toHaveCount(0);
+  expect(addressOf(page)).toBe("/recordings");
 });
 
 for (const [width, height] of [
@@ -313,6 +311,33 @@ test("a changed draft asks before Back, Escape and a click outside", async ({ pa
   await expect(openButton(page, "Emil")).toBeFocused();
   await openFromList(page, "Emil");
   await expect(note).toHaveValue("");
+});
+
+test("Back and then Forward with a changed draft leads back to it", async ({ page }) => {
+  await seed(page, [emil], "/");
+  await page.getByRole("link", { name: "Aufnahmen" }).click();
+  await openFromList(page, "Emil");
+  const note = reviewOf(page, "Emil").getByRole("textbox");
+  const question = page.getByRole("dialog", { name: "Änderungen verwerfen?" });
+  await note.fill("Entwurf");
+  await page.evaluate(() => history.back());
+  await expect(question).toBeVisible();
+  await page.evaluate(() => history.forward());
+  await expect(question).toHaveCount(0);
+  await expect(note).toHaveValue("Entwurf");
+  expect(addressOf(page)).toBe("/recordings?submission=emil");
+  // Two steps back before the answer. Staying has to make up for both.
+  await page.evaluate(() => history.back());
+  await expect(question).toBeVisible();
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => window.location.pathname !== "/recordings");
+  await question.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect.poll(() => addressOf(page)).toBe("/recordings?submission=emil");
+  await expect(note).toHaveValue("Entwurf");
+  await page.evaluate(() => history.back());
+  await question.getByRole("button", { name: "Verwerfen" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(addressOf(page)).toBe("/recordings");
 });
 
 test("a reload with a changed draft shows the browser's own warning", async ({ page }) => {
@@ -472,6 +497,9 @@ test("a submission keeps its title, passage and video when the story is edited o
   await provideMicrophone(page);
   await page.goto("/editor");
   await openNewStory(page);
+  await moveTo(page, 3);
+  await button(page, "Neuer Abschnitt").click();
+  await expect(button(page, "Abschnitt 2 entfernen")).toBeVisible();
   await page.goto("/player");
   await heading("Der Drache im Schulgarten")(page);
   await videoReady(page);
@@ -490,6 +518,8 @@ test("a submission keeps its title, passage and video when the story is edited o
   await videoReady(page);
   await page.getByRole("textbox", { name: "Titel der Boardstory" }).fill("Der alte Drache");
   await page.getByRole("textbox", { name: "Titel der Boardstory" }).press("Enter");
+  await button(page, "Abschnitt 2 entfernen").click();
+  await expect(button(page, "Abschnitt 2 entfernen")).toHaveCount(0);
   await uploadStory(page, "Eine Laterne.mp4");
   await expect(storyPicker(page)).toHaveText("Eine Laterne");
   await pickStory(page, "Der alte Drache");
@@ -500,6 +530,8 @@ test("a submission keeps its title, passage and video when the story is edited o
   await page.goto("/recordings");
   await openFromList(page, "Emil");
   await expect(reviewOf(page, "Emil")).toContainText("Der Drache im Schulgarten");
+  // The section it names doesn't end there anymore.
+  await expect(reviewOf(page, "Emil").getByText("Abschnitt 1", { exact: true })).toBeVisible();
   // The uploaded video, not the example.
   await expect
     .poll(() => video(page).evaluate((element: HTMLVideoElement) => element.duration))

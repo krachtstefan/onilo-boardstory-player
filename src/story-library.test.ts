@@ -5,7 +5,7 @@ import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { addSection, renameSection } from "./section-editing";
 import type { Library } from "./story-library";
-import { fillDisk } from "./test/fill-disk";
+import { fillDisk } from "./test/break-store";
 import { databaseName, loseVideos } from "./test/lose-videos";
 
 type StoryLibrary = typeof import("./story-library");

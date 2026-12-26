@@ -331,6 +331,19 @@ const states: PageCase[] = [
     },
   },
   {
+    name: "recordings that can't be loaded",
+    path: "/",
+    ready: async (page) => {
+      await page.addInitScript(() => {
+        IDBFactory.prototype.open = () => {
+          throw new DOMException("Not allowed", "InvalidStateError");
+        };
+      });
+      await page.goto("/recordings");
+      await expect(page.getByText(/^Die Aufnahmen konnten nicht geladen werden/)).toBeVisible();
+    },
+  },
+  {
     name: "assessment saved without a level",
     path: "/recordings",
     ready: async (page) => {
