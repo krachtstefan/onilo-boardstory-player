@@ -1,10 +1,14 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
 import { animationsDone, holdRequest, moveTo, video, videoReady } from "./pages";
+import { openLeni } from "./submissions";
 
 const editor = {
   name: "editor",
-  path: "/editor",
+  open: async (page: Page) => {
+    await page.goto("/editor");
+    await videoReady(page);
+  },
   timeline: "Zeitleiste",
   back: "Bild zurück",
   forward: "Bild vor",
@@ -28,7 +32,7 @@ const editor = {
 };
 const dialog = {
   name: "assessment dialog",
-  path: "/design?screen=assessment",
+  open: openLeni,
   timeline: "Zeitleiste der Aufnahme",
   back: "5 Sek. zurück",
   forward: "5 Sek. vor",
@@ -82,8 +86,8 @@ const appearance = (control: Locator) =>
  * the look of those with the same icon.
  */
 async function sharedControls(page: Page, player: Player, width: number) {
-  await page.goto(player.path);
-  await videoReady(page);
+  await player.open(page);
+  await animationsDone(page);
   await page.locator("[data-media-player]").evaluate((card, cardWidth) => {
     card.style.width = `${cardWidth}px`;
   }, width);
@@ -128,7 +132,7 @@ const sectionRows = (page: Page) =>
   page.getByRole("button", { name: /^Zu Abschnitt \d+ springen$/ });
 
 for (const player of players) {
-  const { name, path, timeline, step, bigStep, labelledFrom } = player;
+  const { name, open, timeline, step, bigStep, labelledFrom } = player;
 
   test(`${name}: the controls are in one row, or sound and fullscreen are below the rest`, async ({
     page,
@@ -145,8 +149,7 @@ for (const player of players) {
     ] as const) {
       await test.step(`${width} × ${height}`, async () => {
         await page.setViewportSize({ width, height });
-        await page.goto(path);
-        await videoReady(page);
+        await open(page);
         const { left, right } = controls(page, player);
         expect(await rows(left)).toBe(1);
         expect(await rows(right)).toBe(1);
@@ -162,8 +165,7 @@ for (const player of players) {
   test(`${name}: the arrows press the step buttons, wherever the last click was`, async ({
     page,
   }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const slider = page.getByRole("slider", { name: timeline, exact: true });
     for (const [place, click] of [
       ["the video", () => video(page).click()],
@@ -188,8 +190,7 @@ for (const player of players) {
   });
 
   test(`${name}: the space bar, M and F press their buttons, once while held`, async ({ page }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const button = (label: string) => page.getByRole("button", { name: label, exact: true });
     for (const [place, focus] of [
       ["the video", () => video(page).click()],
@@ -221,8 +222,7 @@ for (const player of players) {
   test(`${name}: the space bar presses the focused button instead, and only once`, async ({
     page,
   }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const [play, , forward] = controls(page, player).left;
     const before = await time(page);
     // Long enough for a second reaction to see what the first one did.
@@ -241,8 +241,7 @@ for (const player of players) {
   test(`${name}: the legend lists the main shortcuts, and Escape closes nothing but the legend`, async ({
     page,
   }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const help = page.getByRole("button", { name: "Tastenkürzel" });
     const legend = page.getByRole("dialog", { name: "Tastenkürzel" });
     const lines = () =>
@@ -290,8 +289,7 @@ for (const player of players) {
   });
 
   test(`${name}: the keys work while the legend is open, and it stays open`, async ({ page }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const button = (label: string) => page.getByRole("button", { name: label, exact: true });
     const legend = page.getByRole("dialog", { name: "Tastenkürzel" });
     await button("Tastenkürzel").click();
@@ -316,8 +314,7 @@ for (const player of players) {
   test(`${name}: the space bar plays as soon as a click on “Tastenkürzel” is over`, async ({
     page,
   }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const help = page.getByRole("button", { name: "Tastenkürzel" });
     const legend = page.getByRole("dialog", { name: "Tastenkürzel" });
     // The button follows Vidstack. The video itself changes a moment earlier, when Vidstack would
@@ -342,8 +339,7 @@ for (const player of players) {
   });
 
   test(`${name}: the volume keeps its arrows`, async ({ page }) => {
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const before = await time(page);
     const volume = page.getByRole("slider", { name: "Lautstärke" });
     await volume.focus();
@@ -356,8 +352,7 @@ for (const player of players) {
 
   test(`${name}: a key gives its button the look of a mouse press`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(path);
-    await videoReady(page);
+    await open(page);
     const [, , forward] = controls(page, player).left;
     /** Everything that differs from the button at rest. Waits for colors that are still fading. */
     const look = async () => {
@@ -388,8 +383,7 @@ for (const player of players) {
 
 test("a pressed button also stands out in a contrast theme", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
-  await page.goto(editor.path);
-  await videoReady(page);
+  await editor.open(page);
   const [, , forward] = controls(page, editor).left;
   const background = () => forward.evaluate((button) => getComputedStyle(button).backgroundColor);
   const rest = await background();
@@ -522,8 +516,7 @@ test("“Neuer Abschnitt” follows playback and stays exactly where it is", asy
 });
 
 test("two quick steps in the assessment dialog advance ten seconds", async ({ page }) => {
-  await page.goto(dialog.path);
-  await videoReady(page);
+  await dialog.open(page);
   const before = await time(page);
   // Both presses arrive before Vidstack reports the first seek.
   await page.getByRole("button", { name: dialog.forward }).evaluate((button: HTMLButtonElement) => {
@@ -537,8 +530,7 @@ test("two quick steps in the assessment dialog advance ten seconds", async ({ pa
 test("in the assessment dialog the space bar starts the recording over at its end", async ({
   page,
 }) => {
-  await page.goto(dialog.path);
-  await videoReady(page);
+  await dialog.open(page);
   const elapsed = page.getByRole("region", { name: "Wiedergabe" }).locator("time").first();
   await expect(elapsed).toHaveText("0:00");
   await page.getByRole("slider", { name: dialog.timeline, exact: true }).press("End");
@@ -552,8 +544,7 @@ test("in the assessment dialog the space bar starts the recording over at its en
 test("in the assessment dialog, playing right after a jump to the end starts the recording over", async ({
   page,
 }) => {
-  await page.goto(dialog.path);
-  await videoReady(page);
+  await dialog.open(page);
   const start = await time(page);
   const timeline = page.getByRole("slider", { name: dialog.timeline, exact: true });
   await timeline.evaluate(async (slider) => {
@@ -572,8 +563,7 @@ test("in the assessment dialog, playing right after a jump to the end starts the
 });
 
 test("in the assessment dialog the digits, J and L do nothing", async ({ page }) => {
-  await page.goto(dialog.path);
-  await videoReady(page);
+  await dialog.open(page);
   const before = await time(page);
   for (const focus of [
     () => video(page).click(),
@@ -588,8 +578,7 @@ test("in the assessment dialog the digits, J and L do nothing", async ({ page })
 });
 
 test("the dialog's text field and levels keep the space bar, M and F", async ({ page }) => {
-  await page.goto(dialog.path);
-  await videoReady(page);
+  await dialog.open(page);
   const { left, right } = controls(page, dialog);
   const note = page.getByRole("textbox", { name: "Interne Notiz" });
   await note.fill("");

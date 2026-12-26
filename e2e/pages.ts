@@ -1,6 +1,7 @@
 import { type Page, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { exampleStory } from "../src/example-story";
+import { openLeni } from "./submissions";
 
 export type PageCase = {
   name: string;
@@ -134,7 +135,16 @@ export const sectionFile = (sections: unknown[]) => ({
 export const pages: PageCase[] = [
   { name: "home", path: "/", ready: heading("Hör zu und lies selbst vor!") },
   { name: "editor", path: "/editor", ready: videoReady },
-  { name: "recordings", path: "/recordings", ready: heading("Aufnahmen") },
+  {
+    name: "recordings",
+    path: "/recordings",
+    ready: (page) => expect(page.getByText("Noch keine Aufnahmen abgegeben.")).toBeVisible(),
+  },
+  {
+    name: "recordings with an assessed one open",
+    path: "/recordings?submission=leni",
+    ready: (page) => openLeni(page),
+  },
   { name: "player", path: "/player", ready: videoReady },
   {
     name: "unknown address",

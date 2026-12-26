@@ -17,6 +17,16 @@ import {
   uploadStory,
   videoReady,
 } from "./pages";
+import {
+  breakStore,
+  emil,
+  leni,
+  loseVoice,
+  openLeni,
+  reviewOf,
+  reviewReady,
+  seed,
+} from "./submissions";
 
 // The last size is what 200% zoom leaves of a 1280 × 800 window.
 const sizes = [
@@ -295,18 +305,102 @@ const states: PageCase[] = [
       await expect(page.getByRole("button", { name: "Nochmal versuchen" })).toBeVisible();
     },
   },
-  { name: "dashboard", path: "/design?screen=dashboard", ready: heading("Aufnahmen") },
-  { name: "assessment", path: "/design?screen=assessment", ready: videoReady },
+  {
+    name: "recordings with an open and an assessed one",
+    path: "/recordings",
+    ready: async (page) => {
+      await seed(page, [emil, leni]);
+      await expect(page.getByText("2 Aufnahmen · 1 offen")).toBeVisible();
+    },
+  },
+  {
+    name: "recordings with a search that finds none",
+    path: "/recordings",
+    ready: async (page) => {
+      await seed(page, [emil, leni]);
+      await page.getByRole("searchbox").fill("Einhorn");
+      await expect(page.getByRole("button", { name: "Filter zurücksetzen" })).toBeVisible();
+    },
+  },
+  {
+    name: "recordings with an old bookmark",
+    path: "/recordings",
+    ready: async (page) => {
+      await seed(page, [emil, leni], "/recordings?submission=gone");
+      await expect(page.getByText(/^Diese Aufnahme ist in diesem Browser nicht/)).toBeVisible();
+    },
+  },
   {
     name: "assessment saved without a level",
-    path: "/design?screen=dashboard",
+    path: "/recordings",
     ready: async (page) => {
-      await page
-        .getByRole("button", { name: /Aufnahme von Emil/ })
-        .first()
-        .click();
+      await openEmil(page);
       await page.getByRole("button", { name: "Bewertung speichern" }).click();
-      await expect(page.getByRole("alert")).toBeVisible();
+      await expect(page.getByText(/^Wählen Sie eine Bewertung aus/)).toBeVisible();
+    },
+  },
+  {
+    name: "assessment that couldn't be saved",
+    path: "/recordings",
+    ready: async (page) => {
+      await openLeni(page);
+      await reviewOf(page, "Leni").getByText("Sehr gut").click();
+      await breakStore(page, "put");
+      await page.getByRole("button", { name: "Bewertung speichern" }).click();
+      await expect(page.getByText(/^Die Bewertung konnte nicht gespeichert/)).toBeVisible();
+    },
+  },
+  {
+    name: "assessment without its video",
+    path: "/",
+    ready: async (page) => {
+      await page.route(exampleStory.videoUrl, (route) => route.abort());
+      await seed(page, [emil], "/recordings?submission=emil");
+      await expect(page.getByText("Das Video ist nicht verfügbar.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Abspielen" })).toBeEnabled();
+    },
+  },
+  {
+    name: "assessment without its voice",
+    path: "/recordings",
+    ready: async (page) => {
+      await seed(page, [leni]);
+      await loseVoice(page);
+      await page.goto("/recordings?submission=leni");
+      await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+    },
+  },
+  {
+    name: "assessment asking before it drops changes",
+    path: "/recordings",
+    ready: async (page) => {
+      await openEmil(page);
+      await reviewOf(page, "Emil").getByRole("textbox").fill("Entwurf");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog", { name: "Änderungen verwerfen?" })).toBeVisible();
+      // Otherwise the browser's own warning would stop the next page.
+      await page.evaluate(() => {
+        window.addEventListener("beforeunload", (event) => event.stopImmediatePropagation(), true);
+      });
+    },
+  },
+  {
+    name: "assessment asking before it deletes a recording",
+    path: "/recordings",
+    ready: async (page) => {
+      await openEmil(page);
+      await askToDelete(page);
+    },
+  },
+  {
+    name: "assessment after a deletion that failed",
+    path: "/recordings",
+    ready: async (page) => {
+      await openEmil(page);
+      await breakStore(page, "delete");
+      const question = await askToDelete(page);
+      await question.getByRole("button", { name: "Löschen" }).click();
+      await expect(question.getByRole("alert")).toBeInViewport({ ratio: 1 });
     },
   },
   {
@@ -562,9 +656,9 @@ const states: PageCase[] = [
   },
   {
     name: "assessment with the legend of its shortcuts",
-    path: "/design?screen=assessment",
+    path: "/recordings",
     ready: async (page) => {
-      await videoReady(page);
+      await openLeni(page);
       await openLegend(page);
     },
   },
@@ -633,6 +727,18 @@ async function submitAsLeni(page: Page) {
   await dialog.getByText("Hase").click();
   await dialog.getByRole("textbox").fill("Leni");
   await dialog.getByRole("button", { name: "Abgeben" }).click();
+}
+
+async function openEmil(page: Page) {
+  await seed(page, [emil], "/recordings?submission=emil");
+  await reviewReady(page, "Emil");
+}
+
+async function askToDelete(page: Page) {
+  await page.getByRole("button", { name: "Aufnahme löschen" }).click();
+  const question = page.getByRole("dialog", { name: "Aufnahme von Emil löschen?" });
+  await expect(question).toBeVisible();
+  return question;
 }
 
 async function openLegend(page: Page) {

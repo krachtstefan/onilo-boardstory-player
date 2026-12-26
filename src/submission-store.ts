@@ -65,15 +65,18 @@ export function watchSubmissions(
   onChange: (submissions: readonly StoredSubmission[]) => void,
   onError: () => void,
 ) {
-  // A live query would hide a database that can't be opened and never answer.
-  const read = () => readSubmissions().catch(() => null);
-  const subscription = liveQuery(read).subscribe((rows) => (rows ? onChange(rows) : onError()));
+  const subscription = liveQuery(tryToRead).subscribe((rows) =>
+    rows ? onChange(rows) : onError(),
+  );
   return () => subscription.unsubscribe();
 }
 
 export async function readSubmissions(): Promise<readonly StoredSubmission[]> {
   return (await submissions.orderBy("createdAt").toArray()).toReversed();
 }
+
+/** A live query would hide a database that can't be opened and never answer. */
+const tryToRead = () => readSubmissions().catch(() => null);
 
 /** The student's voice. Undefined if it's missing. */
 export async function loadRecording(id: string) {
