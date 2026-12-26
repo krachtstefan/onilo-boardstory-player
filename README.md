@@ -15,7 +15,7 @@ Three eight-hour days. Estimates include feature tests, documentation and PR rev
 | [3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) | Player mockups and visual direction for children and teachers | 2 | 5 |
 | [4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) | German starting page with shared controls and navigation | 0.5 | 0.5 |
 | [5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) | Select a local video, add sections and reopen it | 2.5 | 3 |
-| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | |
+| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | 3 |
 | [7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) | Record, replay and submit a passage | 4 | |
 | [8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) | Listen to submissions and save assessments | 2 | |
 | [9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) | Verified classroom workflow and regression tests | 1.5 | |
