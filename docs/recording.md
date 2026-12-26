@@ -119,7 +119,7 @@ At 640 × 400, the space left at 200% zoom, the form scrolls and the buttons sta
 
 After saving, the story is paused where the passage started.
 
-![Deine Aufnahme ist abgegeben. appears at the top above the story at 0:33](screenshots/recording/submitted.jpg)
+![Deine Aufnahme ist abgegeben. appears above the round button, with the story at 0:33](screenshots/recording/submitted.jpg)
 
 `/recordings` doesn't list submissions until #8. Until then, look for them in Chrome's developer tools under Application, IndexedDB.
 

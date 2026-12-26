@@ -316,12 +316,21 @@ function StudentConsole({
 
   return (
     <VoiceSoundContext value={take ? voice.sound : null}>
-      <PlayerConsole
-        controls={{ ...phaseControls(), callout: callout(), announcement }}
-        speed={speed}
-        onSettingsOpenChange={view.onSettingsOpenChange}
-        mainAction={mainAction}
-      />
+      <div className="relative">
+        <PlayerConsole
+          controls={{ ...phaseControls(), callout: callout(), announcement }}
+          speed={speed}
+          onSettingsOpenChange={view.onSettingsOpenChange}
+          mainAction={mainAction}
+        />
+        {/* Over the lower edge of the picture, near the button the child has just pressed. */}
+        <Toaster
+          large
+          manager={toast}
+          label={t("submission.notifications")}
+          className="absolute bottom-full left-1/2 z-50 mb-6 w-max -translate-x-1/2"
+        />
+      </div>
       <SubmitDialog
         container={player?.el}
         finalFocus={() => submitKey.current ?? mainAction.current}
@@ -363,11 +372,6 @@ function StudentConsole({
         action={t("player.leave")}
         cancel={t("player.stay")}
         onConfirm={leaving.leave}
-      />
-      <Toaster
-        manager={toast}
-        label={t("submission.notifications")}
-        className="fixed top-4 left-1/2 z-50 -translate-x-1/2"
       />
     </VoiceSoundContext>
   );

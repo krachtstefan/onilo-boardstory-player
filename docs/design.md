@@ -179,6 +179,7 @@ A story without sections has no screen here. “Zurück” and “Vor” are dis
 | ![A small callout with headphones points at Ton aus](screenshots/mockups/headphones.jpg) | ![Flat bars above Ich höre dich nicht](screenshots/mockups/silent-microphone.jpg) |
 
 - **A callout at the round button prepares the child for the browser's question.** It only appears if the browser is going to ask. A blocked, missing or busy microphone uses the same callout with “Nochmal versuchen”.
+- **The message after submitting appears above the round button.** It was at the top of the window first, where it was easy to miss. It slides up from below, near the button the child has just pressed.
 - **An animal and a name are required.** Without a name, teachers couldn't tell who was reading.
 - **“Bist du Leni?” asks about the whole child.** The first version showed the filled-in form with a link “Ich bin jemand anderes” next to the animals. It read as “I am a different animal”.
 - **The headphone hint appears at “Ton aus”.** It was in “Mehr” first, but children turn the sound on with the button. It shows once per recording, disappears after five seconds and never takes the focus.
