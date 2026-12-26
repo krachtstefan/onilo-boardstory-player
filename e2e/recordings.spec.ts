@@ -518,6 +518,25 @@ test("a submission keeps its title, passage and video when the story is edited o
   await expect.poll(() => storyTime(page)).toBeGreaterThan(0.5);
 });
 
+test("long names and titles hide neither the assessment nor the speed", async ({ page }) => {
+  const words =
+    "Der Drache im Schulgarten und die verschwundene Laterne, die niemand je gesehen hat";
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await seed(page, [
+    {
+      ...emil,
+      name: "Maximiliane-Alexandra von der Hohenlohe",
+      storyTitle: words,
+      passageLabel: `Abschnitt 28 „${words}“`,
+    },
+  ]);
+  await expect(page.getByRole("cell", { name: "Offen" })).toBeInViewport({ ratio: 1 });
+  await openButton(page, "Maximiliane-Alexandra von der Hohenlohe").click();
+  await expect(page.getByText("Langsamer · 0,75×")).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "Dialog schließen")).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "Bewertung speichern")).toBeInViewport({ ratio: 1 });
+});
+
 test("the stacked questions fit at 640 × 400", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 400 });
   await seed(page, [emil]);

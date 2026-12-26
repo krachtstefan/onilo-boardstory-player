@@ -5,6 +5,7 @@ import { formatTime } from "@/format-time";
 import { t } from "@/i18n";
 import { passageDuration } from "@/passage";
 import type { StoredSubmission } from "@/submission-store";
+import { cn } from "cn";
 import { ArrowDownIcon, SearchIcon } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { AssessmentBadge } from "./assessment-badge";
@@ -136,7 +137,7 @@ export function RecordingsTable({
                 </th>
               </tr>
             </thead>
-            <tbody className="[&_:is(td,th)]:h-13 [&_tr:last-child>*]:border-b-0">
+            <tbody className="[&_:is(td,th)]:h-13 [&_:is(td,th)]:py-1.5 [&_tr:last-child>*]:border-b-0">
               {visible.map((submission) => (
                 <Row key={submission.id} submission={submission} onOpen={onOpen} />
               ))}
@@ -177,11 +178,15 @@ function Row({
       <th scope="row">
         <span className="flex items-center gap-2.5 text-[0.9375rem]/5.5">
           <StudentAvatar animal={animal} />
-          <span className="font-extrabold">{name}</span>
+          <Wrapping className="max-w-48 font-extrabold">{name}</Wrapping>
         </span>
       </th>
-      <td>{storyTitle}</td>
-      <td className="tabular-nums">{passageLabel}</td>
+      <td>
+        <Wrapping className="max-w-52">{storyTitle}</Wrapping>
+      </td>
+      <td className="tabular-nums">
+        <Wrapping className="max-w-44">{passageLabel}</Wrapping>
+      </td>
       <td className="text-right tabular-nums">
         {t("time.duration", { time: formatTime(passageDuration(submission)) })}
       </td>
@@ -211,5 +216,12 @@ function Row({
         </Button>
       </td>
     </tr>
+  );
+}
+
+/** Text of any length. The other cells stay on one line. */
+function Wrapping({ className, children }: { className: string; children: string }) {
+  return (
+    <span className={cn("block w-max wrap-anywhere whitespace-normal", className)}>{children}</span>
   );
 }

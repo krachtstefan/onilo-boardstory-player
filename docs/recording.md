@@ -127,7 +127,7 @@ After saving, the story is paused where the passage started.
 
 ![Deine Aufnahme ist abgegeben. appears above the round button, with the story at 0:33](screenshots/recording/submitted.jpg)
 
-`/recordings` doesn't list submissions until #8. Until then, look for them in Chrome's developer tools under Application, IndexedDB.
+Teachers find it under “Aufnahmen” on the starting page. [Assessing](assessment.md) goes on from there.
 
 Deleting an uploaded story in the editor removes it from the list along with its sections. Submitted recordings keep their video. If the teacher deletes the story in another tab before the first submission, the open player saves the video again with the recording. The story stays off the list.
 

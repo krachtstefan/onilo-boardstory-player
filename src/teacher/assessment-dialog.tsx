@@ -325,14 +325,19 @@ function ReviewHeader({ submission }: { submission: StoredSubmission }) {
   return (
     <header className="flex shrink-0 items-center gap-3 border-b border-divider py-4 pr-4 pl-6 max-[960px]:flex-wrap max-[960px]:gap-y-1.5">
       <StudentAvatar animal={animal} className="size-11 [&_svg]:size-6" />
-      <div className="max-[960px]:min-w-0 max-[960px]:flex-1">
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <DialogTitle>{recordingTitle(submission)}</DialogTitle>
         <DialogDescription className="font-extrabold text-primary italic">
           {storyTitle}
         </DialogDescription>
       </div>
-      <dl className="mr-5 ml-auto flex gap-7 max-[960px]:order-1 max-[960px]:mx-0 max-[960px]:w-full max-[960px]:flex-wrap max-[960px]:gap-y-1.5">
-        <Fact term={t("recordings.section")}>{passageLabel}</Fact>
+      <dl className="mr-5 flex shrink-0 gap-7 max-[960px]:order-1 max-[960px]:mr-0 max-[960px]:w-full max-[960px]:flex-wrap max-[960px]:gap-y-1.5">
+        <Fact term={t("recordings.section")}>
+          {/* It contains the title of a section, which can be long. */}
+          <span className="block w-max max-w-48 wrap-anywhere whitespace-normal max-[960px]:max-w-full">
+            {passageLabel}
+          </span>
+        </Fact>
         <Fact term={t("recordings.duration")}>
           {t("time.duration", { time: formatTime(passageDuration(submission)) })}
         </Fact>
