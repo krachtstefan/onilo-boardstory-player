@@ -32,8 +32,10 @@ function leaveEnd(time: number, { target: player }: MediaSeekedEvent) {
   setTimeout(() => {
     const { provider } = player;
     if (!isVideoProvider(provider) || provider.video.seeking) return;
-    ended.set(provider.video.ended);
-    realCurrentTime.set(provider.video.currentTime);
+    const { video } = provider;
+    // Chrome on Linux sometimes stands exactly at the end after a seek and doesn't call it ended.
+    ended.set(video.ended || video.currentTime >= video.duration);
+    realCurrentTime.set(video.currentTime);
   });
 }
 
