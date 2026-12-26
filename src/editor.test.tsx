@@ -878,7 +878,7 @@ describe("when the video doesn't load", () => {
     expect(screen.queryByText("Das Video wird geladen …")).toBeNull();
     fireEvent.click(addButton());
     expect(screen.queryByText(/kann kein neuer Abschnitt/)).toBeNull();
-    expect(await stored()).toHaveLength(46);
+    expect(await stored()).toHaveLength(80);
   });
 
   test("an uploaded story's message doesn't blame the connection", async () => {
@@ -941,7 +941,7 @@ describe("removing all sections", () => {
 });
 
 describe("the example", () => {
-  const original = "SDG 13: Maßnahmen zum Klimaschutz";
+  const original = "Der Mond macht Pause";
 
   test("can be renamed, and the list still says that it's the example", async () => {
     await visit("/editor");
@@ -969,7 +969,7 @@ describe("the example", () => {
     await screen.findByText("Beispiel zurückgesetzt.");
     await waitFor(async () => expect(await openStoryTitle()).toBe(`${original} (Beispiel)`));
     expect((await storyTitle()).value).toBe(original);
-    expect(rows()).toHaveLength(46);
+    expect(rows()).toHaveLength(80);
     const button = await resetButton();
     await waitFor(() => expect(document.activeElement).toBe(button));
   });
@@ -983,7 +983,7 @@ describe("the example", () => {
     await screen.findByText("Beispiel zurückgesetzt.");
     await waitFor(async () => expect((await storyTitle()).value).toBe(original));
     expect(screen.queryByText("Geben Sie einen Titel ein.")).toBeNull();
-    expect(rows()).toHaveLength(46);
+    expect(rows()).toHaveLength(80);
   });
 
   test.each([
@@ -994,22 +994,22 @@ describe("the example", () => {
     async (_, restore) => {
       await visit("/editor");
       await loaded();
-      // Moving section 3 to 0:12 rules out 0:15 for section 2 until the reset.
-      type(timeOf(3), "12");
+      // Moving section 3 to 2.9 rules out 2.7 for section 2 until the reset.
+      type(timeOf(3), "2,90");
       fireEvent.blur(timeOf(3));
-      await waitFor(() => expect(timeOf(3).value).toBe("0:12,00"));
-      type(timeOf(2), "15");
+      await waitFor(() => expect(timeOf(3).value).toBe("0:02,90"));
+      type(timeOf(2), "2,70");
       fireEvent.blur(timeOf(2));
       await screen.findByText(/^Die Zeit muss/);
       type(await storyTitle(), "");
       fireEvent.blur(await storyTitle());
       await screen.findByText("Geben Sie einen Titel ein.");
       await restore();
-      await waitFor(() => expect(timeOf(3).value).toBe("0:16,50"));
-      expect(timeOf(2).value).toBe("0:10,50");
+      await waitFor(() => expect(timeOf(3).value).toBe("0:03,30"));
+      expect(timeOf(2).value).toBe("0:02,37");
       expect((await storyTitle()).value).toBe(original);
       expect(screen.queryByText("Geben Sie einen Titel ein.")).toBeNull();
-      expect((await stored())[1]).toEqual({ start: 10.5 });
+      expect((await stored())[1]).toEqual({ start: 2.37 });
     },
   );
 
@@ -1030,7 +1030,7 @@ describe("the example", () => {
     expect((await savedLibrary()).active.title).toBe(original);
     expect((await storyTitle()).value).toBe(original);
     expect(titleOf(2).value).toBe("");
-    expect(timeOf(3).value).toBe("0:16,50");
+    expect(timeOf(3).value).toBe("0:03,30");
   });
 
   test("a full disk keeps the changes and says what to do", async () => {

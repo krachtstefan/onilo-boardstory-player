@@ -9,7 +9,14 @@ import {
   useSliderStore,
 } from "@vidstack/react";
 import { cn } from "cn";
-import { type PointerEvent as ReactPointerEvent, memo, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  memo,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { homeAndEnd } from "./slider-keys";
 import { TimelineGrip, TimelineRow } from "./timeline";
 import { useValueText } from "./use-value-text";
@@ -66,12 +73,14 @@ export function StoryTimeline({
   videoUrl,
   compact = false,
   precise = false,
+  disabled = false,
 }: {
   position: StoryPosition;
   videoUrl: string | undefined;
   compact?: boolean;
   /** Shows the position with hundredths of a second. */
   precise?: boolean;
+  disabled?: boolean;
 }) {
   const { time, duration, sections } = position;
   const remote = useMediaRemote();
@@ -79,15 +88,41 @@ export function StoryTimeline({
   /** Where the button went down, as long as it can still become a click. */
   const pressedAt = useRef<number>(undefined);
   // The preview streams a second copy of the video, so it only mounts once someone needs it.
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState<"hidden" | "pointer" | number>("hidden");
+  const selected = typeof preview === "number" ? sections[preview] : undefined;
+  const previewKey = useRef<string | null>(null);
   useEffect(() => {
-    if (!preview) return undefined;
+    if (preview === "hidden") return undefined;
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPreview(false);
+      if (event.key === "Escape") setPreview("hidden");
     };
     window.addEventListener("keydown", dismissOnEscape);
     return () => window.removeEventListener("keydown", dismissOnEscape);
   }, [preview]);
+
+  // Capture before Vidstack: it seeks on keyup, even if Shift was released first.
+  function previewSection(event: ReactKeyboardEvent) {
+    if (disabled || compact || !duration || !sections.length) return;
+    const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (event.shiftKey && direction) {
+      previewKey.current = event.key;
+      const from = typeof preview === "number" ? preview : position.index;
+      const index = Math.max(0, Math.min(sections.length - 1, from + direction));
+      const section = sections[index];
+      if (section) {
+        setPreview(index);
+        slider.current?.$state.pointerValue.set(share(section.start, duration));
+      }
+    } else if (selected && event.key === "Enter") {
+      remote.seek(selected.start);
+      setPreview("hidden");
+    } else {
+      if (direction || event.key === "Home" || event.key === "End") setPreview("pointer");
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
   function sectionAt({ clientX }: { clientX: number }) {
     const box = slider.current?.el?.getBoundingClientRect();
@@ -99,6 +134,7 @@ export function StoryTimeline({
 
   /** Puts the slider's pointer on a mark close to it. The preview shows whatever is there. */
   function snapPointer(event: ReactPointerEvent) {
+    if (selected) setPreview("pointer");
     if (event.buttons > 0 && !isClick(event)) {
       pressedAt.current = undefined;
       return;
@@ -108,43 +144,66 @@ export function StoryTimeline({
   }
 
   return (
-    <TimelineRow current={time} total={duration} compact={compact} precise={precise}>
-      <TimeSlider.Root
-        ref={slider}
-        aria-label={t("player.timeline")}
-        className={cn(
-          "relative cursor-pointer touch-none rounded-xl aria-disabled:cursor-default",
-          compact ? "h-10" : "h-12",
-        )}
-        onPointerEnter={() => setPreview(true)}
-        onPointerDown={(event) => {
-          pressedAt.current = event.clientX;
-          snapPointer(event);
-        }}
-        onPointerMove={snapPointer}
-        onMediaSeekRequest={(_, request) => {
-          const release = request.triggers.findType("pointerup");
-          const section =
-            release instanceof PointerEvent && isClick(release) ? sectionAt(release) : undefined;
-          pressedAt.current = undefined;
-          if (!section) return;
-          request.preventDefault();
-          remote.seek(section.start);
-        }}
-        onFocus={() => setPreview(true)}
-        onKeyDown={homeAndEnd(
-          () => remote.seek(0),
-          () => remote.seek(duration),
-        )}
-      >
-        <InteractiveRail
-          position={position}
-          videoUrl={videoUrl}
-          preview={preview}
-          compact={compact}
-        />
-      </TimeSlider.Root>
-    </TimelineRow>
+    <>
+      {!compact && (
+        <output className="sr-only">
+          {selected &&
+            t("player.preview", {
+              position: spokenPosition(positionAt(sections, selected.start, duration)),
+            })}
+        </output>
+      )}
+      <TimelineRow current={time} total={duration} compact={compact} precise={precise}>
+        <TimeSlider.Root
+          ref={slider}
+          disabled={disabled}
+          aria-label={t("player.timeline")}
+          className={cn(
+            "relative cursor-pointer touch-none rounded-xl aria-disabled:cursor-default",
+            compact ? "h-10" : "h-12",
+          )}
+          onPointerEnter={() => setPreview("pointer")}
+          onPointerDown={(event) => {
+            pressedAt.current = event.clientX;
+            snapPointer(event);
+          }}
+          onPointerMove={snapPointer}
+          onMediaSeekRequest={(_, request) => {
+            const release = request.triggers.findType("pointerup");
+            const section =
+              release instanceof PointerEvent && isClick(release) ? sectionAt(release) : undefined;
+            pressedAt.current = undefined;
+            if (!section) return;
+            request.preventDefault();
+            remote.seek(section.start);
+          }}
+          onFocus={() => setPreview("pointer")}
+          onBlur={() => {
+            previewKey.current = null;
+            setPreview("hidden");
+          }}
+          onKeyDownCapture={previewSection}
+          onKeyUpCapture={(event) => {
+            if (event.key !== previewKey.current) return;
+            previewKey.current = null;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onKeyDown={homeAndEnd(
+            () => remote.seek(0),
+            () => remote.seek(duration),
+          )}
+        >
+          <InteractiveRail
+            position={position}
+            videoUrl={videoUrl}
+            preview={preview !== "hidden"}
+            selected={selected}
+            compact={compact}
+          />
+        </TimeSlider.Root>
+      </TimelineRow>
+    </>
   );
 }
 
@@ -231,22 +290,26 @@ function InteractiveRail({
   position,
   videoUrl,
   preview,
+  selected,
   compact,
 }: {
   position: StoryPosition;
   videoUrl: string | undefined;
   preview: boolean;
+  selected: Section | undefined;
   compact: boolean;
 }) {
   const { pointing, dragging, focused, pointerValue, pointerRate, fillRate } = useSliderStore();
   const { duration, sections } = position;
   // `snapPointer` has put the pointer exactly there.
-  const snapped = pointing
-    ? sections.find(({ start }) => start > 0 && share(start, duration) === pointerValue)
-    : undefined;
+  const snapped =
+    selected ??
+    (pointing
+      ? sections.find(({ start }) => start > 0 && share(start, duration) === pointerValue)
+      : undefined);
   const time = (pointing || dragging ? pointerRate : fillRate) * duration;
   const target =
-    duration && (pointing || dragging || focused)
+    duration && (selected || pointing || dragging || focused)
       ? positionAt(sections, snapped?.start ?? time, duration)
       : null;
   return (
@@ -306,7 +369,7 @@ function SectionPreview({
         >
           <TimeSlider.Video
             src={videoUrl}
-            className="block aspect-video w-full rounded-sm bg-accent-strong object-contain"
+            className="block aspect-video w-full rounded-sm bg-accent-strong object-contain data-error:hidden [@media(max-height:500px)]:max-h-16"
           />
           <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
             {target && target.index >= 0 && t("story.section", { number: target.index + 1 })}
@@ -315,7 +378,7 @@ function SectionPreview({
             </b>
           </span>
           {title && (
-            <span className="mx-1 mt-0.5 line-clamp-3 text-lg/5.5 font-extrabold text-balance wrap-anywhere italic">
+            <span className="mx-1 mt-0.5 line-clamp-3 text-lg/5.5 font-extrabold text-balance wrap-anywhere italic [@media(max-height:500px)]:line-clamp-1">
               {title}
             </span>
           )}

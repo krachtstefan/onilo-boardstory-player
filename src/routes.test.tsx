@@ -22,21 +22,14 @@ test("the story card is one link that opens the player", async () => {
   expect(heading.textContent).toBe("Hör zu und lies selbst vor!");
 
   const card = screen.getByRole("link", {
-    name: "SDG 13: Maßnahmen zum Klimaschutz Geschichte ansehen",
+    name: "Der Mond macht Pause Geschichte ansehen",
   });
   // A control inside the link would be a second Tab stop.
   expect(within(card).queryAllByRole("link")).toEqual([]);
   expect(within(card).queryAllByRole("button")).toEqual([]);
 
   fireEvent.click(card);
-  await screen.findByRole("heading", { level: 1, name: "SDG 13: Maßnahmen zum Klimaschutz" });
-});
-
-test("the start page credits the story outside the card", async () => {
-  await visit("/");
-  const card = screen.getByRole("link", { name: /Geschichte ansehen/ });
-  const license = screen.getByRole("link", { name: "CC BY-NC-SA 4.0" });
-  expect(card.contains(license)).toBe(false);
+  await screen.findByRole("heading", { level: 1, name: "Der Mond macht Pause" });
 });
 
 test.each([
@@ -88,7 +81,7 @@ test.each([
   ["/", "Onilo Boardstory Player"],
   ["/editor", "Boardstory vorbereiten · Onilo"],
   ["/recordings", "Aufnahmen · Onilo"],
-  ["/player", "SDG 13: Maßnahmen zum Klimaschutz · Onilo"],
+  ["/player", "Der Mond macht Pause · Onilo"],
   ["/gibt-es-nicht", "Diese Seite gibt es nicht. · Onilo"],
 ])("%s has its own browser title", async (path, title) => {
   await visit(path);
@@ -106,20 +99,15 @@ describe("with a renamed example", () => {
   beforeEach(async () => renameStory(await loadActiveStory(), "Unser Klima"));
   afterEach(() => resetExample());
 
-  /** The license credit names the work, so its title never changes. */
-  const credit = "„SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot";
-
-  test("the start page shows the new title and still credits the original", async () => {
+  test("the start page shows the new title", async () => {
     await visit("/");
     expect(screen.getByRole("link", { name: "Unser Klima Geschichte ansehen" })).toBeTruthy();
-    expect(screen.getByRole("main").textContent).toContain(credit);
   });
 
-  test("the player shows the new title and still credits the original", async () => {
+  test("the player shows the new title", async () => {
     const { heading } = await visit("/player");
     expect(heading.textContent).toBe("Unser Klima");
     await waitFor(() => expect(document.title).toBe("Unser Klima · Onilo"));
-    expect(screen.getByRole("main").textContent).toContain(credit);
   });
 });
 
@@ -130,23 +118,21 @@ describe("with an uploaded story", () => {
   });
   afterEach(() => deleteStory(id));
 
-  test("the start page shows its title and still, without Onilo's credit", async () => {
+  test("the start page shows its title and still", async () => {
     await visit("/");
     const card = screen.getByRole("link", { name: "Der Drache Geschichte ansehen" });
     const still = within(card).getByRole("presentation");
     await waitFor(async () => {
       expect(await objectUrls.read(still.getAttribute("src"))).toBe("still");
     });
-    expect(screen.queryByText(/Illustration: Blue Carrot/)).toBeNull();
   });
 
-  test("the player opens its video and title, without Onilo's credit", async () => {
+  test("the player opens its video and title", async () => {
     const { heading } = await visit("/player");
     expect(heading.textContent).toBe("Der Drache");
     await waitFor(() => expect(document.title).toBe("Der Drache · Onilo"));
     await waitFor(() => expect(objectUrls.open()).toHaveLength(1));
     expect(await objectUrls.read(objectUrls.open()[0])).toBe("video");
-    expect(screen.queryByText(/Illustration: Blue Carrot/)).toBeNull();
   });
 
   test("a running player ignores edits from another tab", async () => {

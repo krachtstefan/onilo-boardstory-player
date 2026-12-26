@@ -1,6 +1,7 @@
 // @vitest-environment node
 // jsdom's Blob can't be copied into fake-indexeddb.
 import "fake-indexeddb/auto";
+import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { addSection, renameSection } from "./section-editing";
 import type { Library } from "./story-library";
@@ -67,18 +68,22 @@ const renameInExample = (title: string) =>
     renameSection(sections, sections[1]?.id ?? "", title),
   );
 
-const exampleTitle = "SDG 13: Maßnahmen zum Klimaschutz";
+const exampleTitle = "Der Mond macht Pause";
 
 describe("without any uploads", () => {
   test("the example opens everywhere", async () => {
     const editor = await openEditor();
     expect(editor.titles()).toEqual([exampleTitle]);
     expect(editor.active()).toMatchObject({ id: library.exampleId, title: exampleTitle });
-    expect(editor.active().sections).toHaveLength(46);
+    expect(editor.active().sections).toHaveLength(80);
     expect(await library.loadActiveCover()).toEqual({ id: library.exampleId, title: exampleTitle });
     const story = await library.loadActiveStory();
     expect(story.title).toBe(exampleTitle);
-    expect(story.video).toMatch(/^https:.+\.mp4$/);
+    expect(story.video).toBe("/assets/der-mond-macht-pause.mp4");
+    expect(starts(story.sections).slice(0, 2)).toEqual([0, 2.37]);
+    expect(starts(story.sections.filter(({ title }) => title))).toEqual([
+      0, 33, 66.54, 102.4, 137.54,
+    ]);
     expect(await library.loadVideo(library.exampleId)).toBe(story.video);
   });
 });
@@ -245,6 +250,30 @@ describe("editing", () => {
 });
 
 describe("the example", () => {
+  test("upgrading replaces only the old example, keeping the active upload and its media", async () => {
+    const old = new Dexie(databaseName);
+    old.version(1).stores({ stories: "id, createdAt", videos: "id", stills: "id", settings: "id" });
+    const id = "upload";
+    await old.table("stories").add({ id, title: "Drache", createdAt: 1, sections: [{ start: 0 }] });
+    await old.table("videos").add({ id, video: new Blob(["video"]) });
+    await old.table("stills").add({ id, still: new Blob(["cover"]) });
+    await old.table("settings").add({
+      id: "settings",
+      activeStoryId: id,
+      exampleTitle: "Unser Klima",
+      exampleSections: [{ id: "0", start: 0, title: "SDG" }],
+    });
+    old.close();
+
+    expect(await text((await library.loadActiveCover()).still)).toBe("cover");
+    const active = await library.loadActiveStory();
+    expect(active).toMatchObject({ id, title: "Drache", sections: [{ start: 0 }] });
+    expect(await text(active.video)).toBe("video");
+    await library.openStory(library.exampleId);
+    expect((await library.loadActiveCover()).title).toBe(exampleTitle);
+    expect((await library.loadActiveStory()).sections).toHaveLength(80);
+  });
+
   test("keeps a new title and changed sections, and can go back to the originals", async () => {
     const editor = await openEditor();
     expect(await library.renameStory(editor.active(), "Unser Klima")).toBe(true);
@@ -252,8 +281,8 @@ describe("the example", () => {
     await refresh();
     const story = await library.loadActiveStory();
     expect(story.title).toBe("Unser Klima");
-    expect(story.sections[1]).toMatchObject({ start: 10.5, title: "Los geht’s" });
-    expect(story.video).toMatch(/^https:/);
+    expect(story.sections[1]).toMatchObject({ start: 2.37, title: "Los geht’s" });
+    expect(story.video).toBe("/assets/der-mond-macht-pause.mp4");
     expect((await library.loadActiveCover()).title).toBe("Unser Klima");
     const changed = await openEditor();
     expect(changed.titles()).toEqual(["Unser Klima"]);
@@ -262,7 +291,7 @@ describe("the example", () => {
     await vi.waitFor(() => expect(changed.titles()).toEqual([exampleTitle]));
     const original = await library.loadActiveStory();
     expect(original.title).toBe(exampleTitle);
-    expect(original.sections).toHaveLength(46);
+    expect(original.sections).toHaveLength(80);
     expect(original.sections[1]).not.toHaveProperty("title");
   });
 

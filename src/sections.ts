@@ -28,7 +28,7 @@ export function positionAt(sections: readonly Section[], time: number, duration:
     return section ? { start: section.start, number: i + 1 } : null;
   }
   const current = sections[index];
-  const repeat = current && time - current.start >= REPEAT_AFTER;
+  const repeat = current && time >= current.start + REPEAT_AFTER;
   return {
     time,
     duration,

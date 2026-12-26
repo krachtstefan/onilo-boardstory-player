@@ -35,11 +35,13 @@ export function MainAction({
   action,
   label,
   onClick,
+  disabled,
   ref,
 }: {
   action: keyof typeof actions;
   label: string;
   onClick: () => void;
+  disabled?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }) {
   const { tone, icon } = actions[action];
@@ -47,10 +49,18 @@ export function MainAction({
     <button
       ref={ref}
       type="button"
+      disabled={disabled}
+      data-disabled={disabled || undefined}
       onClick={onClick}
-      className="group/raised flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none"
+      className="group/raised flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none @max-[745px]/listening:w-33 @max-[745px]/listening:text-base/5 @max-[745px]/listening:whitespace-normal"
     >
-      <span aria-hidden="true" className={cn(raised({ shape: "disc", tone }))}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          raised({ shape: "disc", tone }),
+          "@max-[745px]/listening:size-14 @max-[745px]/listening:[&_svg]:size-8",
+        )}
+      >
         {icon}
       </span>
       {label}

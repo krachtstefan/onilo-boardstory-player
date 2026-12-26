@@ -1,6 +1,5 @@
 import { type Page, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { exampleStory } from "../src/example-story";
 
 export type PageCase = {
@@ -18,18 +17,37 @@ export const videoReady = (page: Page) =>
     return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking;
   });
 
-/** As long as the example, so its sections are where they belong. One color, without sound. */
-const exampleFile = fileURLToPath(new URL("./fixtures/example-length.mp4", import.meta.url));
-
-/** Serves the example's video from this computer, so a test doesn't depend on Onilo's server. */
-export const serveExample = (page: Page) =>
-  page.route(exampleStory.videoUrl, (route) =>
-    route.fulfill({
-      path: exampleFile,
-      // Without ranges Chrome can only play the video from the start.
-      headers: { "access-control-allow-origin": "*", "accept-ranges": "bytes" },
-    }),
-  );
+/** Give Chrome the opening frames, then hold the next range until the test restores the connection. */
+export async function bufferStory(page: Page) {
+  let release!: () => void;
+  const restored = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const path = exampleStory.videoUrl;
+  await page.route(path, async (route) => {
+    const range = route.request().headers()["range"];
+    if (!range || range.startsWith("bytes=0-")) {
+      const response = await route.fetch({ headers: { range: "bytes=0-1048575" } });
+      await route.fulfill({ response });
+    } else if (Number(range.slice(6).split("-")[0]) > 30_000_000) {
+      // Chrome also probes the tail for metadata.
+      await route.continue();
+    } else {
+      await restored;
+      await route.continue();
+    }
+  });
+  await page.goto("/player", { waitUntil: "domcontentloaded" });
+  await videoReady(page);
+  await page.getByRole("button", { name: "Abspielen" }).click();
+  await page
+    .locator("video")
+    .first()
+    .evaluate((element: HTMLVideoElement) => {
+      element.currentTime = 100;
+    });
+  return release;
+}
 
 /** 5.4 seconds with sound: red until 0.4, green until 2, blue until 4, then yellow. */
 const storyFile = readFileSync(new URL("./fixtures/story.mp4", import.meta.url));

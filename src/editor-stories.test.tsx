@@ -21,14 +21,14 @@ import { databaseName, loseVideos } from "./test/lose-videos";
 import { objectUrls } from "./test/object-urls";
 import { visit } from "./test/visit";
 
-const exampleTitle = "SDG 13: Maßnahmen zum Klimaschutz";
+const exampleTitle = "Der Mond macht Pause";
 
 const example = `${exampleTitle} (Beispiel)`;
 
 /** The title field once the story with this title is open. */
 const titled = (title: string) =>
   waitFor(() => {
-    // The example has 92 more textboxes to check by role.
+    // The example has many more textboxes to check by role.
     const field = screen.getByLabelText<HTMLInputElement>("Titel der Boardstory", {
       selector: "input",
     });
@@ -49,7 +49,6 @@ describe("stories", () => {
     expect(link.getAttribute("href")).toBe("/player");
     expect(link.textContent).toBe("Im Player ansehen");
     expect(screen.queryByRole("button", { name: "Boardstory löschen" })).toBeNull();
-    expect(screen.queryByText(/Illustration: Blue Carrot/)).toBeNull();
   });
 
   test("switching makes the other story active and deletes nothing", async () => {
@@ -104,7 +103,7 @@ describe("stories", () => {
     await upload("Der Drache");
     await visit("/editor");
     const list = await listStories();
-    list.search("Klima");
+    list.search("Mond");
     await waitFor(() => expect(list.titles()).toEqual([example]));
     fireEvent.keyDown(list.field, { key: "Escape" });
     await list.closed();

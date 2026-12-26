@@ -5,6 +5,7 @@ import { databaseName, loseVideos } from "../src/test/lose-videos";
 import {
   type PageCase,
   animationsDone,
+  bufferStory,
   heading,
   holdUploads,
   openNewStory,
@@ -25,6 +26,68 @@ const sizes = [
 
 const states: PageCase[] = [
   ...pages,
+  {
+    name: "player with volume and slower speed selected",
+    path: "/player",
+    ready: async (page) => {
+      await videoReady(page);
+      await page.getByRole("button", { name: /^Mehr/ }).click();
+      await page.getByRole("radio", { name: "Langsamer" }).click();
+    },
+  },
+  ...[false, true].map((missing): PageCase => ({
+    name: `player with keyboard preview${missing ? " without thumbnail" : ""}`,
+    path: "/player",
+    ready: async (page) => {
+      await videoReady(page);
+      const slider = page.getByRole("slider", { name: "Zeitleiste" });
+      await slider.press("Shift+ArrowRight");
+      if (missing) {
+        await slider.locator("video").evaluate((video: HTMLVideoElement) => {
+          video.src = "/assets/missing.mp4";
+        });
+        await expect(slider.locator("video")).toBeHidden();
+      }
+      await expect(slider.getByText("Abschnitt 2")).toBeVisible();
+      await expect(slider.getByText("0:02,37")).toBeVisible();
+    },
+  })),
+  {
+    name: "player at the end",
+    path: "/player",
+    ready: async (page) => {
+      await videoReady(page);
+      await page.getByRole("slider", { name: "Zeitleiste" }).press("End");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("button", { name: "Nochmal" })).toBeVisible();
+    },
+  },
+  {
+    name: "player loading",
+    path: "/",
+    ready: async (page) => {
+      await page.route(exampleStory.videoUrl, () => {});
+      await page.goto("/player", { waitUntil: "domcontentloaded" });
+      await expect(page.getByText("Deine Geschichte wird geladen …")).toBeVisible();
+    },
+  },
+  {
+    name: "player after a playback error",
+    path: "/",
+    ready: async (page) => {
+      await page.route(exampleStory.videoUrl, (route) => route.abort());
+      await page.goto("/player");
+      await expect(page.getByRole("button", { name: "Nochmal versuchen" })).toBeVisible();
+    },
+  },
+  {
+    name: "player buffering",
+    path: "/",
+    ready: async (page) => {
+      await bufferStory(page);
+      await expect(page.getByText("Die Geschichte lädt weiter …")).toBeVisible();
+    },
+  },
   {
     name: "listening with “Mehr” open",
     path: "/design?screen=listening",

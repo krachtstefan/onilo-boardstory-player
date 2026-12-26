@@ -11,6 +11,14 @@ const sections: Section[] = [
 const at = (time: number) => positionAt(sections, time, 40);
 
 describe("Zurück", () => {
+  test("includes the exact three-second boundary for fractional cue points", () => {
+    const fractional = [{ start: 0 }, { start: 126.7 }];
+    const back = (time: number) => positionAt(fractional, time, 150).previous?.start;
+    expect(back(129.69)).toBe(0);
+    expect(back(129.7)).toBe(126.7);
+    expect(back(129.71)).toBe(126.7);
+  });
+
   test("goes one section back before three seconds and repeats from three seconds on", () => {
     expect(at(22.99).previous).toEqual({ start: 10, number: 2 });
     expect(at(23).previous).toEqual({ start: 20, number: 3 });

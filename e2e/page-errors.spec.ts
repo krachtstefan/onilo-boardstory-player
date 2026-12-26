@@ -1,13 +1,12 @@
 import { type Page, expect, test as base } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
-import { pages, serveExample, videoReady } from "./pages";
+import { pages, videoReady } from "./pages";
 
 /** Fails after the test if the page had an error. */
 const test = base.extend<{ page: Page }>({
   page: async ({ page }, use) => {
     const errors: string[] = [];
     page.on("pageerror", ({ message }) => errors.push(message));
-    await serveExample(page);
     await use(page);
     expect(errors).toEqual([]);
   },
@@ -31,19 +30,19 @@ test("the example can be edited and opened in the player without page errors", a
   const marks = page
     .getByRole("slider", { name: "Zeitleiste" })
     .locator("[data-slot=section-mark]");
-  await expect(rows).toHaveCount(46);
+  await expect(rows).toHaveCount(80);
   // The first section starts at the beginning of the timeline and needs no mark.
-  await expect(marks).toHaveCount(45);
+  await expect(marks).toHaveCount(79);
 
   await page.getByRole("button", { name: "Abschnitt 2 entfernen" }).click();
-  await expect(rows).toHaveCount(45);
-  await expect(marks).toHaveCount(44);
+  await expect(rows).toHaveCount(79);
+  await expect(marks).toHaveCount(78);
 
   await page.getByRole("button", { name: "Zu Abschnitt 5 springen" }).click();
   for (const _ of Array(20).keys()) await page.getByRole("button", { name: "Bild vor" }).click();
   await add.click();
-  await expect(rows).toHaveCount(46);
-  await expect(marks).toHaveCount(45);
+  await expect(rows).toHaveCount(80);
+  await expect(marks).toHaveCount(79);
 
   const title = page.getByRole("textbox", { name: "Titel der Boardstory" });
   await title.fill("Unser Klima");
@@ -57,12 +56,11 @@ test("the example can be edited and opened in the player without page errors", a
   await expect(page.getByRole("heading", { level: 1, name: "Unser Klima" })).toBeVisible();
   await videoReady(page);
 
-  // Not with “Back”. Vidstack's default layout throws when it goes away, until #6 replaces it.
-  await page.goto("/editor");
+  await page.goBack();
   const reset = page.getByRole("button", { name: "Beispiel zurücksetzen" });
   await reset.click();
   await page.getByRole("dialog").getByRole("button", { name: "Zurücksetzen" }).click();
-  await expect(rows).toHaveCount(46);
+  await expect(rows).toHaveCount(80);
   await expect(title).toHaveValue(exampleStory.title);
   await expect(reset).toBeEnabled();
   await expect(reset).toBeFocused();

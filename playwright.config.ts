@@ -12,7 +12,6 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: ci,
-  // The example video comes from Onilo's server, which may be slow once.
   retries: ci ? 1 : 0,
   // Each axe test loads its page and video at four sizes.
   timeout: 60_000,

@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { serveExample, videoReady } from "./pages";
+import { videoReady } from "./pages";
 
 // From 1024px on the list scrolls, below that the page does.
 const sizes = [
@@ -21,7 +21,6 @@ async function distanceToHeader(page: Page, element = page.locator(":focus")) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await serveExample(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
@@ -126,14 +125,14 @@ test("the list scrolls back to the current section without hiding it behind the 
       element.currentTime = seconds;
     }, time);
   const current = page.locator("li[aria-current=true]").filter({ has: page.getByRole("textbox") });
-  await goTo(325);
-  await expect(current).toContainText("46");
+  await goTo(175);
+  await expect(current).toContainText("80");
   await expect(current).toBeInViewport({ ratio: 1 });
   // Row by row, so that each one comes in from above.
   for (const [number, time] of [
-    [30, 206],
-    [29, 202],
-    [28, 195],
+    [30, 62],
+    [29, 60],
+    [28, 58],
     [1, 2],
   ] as const) {
     await goTo(time);
@@ -143,8 +142,8 @@ test("the list scrolls back to the current section without hiding it behind the 
   }
   // The button in the header is in the list, but nobody is working in a row.
   await help(page).focus();
-  await goTo(325);
-  await expect(current).toContainText("46");
+  await goTo(175);
+  await expect(current).toContainText("80");
   await expect(current).toBeInViewport({ ratio: 1 });
 });
 

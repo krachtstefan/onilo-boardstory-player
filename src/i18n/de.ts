@@ -24,7 +24,6 @@ export const de = {
     recordingsTask: "Leseaufnahmen anhören und bewerten",
   },
   story: {
-    credit: "„{{title}}“ · Onilo · Illustration: Blue Carrot",
     section: "Abschnitt {{number}}",
     sectionOfTotal: "Abschnitt {{number}} von {{total}}",
   },
@@ -42,7 +41,14 @@ export const de = {
     slower: "Langsamer",
   },
   player: {
+    controls: "Steuerung",
+    record: "Vorlesen und aufnehmen",
+    loading: "Deine Geschichte wird geladen …",
+    buffering: "Die Geschichte lädt weiter …",
+    loadFailed: "Die Geschichte konnte nicht geladen werden.",
+    tryAgain: "Nochmal versuchen",
     timeline: "Zeitleiste",
+    preview: "Vorschau: {{position}}",
     progress: "Fortschritt der Geschichte",
     previous: "Zurück",
     previousSection: "Zurück zu Abschnitt {{number}}",

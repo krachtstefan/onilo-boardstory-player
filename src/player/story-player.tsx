@@ -1,6 +1,7 @@
 import {
   MediaPlayer,
   type MediaPlayerInstance,
+  type MediaPlayerProps,
   MediaProvider,
   type MediaSeekedEvent,
   isVideoProvider,
@@ -40,6 +41,7 @@ export function StoryPlayer({
   videoUrl,
   className,
   policy,
+  sound,
   settingsOpen = false,
   load = "visible",
   onPlayer,
@@ -51,6 +53,12 @@ export function StoryPlayer({
   title: string;
   className: string;
   policy: PlaybackPolicy;
+  sound?:
+    | Pick<
+        MediaPlayerProps,
+        "volume" | "muted" | "onVolumeChange" | "onMediaMuteRequest" | "onMediaUnmuteRequest"
+      >
+    | undefined;
   settingsOpen?: boolean;
   /** By default the video waits until someone scrolls to it. */
   load?: "visible" | "eager";
@@ -71,7 +79,9 @@ export function StoryPlayer({
       load={load}
       onSeeked={leaveEnd}
       title={title}
+      aria-label={title}
       keyShortcuts={playerShortcuts}
+      {...sound}
       {...playbackProps(policy, settingsOpen)}
       src={videoUrl ? { src: videoUrl, type: "video/mp4" } : ""}
       playsInline

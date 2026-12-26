@@ -1,16 +1,39 @@
 import { t } from "@/i18n";
-import type { StoryPosition } from "@/sections";
-import { useMediaRemote, useMediaState } from "@vidstack/react";
-import { PauseIcon, PlayIcon } from "lucide-react";
+import { type StoryPosition, positionAt } from "@/sections";
+import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
+import { exactTime } from "./exact-time";
+import { PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NextIcon, PreviousIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
 
 /** Zurück, Pause and Vor. Both jumps always land on the start of an Abschnitt. */
-export function TransportKeys({ position }: { position: StoryPosition }) {
+export function TransportKeys({
+  position,
+  disabled = false,
+  focusPlay = false,
+}: {
+  position: StoryPosition;
+  disabled?: boolean;
+  focusPlay?: boolean;
+}) {
+  const play = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (focusPlay) play.current?.focus();
+  }, [focusPlay]);
   const remote = useMediaRemote();
+  const player = useMediaPlayer();
   const paused = useMediaState("paused");
+  const ended = useMediaState("ended");
+  const PlayKey = ended ? RotateCcwIcon : paused ? PlayIcon : PauseIcon;
   const { previous, next, sections } = position;
   const explanation = sections.length === 0 ? t("player.noSections") : undefined;
+  function jump(direction: "previous" | "next") {
+    if (!player) return;
+    // On the second press the first seek may still be in flight.
+    const destination = positionAt(sections, exactTime(player), position.duration)[direction];
+    if (destination) remote.seek(destination.start);
+  }
   return (
     <PlayerKeys>
       <PlayerKey
@@ -22,15 +45,15 @@ export function TransportKeys({ position }: { position: StoryPosition }) {
             : t("player.previousSection", { number: previous.number })
         }
         title={explanation}
-        disabled={previous === null}
-        onClick={() => previous !== null && remote.seek(previous.start)}
+        disabled={disabled || previous === null}
+        onClick={() => jump("previous")}
       />
       <PlayerKey
         tone="primary"
-        icon={
-          paused ? <PlayIcon className="fill-current" /> : <PauseIcon className="fill-current" />
-        }
-        label={paused ? t("player.play") : t("player.pause")}
+        ref={play}
+        disabled={disabled}
+        icon={<PlayKey className={ended ? undefined : "fill-current"} />}
+        label={ended ? t("player.retry") : paused ? t("player.play") : t("player.pause")}
         onClick={() => remote.togglePaused()}
       />
       <PlayerKey
@@ -40,8 +63,8 @@ export function TransportKeys({ position }: { position: StoryPosition }) {
           next === null ? t("player.next") : t("player.nextSection", { number: next.number })
         }
         title={explanation}
-        disabled={next === null}
-        onClick={() => next !== null && remote.seek(next.start)}
+        disabled={disabled || next === null}
+        onClick={() => jump("next")}
       />
     </PlayerKeys>
   );

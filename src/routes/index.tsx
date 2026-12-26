@@ -1,6 +1,5 @@
 import exampleStill from "@/assets/example-story.webp";
 import { OniloLogo } from "@/components/onilo-logo";
-import { StoryCredit } from "@/components/story-credit";
 import { raised } from "@/components/ui/raised";
 import { t } from "@/i18n";
 import { exampleId, loadActiveCover } from "@/story-library";
@@ -18,7 +17,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { id } = Route.useLoaderData();
   return (
     <div className="mx-auto max-w-280 px-4 pt-4 pb-6">
       <header>
@@ -27,11 +25,6 @@ function Home() {
       <main className="mt-5">
         <h1 className="mb-4 type-headline text-primary">{t("home.headline")}</h1>
         <StoryCard />
-        {id === exampleId && (
-          <div className="mt-4 type-small text-muted-foreground">
-            <StoryCredit />
-          </div>
-        )}
         <TeacherTasks />
       </main>
     </div>
@@ -51,8 +44,8 @@ function StoryCard() {
       <img
         src={stillUrl}
         alt=""
-        width={1364}
-        height={768}
+        width={1360}
+        height={765}
         className="aspect-video w-full rounded-xl bg-accent-strong object-contain"
       />
       <div className="flex flex-col items-start gap-5 px-2 pb-3 sm:pl-0">

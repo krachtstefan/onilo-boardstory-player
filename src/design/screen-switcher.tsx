@@ -1,4 +1,3 @@
-import { StoryCredit } from "@/components/story-credit";
 import { Link } from "@tanstack/react-router";
 import { type Screen, screens } from "./screens";
 
@@ -33,9 +32,6 @@ export function ScreenSwitcher({
             </Link>
           ))}
         </nav>
-        <div className="border-t p-3 type-caption">
-          <StoryCredit />
-        </div>
       </details>
     </div>
   );

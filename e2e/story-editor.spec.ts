@@ -71,7 +71,12 @@ test("a teacher uploads a video, divides it and opens it in the player", async (
   await expect(page.getByRole("heading", { level: 1, name: "Der Drache" })).toBeVisible();
   await videoReady(page);
   expect(await video(page).evaluate((element: HTMLVideoElement) => element.duration)).toBe(5.4);
-  await page.getByRole("button", { name: "Play" }).first().click();
+  await expect(page.getByText("Abschnitt 1 von 2")).toBeVisible();
+  await page.getByRole("button", { name: "Vor zu Abschnitt 2" }).click();
+  await expect(page.getByText("Auf Wiedersehen!")).toBeVisible();
+  await page.getByRole("button", { name: "Zurück zu Abschnitt 1" }).click();
+  await expect.poll(() => time(page)).toBe(0);
+  await page.getByRole("button", { name: "Abspielen" }).click();
   await expect.poll(() => time(page)).toBeGreaterThan(0.5);
 });
 
@@ -93,7 +98,7 @@ test("the controls above the player share one line and never change places", asy
   ] as const) {
     await test.step(`${width} × ${height}`, async () => {
       await page.setViewportSize({ width, height });
-      await pickStory(page, "SDG 13: Maßnahmen zum Klimaschutz (Beispiel)");
+      await pickStory(page, "Der Mond macht Pause (Beispiel)");
       await expect(resetOrDelete).toHaveText("Zurücksetzen");
       const before = await boxes();
       expect(new Set(before.map((box) => box && `${box.y} ${box.height}`)).size).toBe(1);
@@ -119,7 +124,7 @@ test("the controls above the player share one line and never change places", asy
 test("the control for the story has one width per window, whatever title it shows", async ({
   page,
 }) => {
-  const example = "SDG 13: Maßnahmen zum Klimaschutz (Beispiel)";
+  const example = "Der Mond macht Pause (Beispiel)";
   const short = "Ole";
   const long = "Der kleine Drache und die lange Reise zum Regenbogen am Meer, ".padEnd(100, "wo ");
   await page.goto("/editor");

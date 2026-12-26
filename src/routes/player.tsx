@@ -1,12 +1,14 @@
-import "../player/default-layout.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { MediaPlayer, MediaProvider } from "@vidstack/react";
-import { DefaultVideoLayout, defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
-import { StoryCredit } from "../components/story-credit";
+import { useRef, useState } from "react";
 import { t } from "../i18n";
-import { playbackSpeeds } from "../playback-speed";
-import { playerShortcuts } from "../player/player-shortcuts";
-import { exampleId, loadActiveStory } from "../story-library";
+import { MainAction } from "../player/main-action";
+import { PlayerControls, PlayerFrame } from "../player/player-frame";
+import { PlayerMessage } from "../player/player-message";
+import { SoundKeys } from "../player/sound-keys";
+import { StoryTimeline } from "../player/story-timeline";
+import { TransportKeys } from "../player/transport-keys";
+import { useListeningSettings } from "../player/use-listening-settings";
+import { loadActiveStory } from "../story-library";
 import { useMediaUrl } from "../use-media-url";
 
 export const Route = createFileRoute("/player")({
@@ -18,26 +20,54 @@ export const Route = createFileRoute("/player")({
   component: Player,
 });
 
-// Vidstack derives the slider minimum, maximum and step from ascending rates.
-const speeds = playbackSpeeds.map(({ value }) => value).toSorted((a, b) => a - b);
-
 function Player() {
-  const { id, title, video } = Route.useLoaderData();
+  const { title, video, sections } = Route.useLoaderData();
   const videoUrl = useMediaUrl(video);
+  const { speed, setSpeed, sound } = useListeningSettings();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const controls = useRef<HTMLElement>(null);
+  const [retries, setRetries] = useState(0);
   return (
-    <main>
-      <h1>{title}</h1>
-      {videoUrl && (
-        <MediaPlayer
-          title={title}
-          src={{ src: videoUrl, type: "video/mp4" }}
-          keyShortcuts={playerShortcuts}
-        >
-          <MediaProvider />
-          <DefaultVideoLayout icons={defaultLayoutIcons} playbackRates={speeds} />
-        </MediaPlayer>
+    <PlayerFrame
+      key={retries}
+      message={
+        <PlayerMessage
+          onRetry={() => {
+            setSettingsOpen(false);
+            setRetries(retries + 1);
+          }}
+        />
+      }
+      story={{ title, videoUrl: videoUrl ?? "", sections }}
+      policy={{ phase: "listening", speed }}
+      sound={sound}
+      settingsOpen={settingsOpen}
+    >
+      {(position, ready) => (
+        <section ref={controls} aria-label={t("player.controls")} className="@container/listening">
+          <StoryTimeline position={position} videoUrl={videoUrl} disabled={!ready} />
+          <PlayerControls
+            singleRow
+            start={<TransportKeys position={position} disabled={!ready} focusPlay={retries > 0} />}
+            main={
+              <MainAction
+                action="record"
+                label={t("player.record")}
+                disabled={!ready}
+                onClick={() => {}}
+              />
+            }
+            end={
+              <SoundKeys
+                speed={speed}
+                onSpeedChange={setSpeed}
+                onOpenChange={setSettingsOpen}
+                container={controls}
+              />
+            }
+          />
+        </section>
       )}
-      {id === exampleId && <StoryCredit />}
-    </main>
+    </PlayerFrame>
   );
 }

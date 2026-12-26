@@ -1,5 +1,3 @@
-/* Vidstack's default theme on /player ships without a layer and would override every utility. */
-@layer theme, base, vidstack, components, utilities;
 @import "tailwindcss";
 @import "@fontsource-variable/nunito/wght.css";
 @import "@fontsource-variable/nunito/wght-italic.css";
@@ -158,7 +156,6 @@
 
 /*
  * Type styles in rem, so they follow the browser's text size. Student text stays at 16px or above.
- * The license credit on the starting page is smaller, because it is for adults.
  */
 @utility type-headline {
   font: italic 900 2.25rem/2.75rem var(--font-sans);
