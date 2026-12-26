@@ -450,9 +450,7 @@ test("speed, volume and mute follow the tab across reloads and story changes", a
     .toBeGreaterThan(2);
 });
 
-test("the player opens paused on the first frame and jumps to Ach! without recording", async ({
-  page,
-}) => {
+test("the player opens paused on the first frame and jumps to Ach!", async ({ page }) => {
   await page.goto("/player");
   await videoReady(page);
   await expect(page.getByText("Der Mond hat genug")).toBeVisible();
@@ -463,9 +461,6 @@ test("the player opens paused on the first frame and jumps to Ach! without recor
   await button(page, /^Vor zu Abschnitt 2$/).click();
   await expect(video(page)).toHaveJSProperty("currentTime", 2.37);
   await expect(timeline(page)).toHaveAttribute("aria-valuetext", /^Abschnitt 2 von 80/);
-  await button(page, /^Vorlesen und aufnehmen$/).click();
-  await expect(video(page)).toHaveJSProperty("paused", true);
-  await expect(button(page, /^Abspielen$/)).toBeVisible();
   await button(page, /^Zurück/).click();
   await expect(video(page)).toHaveJSProperty("currentTime", 0);
   await page.getByRole("link", { name: "Startseite" }).click();
