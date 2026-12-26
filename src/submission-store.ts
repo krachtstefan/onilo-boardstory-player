@@ -102,6 +102,7 @@ export function deleteSubmission(id: string) {
     if (!submission) return;
     const { storyId } = submission;
     await Promise.all([submissions.delete(id), recordings.delete(id)]);
+    if (storyId === exampleId) return;
     const [listed, others] = await Promise.all([
       stories.where("id").equals(storyId).count(),
       submissions.where("storyId").equals(storyId).count(),

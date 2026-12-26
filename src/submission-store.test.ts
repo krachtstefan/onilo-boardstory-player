@@ -271,6 +271,8 @@ describe("deleting a submission", () => {
   test("never touches the example or another story's video", async () => {
     const other = await upload("Der Drache");
     await store.saveSubmission(submission("a"));
+    // The example has no stored video to delete, even when it is the last submission.
+    refuseDeletes("videos");
     await store.deleteSubmission("a");
     expect(await library.loadVideo("example")).toBe("/assets/der-mond-macht-pause.mp4");
     expect(await hasVideo(other)).toBe(true);
