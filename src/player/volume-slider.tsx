@@ -31,9 +31,16 @@ function StoryVolume(look: Look) {
   return (
     <MediaVolumeSlider.Root
       aria-label={t("player.volume")}
+      // While muted, the slider shows zero. Vidstack ignores a move back to the volume it still has.
+      onValueChange={(value, { trigger }) => {
+        if (trigger && value > 0) remote.unmute();
+      }}
       onKeyDown={homeAndEnd(
         () => remote.changeVolume(0),
-        () => remote.changeVolume(1),
+        () => {
+          remote.changeVolume(1);
+          remote.unmute();
+        },
       )}
       className={root(look)}
     >
