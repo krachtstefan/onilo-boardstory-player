@@ -27,17 +27,20 @@ const LONGEST_WARM_UP = 5000;
  * Whether sound arrives, even if it's silence. A wireless headset can need seconds after it opens,
  * and a recorder only says that it has started once it gets something.
  */
-export async function sendsSound(stream: MediaStream) {
+export async function sendsSound(stream: MediaStream, signal: AbortSignal) {
   const probe = new MediaRecorder(stream);
   let timer: number | undefined;
-  const sends = await new Promise<boolean>((resolve) => {
-    probe.addEventListener("start", () => resolve(true), { once: true });
-    timer = window.setTimeout(() => resolve(false), LONGEST_WARM_UP);
-    probe.start();
-  });
-  window.clearTimeout(timer);
-  if (probe.state !== "inactive") probe.stop();
-  return sends;
+  try {
+    return await new Promise<boolean>((resolve) => {
+      probe.addEventListener("start", () => resolve(true), { once: true, signal });
+      signal.addEventListener("abort", () => resolve(false), { once: true });
+      timer = window.setTimeout(() => resolve(false), LONGEST_WARM_UP);
+      probe.start();
+    });
+  } finally {
+    window.clearTimeout(timer);
+    if (probe.state !== "inactive") probe.stop();
+  }
 }
 
 export function closeMicrophone(stream: MediaStream) {

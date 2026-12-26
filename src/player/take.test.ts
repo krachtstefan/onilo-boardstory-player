@@ -94,6 +94,19 @@ test("a microphone that sends nothing for five seconds counts as busy", async ()
   expect(video.paused).toBe(true);
 });
 
+test("cancelling during warm-up stops the probe and its timeout immediately", async () => {
+  microphone.holdSound();
+  const take = start();
+  await wait(10);
+  expect(microphone.live()).toBe(1);
+  take.release();
+  await wait(10);
+  expect(microphone.live()).toBe(0);
+  expect(microphone.recorders[0]?.state).toBe("inactive");
+  expect(vi.getTimerCount()).toBe(0);
+  expect(events).toEqual([]);
+});
+
 test("a take that starts elsewhere waits for the video to get there", async () => {
   start({ from: 0 });
   await wait(10);
@@ -172,6 +185,7 @@ test("a recorder that doesn't start closes the microphone again", async () => {
   expect(events).toEqual([{ type: "failed", problem: "failed" }]);
   expect(microphone.live()).toBe(0);
   expect(video.paused).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 test("a cancelled take closes a microphone that opens later", async () => {

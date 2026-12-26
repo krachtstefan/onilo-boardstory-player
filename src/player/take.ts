@@ -96,7 +96,7 @@ export function startTake({
     for (const track of opened.getAudioTracks()) {
       track.addEventListener("ended", () => interrupt("disconnected"), { signal });
     }
-    if (!(await sendsSound(opened))) {
+    if (!(await sendsSound(opened, signal))) {
       fail("busy");
       return;
     }
