@@ -125,8 +125,6 @@ const states: PageCase[] = [
       await expect(page.getByRole("button", { name: "Nochmal versuchen" })).toBeVisible();
     },
   },
-  { name: "recording", path: "/design?screen=recording", ready: videoReady },
-  { name: "review", path: "/design?screen=review", ready: videoReady },
   { name: "dashboard", path: "/design?screen=dashboard", ready: heading("Aufnahmen") },
   { name: "assessment", path: "/design?screen=assessment", ready: videoReady },
   {

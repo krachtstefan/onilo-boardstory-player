@@ -33,8 +33,8 @@ function Design() {
           }
         />
       ) : (
-        // The URL only picks the first phase. A visit from the switcher starts over.
-        <StudentScreen key={`${screen}-${restarts}`} initialPhase={screen} onNote={setNote} />
+        // A visit from the switcher starts over.
+        <StudentScreen key={restarts} onNote={setNote} />
       )}
       <ScreenSwitcher
         screen={screen}

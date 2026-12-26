@@ -1,12 +1,8 @@
 import { exampleStory } from "@/example-story";
-import type { Passage } from "@/passage";
 import type { Submission } from "@/teacher/submissions";
 
 /** Opened by the "Bewertung" screen, because it already has a level and a note. */
 export const assessedSubmissionId = "leni-2";
-
-/** Used when a screen opens directly, without a recording made a moment ago. */
-export const demoPassage: Passage = { start: 98, end: 140, speed: 1 };
 
 /** Bar heights from the mockups, as shares of the full height. */
 const share = (heights: number[], max: number) => heights.map((height) => height / max);
