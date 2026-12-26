@@ -1,5 +1,13 @@
 import { expect, test } from "vite-plus/test";
-import { type Attempt, type AttemptEvent, type Take, idle, next, transition } from "./attempt";
+import {
+  type Attempt,
+  type AttemptEvent,
+  type Take,
+  idle,
+  next,
+  takeNotices,
+  transition,
+} from "./attempt";
 
 const take = (id: string, start: number, end: number, more: Partial<Take> = {}): Take => ({
   id,
@@ -88,7 +96,7 @@ test.each(["stalled", "disconnected", "paused", "hidden"] as const)(
     expect(after(...events, { type: "finished", take: kept })).toEqual({
       phase: "reviewing",
       take: kept,
-      notices: [reason],
+      notices: [reason, "partKept"],
     });
     expect(heard(...events, { type: "finished", take: kept })).toMatch(
       /^Die Aufnahme ist zu Ende, weil .*anhören\.$/,
@@ -150,7 +158,7 @@ test("an interrupted silent take says both", () => {
       { type: "interrupted", reason: "disconnected" },
       { type: "finished", take: silent },
     ),
-  ).toMatchObject({ notices: ["disconnected", "silent"] });
+  ).toMatchObject({ notices: ["disconnected", "partKept", "silent"] });
 });
 
 test("“Nochmal” keeps start and speed, and the old take until the new one is long enough", () => {
@@ -186,6 +194,20 @@ test("a failed, cancelled or short “Nochmal” brings back the old take withou
   ];
   expect(after(...short)).toEqual({ phase: "reviewing", take: first, notices: [] });
   expect(heard(...short)).toBe("Die Aufnahme war zu kurz. Deine letzte Aufnahme ist noch da.");
+});
+
+test("an interrupted short retry never promises playback of the discarded part", () => {
+  const events: AttemptEvent[] = [
+    ...retrying,
+    { type: "interrupted", reason: "hidden" },
+    { type: "finished", take: take("b", 60, 60.5) },
+  ];
+  const reason = "Die Aufnahme ist zu Ende, weil du die Seite verlassen hast.";
+  expect(after(...events)).toMatchObject({ phase: "reviewing", take: first });
+  expect(takeNotices(after(...events))).toEqual([reason]);
+  expect(heard(...events)).toBe(
+    `${reason} Die Aufnahme war zu kurz. Deine letzte Aufnahme ist noch da.`,
+  );
 });
 
 test("a silent microphone changes the status and back, and says so once", () => {

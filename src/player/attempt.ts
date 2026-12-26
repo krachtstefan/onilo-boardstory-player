@@ -22,7 +22,7 @@ export type StartProblem = "blocked" | "missing" | "busy" | "failed";
 type Interruption = "stalled" | "disconnected" | "paused" | "hidden";
 
 /** What the student needs to know until they press something. */
-type Notice = StartProblem | Interruption | "silent" | "notSaved";
+type Notice = StartProblem | Interruption | "partKept" | "silent" | "notSaved";
 
 type Session = {
   /** The id of the take. */
@@ -144,6 +144,7 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
       const notices: Notice[] = attempt.reason ? [attempt.reason] : [];
       if ((end - start) / speed < SHORTEST_TAKE) return back(attempt, notices);
       if (take.audio.size === 0) return back(attempt, ["failed"]);
+      if (attempt.reason) notices.push("partKept");
       if (take.silent) notices.push("silent");
       return { phase: "reviewing", take, notices };
     }
@@ -177,20 +178,13 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
 export function takeNotices(attempt: Attempt): string[] {
   if (attempt.phase !== "idle" && attempt.phase !== "reviewing") return [];
   return attempt.notices.flatMap((notice) => {
+    if (isStartProblem(notice) || notice === "notSaved") return [];
     if (notice === "silent") return t("player.notHeard");
-    if (!isInterruption(notice)) return [];
-    const reason = t(`player.interrupted.${notice}`);
-    return attempt.phase === "reviewing" ? [reason, t("player.partKept")] : reason;
+    if (notice === "partKept") return t("player.partKept");
+    return t(`player.interrupted.${notice}`);
   });
 }
 
-// As records, so the types notice when one is missing.
-const interruptions: Record<Interruption, true> = {
-  stalled: true,
-  disconnected: true,
-  paused: true,
-  hidden: true,
-};
 const startProblems: Record<StartProblem, true> = {
   blocked: true,
   missing: true,
@@ -198,7 +192,6 @@ const startProblems: Record<StartProblem, true> = {
   failed: true,
 };
 
-const isInterruption = (notice: Notice): notice is Interruption => notice in interruptions;
 export const isStartProblem = (notice: Notice): notice is StartProblem => notice in startProblems;
 
 /** The take a student is listening to or submitting. */
