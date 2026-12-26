@@ -348,6 +348,9 @@ test("fullscreen shows the callout, the dialogs and the message", async ({ page 
   await button(page, "Löschen").click();
   await isShown(page.getByRole("dialog", { name: "Aufnahme löschen?" }));
   await page.getByRole("dialog").getByRole("button", { name: "Abbrechen" }).click();
+  await expect(
+    page.getByRole("region", { name: "Steuerung" }).getByRole("button", { name: "Löschen" }),
+  ).toBeFocused();
   await button(page, "Abgeben").click();
   await isShown(page.getByRole("dialog", { name: "Wer bist du?" }));
   await submitAs(page, "Fisch", "Emil");

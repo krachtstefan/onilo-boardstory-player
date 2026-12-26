@@ -136,6 +136,7 @@ function StudentConsole({
   const remote = useMediaRemote();
   const paused = useMediaState("paused");
   const mainAction = useRef<HTMLButtonElement>(null);
+  const deleteKey = useRef<HTMLButtonElement>(null);
   const submitKey = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<"delete" | "submit" | null>(null);
   const [known, setKnown] = useState<Student | null>(null);
@@ -257,6 +258,7 @@ function StudentConsole({
             setKnown(lastStudent());
             setDialog("submit");
           }}
+          deleteKey={deleteKey}
           submitKey={submitKey}
         />
       ),
@@ -312,11 +314,6 @@ function StudentConsole({
     return text ? { text, onClose: dismiss } : undefined;
   }
 
-  const dialogs = {
-    container: player?.el,
-    // Its key is gone once the take has been submitted or deleted.
-    finalFocus: () => submitKey.current ?? mainAction.current,
-  };
   return (
     <VoiceSoundContext value={take ? voice.sound : null}>
       <PlayerConsole
@@ -326,7 +323,8 @@ function StudentConsole({
         mainAction={mainAction}
       />
       <SubmitDialog
-        {...dialogs}
+        container={player?.el}
+        finalFocus={() => submitKey.current ?? mainAction.current}
         known={known}
         open={dialog === "submit" && take !== null && !leaving.asks}
         onClose={() => {
@@ -338,7 +336,8 @@ function StudentConsole({
         onSubmit={(student) => take && void submit(take, student)}
       />
       <ConfirmDialog
-        {...dialogs}
+        container={player?.el}
+        finalFocus={() => deleteKey.current ?? mainAction.current}
         open={dialog === "delete" && take !== null && !leaving.asks}
         onClose={() => setDialog(null)}
         title={t("player.deleteQuestion")}
@@ -347,7 +346,8 @@ function StudentConsole({
         onConfirm={() => send({ type: "discard" })}
       />
       <ConfirmDialog
-        {...dialogs}
+        container={player?.el}
+        finalFocus={() => submitKey.current ?? mainAction.current}
         open={leaving.asks}
         onClose={() => {
           setDialog(null);

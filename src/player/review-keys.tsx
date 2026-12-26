@@ -9,16 +9,19 @@ export function ReviewKeys({
   onDelete,
   onRetry,
   onSubmit,
+  deleteKey,
   submitKey,
 }: {
   onDelete: () => void;
   onRetry: () => void;
   onSubmit: () => void;
+  deleteKey?: Ref<HTMLButtonElement>;
   submitKey?: Ref<HTMLButtonElement>;
 }) {
   return (
     <PlayerKeys>
       <PlayerKey
+        ref={deleteKey}
         tone="destructive"
         aria-haspopup="dialog"
         icon={<Trash2Icon />}
