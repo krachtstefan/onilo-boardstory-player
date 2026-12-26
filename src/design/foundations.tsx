@@ -134,12 +134,12 @@ const typeStyles = [
   },
   {
     style: "type-title text-primary",
-    text: "SDG 13: Maßnahmen zum Klimaschutz",
+    text: "Der Mond macht Pause",
     use: "Titel der Geschichte im Player",
   },
   {
     style: "type-chapter text-muted-foreground",
-    text: "Treibhauseffekt",
+    text: "Das Geheimnis",
     use: "Kapitel über dem Video",
   },
   { style: "type-control", text: "Abspielen", use: "Tasten, „Mehr“ und Aufnahmestatus" },

@@ -1,12 +1,10 @@
-import "../player/default-layout.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { MediaPlayer, MediaProvider } from "@vidstack/react";
-import { DefaultVideoLayout, defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
-import { StoryCredit } from "../components/story-credit";
 import { t } from "../i18n";
-import { playbackSpeeds } from "../playback-speed";
-import { playerShortcuts } from "../player/player-shortcuts";
-import { exampleId, loadActiveStory } from "../story-library";
+import { listeningControls } from "../player/listening-controls";
+import { PlayerConsole } from "../player/player-console";
+import { PlayerFrame } from "../player/player-frame";
+import { useListeningSettings } from "../player/use-listening-settings";
+import { loadActiveStory } from "../story-library";
 import { useMediaUrl } from "../use-media-url";
 
 export const Route = createFileRoute("/player")({
@@ -18,26 +16,31 @@ export const Route = createFileRoute("/player")({
   component: Player,
 });
 
-// Vidstack derives the slider minimum, maximum and step from ascending rates.
-const speeds = playbackSpeeds.map(({ value }) => value).toSorted((a, b) => a - b);
-
 function Player() {
-  const { id, title, video } = Route.useLoaderData();
+  const { title, video, sections } = Route.useLoaderData();
   const videoUrl = useMediaUrl(video);
+  const { speed, setSpeed, sound } = useListeningSettings();
   return (
-    <main>
-      <h1>{title}</h1>
-      {videoUrl && (
-        <MediaPlayer
-          title={title}
-          src={{ src: videoUrl, type: "video/mp4" }}
-          keyShortcuts={playerShortcuts}
-        >
-          <MediaProvider />
-          <DefaultVideoLayout icons={defaultLayoutIcons} playbackRates={speeds} />
-        </MediaPlayer>
-      )}
-      {id === exampleId && <StoryCredit />}
-    </main>
+    <PlayerFrame
+      story={{ title, videoUrl, sections }}
+      policy={{ phase: "listening", speed }}
+      sound={sound}
+    >
+      {(view) => {
+        const { main, ...controls } = listeningControls(view);
+        return (
+          <PlayerConsole
+            controls={{
+              ...controls,
+              // #7 connects recording.
+              main: { ...main, onClick: () => {} },
+              onSpeedChange: setSpeed,
+            }}
+            speed={speed}
+            onSettingsOpenChange={view.onSettingsOpenChange}
+          />
+        );
+      }}
+    </PlayerFrame>
   );
 }

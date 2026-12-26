@@ -1,13 +1,15 @@
 import {
   MediaPlayer,
   type MediaPlayerInstance,
+  type MediaPlayerProps,
   MediaProvider,
   type MediaSeekedEvent,
   isVideoProvider,
   useMediaPlayer,
+  useMediaRemote,
 } from "@vidstack/react";
 import { cn } from "cn";
-import { type ReactNode, useCallback } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { type PlaybackPolicy, playbackProps } from "./playback-policy";
 import { playerShortcuts } from "./player-shortcuts";
 
@@ -40,9 +42,12 @@ export function StoryPlayer({
   videoUrl,
   className,
   policy,
+  sound,
   settingsOpen = false,
   load = "visible",
   onPlayer,
+  onPlayFail,
+  playBlocked,
   title,
   children,
 }: {
@@ -51,13 +56,25 @@ export function StoryPlayer({
   title: string;
   className: string;
   policy: PlaybackPolicy;
+  sound?:
+    | Pick<
+        MediaPlayerProps,
+        "volume" | "muted" | "onVolumeChange" | "onMediaMuteRequest" | "onMediaUnmuteRequest"
+      >
+    | undefined;
   settingsOpen?: boolean;
   /** By default the video waits until someone scrolls to it. */
   load?: "visible" | "eager";
   /** Hands the player to parts of the page outside of it. Has to be stable, such as a state setter. */
   onPlayer?: (player: MediaPlayerInstance | null) => void;
+  onPlayFail?: MediaPlayerProps["onPlayFail"];
+  playBlocked?: boolean;
   children: ReactNode;
 }) {
+  const source = useMemo<NonNullable<MediaPlayerProps["src"]>>(
+    () => (videoUrl ? { src: videoUrl, type: "video/mp4" } : ""),
+    [videoUrl],
+  );
   const ref = useCallback(
     (player: MediaPlayerInstance | null) => {
       if (player) keepControls(player);
@@ -70,10 +87,13 @@ export function StoryPlayer({
       ref={ref}
       load={load}
       onSeeked={leaveEnd}
+      onPlayFail={onPlayFail}
       title={title}
+      aria-label={title}
       keyShortcuts={playerShortcuts}
-      {...playbackProps(policy, settingsOpen)}
-      src={videoUrl ? { src: videoUrl, type: "video/mp4" } : ""}
+      {...sound}
+      {...playbackProps(policy, settingsOpen, playBlocked)}
+      src={source}
       playsInline
       // Clicking the player focuses it for the shortcuts. Tab goes straight to the controls.
       tabIndex={-1}
@@ -90,15 +110,19 @@ export function StoryPlayer({
 /** The whole picture, never cropped. In fullscreen it takes the space the controls leave. */
 export function StoryVideo({
   className,
+  toggleOnClick = false,
   children,
 }: {
   className?: string;
+  toggleOnClick?: boolean;
   /** Lies over the picture. */
   children?: ReactNode;
 }) {
   const player = useMediaPlayer();
+  const remote = useMediaRemote();
   return (
     <MediaProvider
+      onClick={toggleOnClick ? () => remote.togglePaused() : undefined}
       // Vidstack loads the video through a <source> element but only listens to the <video>. If the
       // file can't be loaded, the browser tells the <source> alone, with an event that doesn't bubble.
       onErrorCapture={({ target }) => {
@@ -107,6 +131,7 @@ export function StoryVideo({
       }}
       className={cn(
         "relative aspect-video h-auto w-full overflow-hidden rounded-none bg-accent-strong group-data-fullscreen/player:aspect-auto group-data-fullscreen/player:min-h-0 group-data-fullscreen/player:flex-1 [&_video]:size-full [&_video]:object-contain",
+        toggleOnClick && "cursor-pointer",
         className,
       )}
     >

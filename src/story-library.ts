@@ -31,6 +31,17 @@ type Settings = {
 
 const db = new Dexie("onilo-boardstories");
 db.version(1).stores({ stories: "id, createdAt", videos: "id", stills: "id", settings: "id" });
+// Version 1's edits belong to the previous video. Keep the teacher's active upload.
+db.version(2).upgrade((transaction) =>
+  transaction
+    .table<Settings>("settings")
+    .toCollection()
+    .modify((saved) => {
+      delete saved.exampleTitle;
+      delete saved.exampleSections;
+      delete saved.exampleResetId;
+    }),
+);
 const stories = db.table<LibraryStory & { createdAt: number }, string>("stories");
 // The ids below are those of the stories.
 const videos = db.table<{ id: string; video: Blob }, string>("videos");

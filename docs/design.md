@@ -10,7 +10,7 @@ These screenshots show the five screens from [issue #3](https://github.com/krach
 | --- | --- |
 | ![Teacher table of submissions with search and filters](screenshots/dashboard.jpg) | ![Dialog with the recording on the left and the assessment on the right](screenshots/assessment.jpg) |
 
-Screenshots taken at 1280 × 800. Video stills: „SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Student names and four of the five story titles in the table are invented.
+Screenshots taken at 1280 × 800 with *Der Mond macht Pause*. Student names and the other story titles in the table are invented. [The listening view in `/player`](listening.md) uses the active story.
 
 ## Three directions for listening
 
@@ -20,13 +20,13 @@ I used [Paraframe](https://paraframe.app/), an AI design tool, to try different 
 
 ![Three concepts lead to Toy console in Onilo’s colors. Hovering over the timeline previews a section. Pressing “Mehr” opens volume and speed settings. The central button records, stops and plays back a take.](screenshots/design-process.png)
 
-*The four mockups use the same SDG 13 frame at 2:58 for comparison. I adjusted the titles, times and timeline positions. The chapter counts are examples. The final diagram uses screenshots of the React player.*
+*This historical diagram records the original comparison, before the change of example story. The four mockups use the same frame at 2:58 with adjusted titles, times and timeline positions. Video stills in this diagram: „SDG 13: Maßnahmen zum Klimaschutz“ · Onilo · Illustration: Blue Carrot · [digital-esd.eu](https://digital-esd.eu/de/lehrmaterialien/SDG13) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de).*
 
 ### Adapting Toy console to the brief
 
 I kept the raised keys, switched the cream background to Onilo’s light blue and used a darker blue for [contrast](#tokens). I moved the choice between listening and reading aloud into the header. That freed up space below the video for the chapter title and playback controls.
 
-The first timeline had six numbered stops. The example story has 46 sections. I tried smaller marks and a thumbnail so children could recognize a page before jumping to it, even without a section title.
+The first timeline had six numbered stops. The original example had 46 sections. I tried smaller marks and a thumbnail so children could recognize a page before jumping to it, even without a section title.
 
 ### Refining the design across player states
 
@@ -49,9 +49,11 @@ Children get large raised keys with an icon and a word. The hard edge under each
 - **The starting page belongs to the children.** The story is one large white card, and the whole card is a single link. “Geschichte ansehen” is only drawn as a button inside it, so a child can press anywhere and Tab stops once. The two teacher tasks sit below it, small and flat.
 - **Keys are 80px wide and 12px apart in every state.** Narrower keys let the words stick out by different amounts, so the gaps looked uneven. Only “Abspielen” is still wider than its key, by 3px on each side. 88px keys would fit it, but push “Vollbild” out of the panel on small laptops. The recording status is as wide as the three keys it replaces.
 - **During recording, “Zurück”, “Abspielen” and “Vor” make room for the recording status.** Three dead buttons would invite a child to press them. The timeline loses its grip and only shows progress.
-- **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 46 sections, too many for equal marks. Yellow marks the current chapter.
+- **Two sizes of timeline mark.** A tall notch starts a chapter, a short tick starts a section inside it. The example has 80 sections. Yellow marks the current chapter.
+- In `/player`, a click on the picture plays or pauses the story. The picture adds no Tab stop. The play key stays available for keyboard users.
+- **← and → follow “Zurück” and “Vor”.** This lets a child repeat a reading screen without moving the mouse. Shift makes the jump bigger, as in the editor, and goes to the previous or next chapter. On the timeline, Shift plus an arrow previews a section instead, Enter jumps to it and Escape cancels. With no sections, the arrows seek by time. While “Mehr” is open, its controls keep their own arrow keys.
 - **A click on a mark goes to the exact start of its section.** Up to four pixels beside the mark count too, because a tick is only two pixels wide. Before the click, the mark grows and the preview shows the section's number and start. The nearest mark wins. Everywhere else, and while dragging, the timeline follows the pointer. The marks aren't buttons, because the whole timeline is one slider. On the keyboard, “Zurück” and “Vor” lead to the sections in the student's player, and the numbers in the list do in the editor.
-- **The heading above the video is the chapter title** and stays until the next titled section. Before the first title it reads “Abschnitt 3 von 46”.
+- **The chapter title stays above the video** until the next titled section. Before the first title the heading counts sections, for example “Abschnitt 3 von 24”. A story without sections has only its story title.
 - **Volume and playback speed share “Mehr”.** That keeps the row at three keys. While recording and in review the speed is locked, shown with a lock icon, and part of the button's accessible name.
 - **Story sound is off while recording** so the narrator doesn't end up on the microphone. The student can turn it on. Their earlier setting comes back afterwards.
 - **Review has its own timeline** that starts at zero and counts real recording time. At 0.75×, 30 seconds of story make a 40-second recording.
@@ -85,7 +87,7 @@ All controls stay in one row. Their labels need a card about 820px wide, which t
 - **Messages about stories and uploads take their own line below the row**, uploads on the right under their button. No control moves when one appears. If a story's video is missing, “Im Player ansehen” is disabled, because the player opens the example.
 - **Stories are in a combobox.** Teachers open it, type any part of a title, and press Enter or click. The native select before it could only jump to titles that start with the typed letters. The control is a button that looks like a field, and the search field is in the list. A text field in the row itself could be mistaken for a way to rename the story. Typing while the list is closed does nothing, so nobody switches stories by accident.
 - **The combobox has one width per window, whatever title it shows.** It is 480px wide. Below a window of about 1320px it takes the space the buttons leave, which is 443px at 1280 and about 375px at 1024 and 640. A title that is too long ends in an ellipsis. The list is as wide as the control and wraps long titles, because that is where teachers tell them apart.
-- **The example is edited like an uploaded story**, with the same title field and the same section menu, down to no sections at all. This goes beyond the issue, which keeps the example's title fixed. The new title shows wherever the story's title does. In the list of stories “(Beispiel)” follows it, so teachers still recognize the example. The license credit always has the original title, because it names the work. The editor doesn't show the credit.
+- **The example is edited like an uploaded story**, with the same title field and the same section menu, down to no sections at all. The new title shows wherever the story's title does. In the list of stories “(Beispiel)” follows it, so teachers still recognize the example.
 - **“Löschen” and “Zurücksetzen” share one place**, the first for an uploaded story and the second for the example. Both are equally wide, so nothing moves when the teacher switches stories. A reset restores the original title and sections and discards drafts in every editor tab. Playback stays where it was. If the reset fails, the fields keep their text. Both are red and always enabled, and both ask first. “Zurücksetzen” used to be grey while the example was unchanged, so nobody saw that it throws something away. Resetting an unchanged example does no harm.
 - **Errors appear where the teacher is working**, below the row or the heading of the list. If a new section can't be saved, the message lies over the lower edge of the picture until the next try, so no button moves.
 - **In fullscreen a toast confirms a new section.** “Abschnitt 6 beginnt jetzt bei 0:37,00.” appears above the controls at the bottom left, clear of centered subtitles. It stays for five seconds even when paused. Adding another section replaces the toast and restarts the timer. A save error stays until the next attempt. Outside fullscreen the list shows the new section and the editor announces it to screen readers.
@@ -132,14 +134,15 @@ All controls stay in one row. Their labels need a card about 820px wide, which t
 
 Progress orange next to chapter yellow only reaches 1.97:1, so a dark line separates them. Key edges and panel borders are decoration and carry no meaning.
 
-The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student text is 18px or larger, except 16px for the number and time in the timeline preview. The license credit on the starting page is 14px, because it is for adults. Icons are Lucide throughout; the mockups used Heroicons.
+The guide names Marine Rounded but gives no license for it, so the app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1), bundled with the app. Type sizes are in `rem`. Student controls use 18px text, except 16px for the number and time in the timeline preview. Icons are Lucide throughout; the mockups used Heroicons.
 
 ## Accessibility
 
 Built and checked against the [acceptance checks](accessibility.md):
 
 - Student controls are at least 48px in both directions. The 40px teacher buttons have an invisible margin that brings the click area to 48px in height, and a click anywhere in a table row opens it. The info icon above the section titles is 24px, with a click area of 32px, so it fits in the header.
-- Every control has a German name. “Zurück” and “Vor” also say where they lead, for example “Vor zu Abschnitt 8”. The timeline reads “Abschnitt 7 von 46, Willkommen!, 48 Sekunden von 5 Minuten 37 Sekunden”.
+- When the controls have less than 745px of space, the keys are 64px wide with 8px gaps and 16px labels. This keeps them on one row at 200% zoom, also while recording and in review, and the picture stays where it is. In short windows without a side column, “Startseite” shares the title row.
+- Every control has a German name. “Zurück” and “Vor” also say where they lead, for example “Vor zu Abschnitt 8”. The timeline reads “Abschnitt 16 von 80, Licht aus!, 33 Sekunden von 2 Minuten 58 Sekunden”.
 - Disabled keys stay focusable, so focus isn't lost when “Vor” reaches the last section. When the review keys disappear, focus moves to the round button. Closing the dialog returns it to the row, or to the search if a filter has hidden that row.
 - Following a link moves focus to the new page's heading. Back returns focus to the link when available, since the restored scroll position can put the heading offscreen. Focus stays put on the first load and when only the search params change. [`use-heading-focus.ts`](../src/use-heading-focus.ts) does this for all routes.
 - Start and end of a recording, and a saved assessment, are announced. The running timer isn't. The editor announces new, moved, removed and imported sections, saved titles and a reset.
@@ -159,7 +162,7 @@ Vidstack's shortcuts work only in the editor and while listening with “Mehr”
 | Start, stop, review of exactly that passage, and retry from the same start | Submissions and students (#8). Rows of other stories play the example video |
 | Search, filters, validation and saving in the dialog, until the page reloads | “Aufnahme löschen” in the dialog does nothing (#8) |
 
-The cue points in `src/example-story.ts` are a draft. #6 reviews them.
+The design views use the original [cue points](../src/assets/mond-chapters.json) even when a teacher has edited the example.
 
 These states have no screen yet:
 
@@ -187,8 +190,7 @@ What got in the way, and where the workaround lives:
 - A video that can't be loaded leaves no error in the player's state. Browsers report it on the `<source>` element, and Vidstack only listens to the `<video>`. `StoryVideo` in `story-player.tsx` passes it on.
 - By default a video loads once it is in view. The editor needs its length right away, so it sets `load="eager"`.
 - `clipStartTime` and `clipEndTime` reload the video and count in story time, which is wrong at 0.75×. `use-passage-playback.ts` keeps the whole video and converts the times.
-- The default theme has no cascade layer and overrides Tailwind. `/player` still uses it, so `default-layout.css` puts it in a layer.
-- The timeline preview streams a second copy of the video. It loads on first use. Small thumbnails would be cheaper if #6 has time.
+- The timeline preview streams a second copy of the video on first use. If that fails, the section number, time and chapter title remain available.
 
 ## Differences from the mockups
 
@@ -201,7 +203,7 @@ What got in the way, and where the workaround lives:
 - “Aufnahme löschen” has a red border, so it reads as a button next to “Abbrechen”. The mockup shows only red text.
 - “Öffnen” has no play icon, because it opens the assessment and plays nothing.
 - “Wiedergabetempo” replaces “Abspieltempo” and “Tempo” everywhere.
-- *Mutmurmeln* isn't cleared for this prototype, so the screens show the SDG 13 story.
+- The screens now show *Der Mond macht Pause*.
 - The logo in the teacher view isn't a link. “Startseite” sits right below it.
 
 ## Checked and not checked

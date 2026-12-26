@@ -2,7 +2,7 @@
 
 A desktop prototype for reading practice in primary school. A teacher prepares a video and divides it into sections. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
 
-**Status: 25 December 2026.** In `/editor`, teachers upload videos, divide them into sections and choose the story that opens in the player. The starting page and `/player` show that story, or the example. `/player` still has Vidstack's default controls and doesn't show sections yet. `/recordings` has its sidebar and intro, but no function yet. `/design` shows the five approved screens with real playback, while recording and submissions are simulated. The [design notes](docs/design.md) have screenshots, decisions and open points.
+**Status: 26 December 2026.** In `/editor`, teachers upload videos, divide them into sections and choose the story that opens in the player. In `/player`, children listen to that story or the example and repeat reading screens. [See the player and its controls](docs/listening.md). “Vorlesen und aufnehmen” has no action until #7. `/recordings` has its sidebar and intro. `/design` shows the approved screens with real playback and simulated recording and submissions. The [design notes](docs/design.md) explain the choices.
 
 ## Roadmap and original estimate
 
@@ -15,7 +15,7 @@ Three eight-hour days. Estimates include feature tests, documentation and PR rev
 | [3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) | Player mockups and visual direction for children and teachers | 2 | 5 |
 | [4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) | German starting page with shared controls and navigation | 0.5 | 0.5 |
 | [5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) | Select a local video, add sections and reopen it | 2.5 | 3 |
-| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | |
+| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | 3 |
 | [7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) | Record, replay and submit a passage | 4 | |
 | [8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) | Listen to submissions and save assessments | 2 | |
 | [9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) | Verified classroom workflow and regression tests | 1.5 | |
@@ -69,6 +69,8 @@ Open the [design system](https://boardstory.stefan.wtf/design?screen=design-syst
 
 A section can have a title. The title stays above the video until the next titled section starts, so a longer chapter can contain several untitled sections.
 
+← and → work like “Zurück” and “Vor”. In a story without sections, they seek by time on the timeline. Shift+← and Shift+→ jump between chapters. With the timeline focused, they preview adjacent sections instead. Enter jumps to the preview and Escape dismisses it. Click within four pixels of a mark to jump to that section. Drag to seek freely. “Mehr” offers volume and playback at 1× or 0.75×. Speed, volume and mute stay with the tab across reloads and story changes. Each visit starts paused at zero.
+
 ### Preparing a story
 
 | Limit | Value |
@@ -99,18 +101,14 @@ Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with 
 
 ### Example story
 
-The player streams the example story from Onilo's CDN:
+The maintainer made [Der Mond macht Pause](public/assets/der-mond-macht-pause.mp4) with AI as a separate experiment. The assignment budget counts integration and verification and excludes video creation. The build serves the MP4 at `/assets/der-mond-macht-pause.mp4`. The first visit after upgrading clears edits to the previous example and keeps uploaded stories and the teacher's selection.
 
-```
-https://erasmus-production.cfea.gos3.io/boardstories/legacy_data/686bf5940aa46bb629185bd1/withText/768.mp4
-```
+[The 80 cue points](src/assets/mond-chapters.json) include the opening at 0:00. The first “Vor” shows “Ach!” at 2.37 seconds. A new reading screen begins when new text replaces the previous text. Sentences in one speech bubble stay together. Added lines, highlighting and animation alone leave the screen unchanged. Five titles mark chapter starts. Teachers can choose other boundaries, remove all sections or restore the original title and sections.
 
-The URL lives in `src/example-story.ts`. If it moves, open the [SDG 13 page](https://digital-esd.eu/de/lehrmaterialien/SDG13), find the new MP4 of the `withText` render in the browser's network panel, check that it is H.264 with AAC audio and sends `Access-Control-Allow-Origin`, and update `videoUrl`. If no public URL remains, ask Onilo for the file.
-
-The starting page shows a still from this video at 0:15, `src/assets/example-story.webp`. To replace it, run:
+To replace the starting page's cover with the same still:
 
 ```sh
-ffmpeg -ss 15 -i <videoUrl> -frames:v 1 still.png
+ffmpeg -ss 1.5 -i public/assets/der-mond-macht-pause.mp4 -vf scale=1360:765 -frames:v 1 still.png
 cwebp -q 82 -m 6 -sharp_yuv still.png -o src/assets/example-story.webp
 ```
 

@@ -5,11 +5,14 @@ import { type Section, type StoryPosition, positionAt, sectionNear } from "@/sec
 import {
   TimeSlider,
   type TimeSliderInstance,
+  useMediaPlayer,
   useMediaRemote,
   useSliderStore,
 } from "@vidstack/react";
 import { cn } from "cn";
 import { type PointerEvent as ReactPointerEvent, memo, useEffect, useRef, useState } from "react";
+import { useArrowKeys } from "./capture-keys";
+import { exactTime } from "./exact-time";
 import { homeAndEnd } from "./slider-keys";
 import { TimelineGrip, TimelineRow } from "./timeline";
 import { useValueText } from "./use-value-text";
@@ -20,6 +23,10 @@ const percent = (time: number, duration: number) => `${share(time, duration)}%`;
 
 /** Pixels a mouse may move while its button is down before a click becomes a drag. */
 const CLICK_TOLERANCE = 3;
+
+type Preview =
+  | { kind: "pointer"; section: Section | undefined }
+  | { kind: "keyboard"; index: number };
 
 /**
  * For what the timeline shows under the pointer. It changes on a press, before the event reaches
@@ -60,34 +67,59 @@ export function StoryProgress({ position }: { position: StoryPosition }) {
 /**
  * The story's seekable timeline with its sections and chapters. A click on or right beside a mark
  * goes to the exact start of that section. Elsewhere, and after a drag, it goes to the pointer.
+ * Shift and an arrow preview the section before or after, unless the timeline is `compact`.
  */
 export function StoryTimeline({
   position,
   videoUrl,
   compact = false,
   precise = false,
+  disabled = false,
 }: {
   position: StoryPosition;
   videoUrl: string | undefined;
   compact?: boolean;
   /** Shows the position with hundredths of a second. */
   precise?: boolean;
+  disabled?: boolean;
 }) {
   const { time, duration, sections } = position;
+  const player = useMediaPlayer();
   const remote = useMediaRemote();
   const slider = useValueText<TimeSliderInstance>(spokenPosition(position));
   /** Where the button went down, as long as it can still become a click. */
   const pressedAt = useRef<number>(undefined);
   // The preview streams a second copy of the video, so it only mounts once someone needs it.
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const keyboardIndex = preview?.kind === "keyboard" ? preview.index : undefined;
+  const selected = keyboardIndex === undefined ? undefined : sections[keyboardIndex];
+
+  useArrowKeys(!compact && !disabled && sections.length > 0, (event) => {
+    const { target } = event;
+    const inside = target instanceof Node && slider.current?.el?.contains(target);
+    if (!player || !duration || !inside || !event.shiftKey) {
+      setPreview(null);
+      return false;
+    }
+    // A quick preview after a jump can beat Vidstack's position update.
+    const from = keyboardIndex ?? positionAt(sections, exactTime(player), duration).index;
+    const to = from + (event.key === "ArrowRight" ? 1 : -1);
+    setPreview({ kind: "keyboard", index: Math.max(0, Math.min(sections.length - 1, to)) });
+    return true;
+  });
+
   useEffect(() => {
-    if (!preview) return undefined;
+    const dismiss = () => setPreview(null);
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPreview(false);
+      if (event.key === "Escape") dismiss();
     };
-    window.addEventListener("keydown", dismissOnEscape);
-    return () => window.removeEventListener("keydown", dismissOnEscape);
-  }, [preview]);
+    window.addEventListener("keydown", dismissOnEscape, { capture: true });
+    window.addEventListener("blur", dismiss);
+    return () => {
+      window.removeEventListener("keydown", dismissOnEscape, { capture: true });
+      window.removeEventListener("blur", dismiss);
+    };
+  }, []);
 
   function sectionAt({ clientX }: { clientX: number }) {
     const box = slider.current?.el?.getBoundingClientRect();
@@ -97,54 +129,78 @@ export function StoryTimeline({
   const isClick = ({ clientX }: { clientX: number }) =>
     pressedAt.current !== undefined && Math.abs(clientX - pressedAt.current) <= CLICK_TOLERANCE;
 
-  /** Puts the slider's pointer on a mark close to it. The preview shows whatever is there. */
-  function snapPointer(event: ReactPointerEvent) {
+  function previewPointer(event: ReactPointerEvent) {
+    if (disabled) return;
+    let section: Section | undefined;
     if (event.buttons > 0 && !isClick(event)) {
       pressedAt.current = undefined;
-      return;
+    } else {
+      section = sectionAt(event);
     }
-    const section = sectionAt(event);
-    if (section) slider.current?.$state.pointerValue.set(share(section.start, duration));
+    setPreview((current) =>
+      current?.kind === "pointer" && current.section === section
+        ? current
+        : { kind: "pointer", section },
+    );
   }
 
   return (
-    <TimelineRow current={time} total={duration} compact={compact} precise={precise}>
-      <TimeSlider.Root
-        ref={slider}
-        aria-label={t("player.timeline")}
-        className={cn(
-          "relative cursor-pointer touch-none rounded-xl aria-disabled:cursor-default",
-          compact ? "h-10" : "h-12",
-        )}
-        onPointerEnter={() => setPreview(true)}
-        onPointerDown={(event) => {
-          pressedAt.current = event.clientX;
-          snapPointer(event);
-        }}
-        onPointerMove={snapPointer}
-        onMediaSeekRequest={(_, request) => {
-          const release = request.triggers.findType("pointerup");
-          const section =
-            release instanceof PointerEvent && isClick(release) ? sectionAt(release) : undefined;
-          pressedAt.current = undefined;
-          if (!section) return;
-          request.preventDefault();
-          remote.seek(section.start);
-        }}
-        onFocus={() => setPreview(true)}
-        onKeyDown={homeAndEnd(
-          () => remote.seek(0),
-          () => remote.seek(duration),
-        )}
-      >
-        <InteractiveRail
-          position={position}
-          videoUrl={videoUrl}
-          preview={preview}
-          compact={compact}
-        />
-      </TimeSlider.Root>
-    </TimelineRow>
+    <>
+      {!compact && (
+        <output className="sr-only">
+          {selected &&
+            t("player.preview", {
+              position: spokenPosition(positionAt(sections, selected.start, duration)),
+            })}
+        </output>
+      )}
+      <TimelineRow current={time} total={duration} compact={compact} precise={precise}>
+        <TimeSlider.Root
+          ref={slider}
+          disabled={disabled}
+          aria-label={t("player.timeline")}
+          className={cn(
+            "relative cursor-pointer touch-none rounded-xl aria-disabled:cursor-default",
+            compact ? "h-10" : "h-12",
+          )}
+          onPointerEnter={previewPointer}
+          onPointerDown={(event) => {
+            pressedAt.current = event.clientX;
+            previewPointer(event);
+          }}
+          onPointerMove={previewPointer}
+          onMediaSeekRequest={(_, request) => {
+            const release = request.triggers.findType("pointerup");
+            const section =
+              release instanceof PointerEvent && isClick(release) ? sectionAt(release) : undefined;
+            pressedAt.current = undefined;
+            if (!section) return;
+            request.preventDefault();
+            remote.seek(section.start);
+          }}
+          onBlur={() => setPreview(null)}
+          onKeyDownCapture={(event) => {
+            if (!selected || disabled || event.key !== "Enter") return;
+            event.preventDefault();
+            event.stopPropagation();
+            remote.seek(selected.start);
+            setPreview(null);
+          }}
+          onKeyDown={homeAndEnd(
+            () => remote.seek(0),
+            () => remote.seek(duration),
+          )}
+        >
+          <InteractiveRail
+            position={position}
+            videoUrl={videoUrl}
+            preview={disabled ? null : preview}
+            selected={selected}
+            compact={compact}
+          />
+        </TimeSlider.Root>
+      </TimelineRow>
+    </>
   );
 }
 
@@ -226,28 +282,27 @@ const SectionMarks = memo(function SectionMarks({
     ));
 });
 
-/** Story time under the pointer, or at the grip while the slider has keyboard focus. */
+/** The card, chapter highlight and thumbnail share one preview position. */
 function InteractiveRail({
   position,
   videoUrl,
   preview,
+  selected,
   compact,
 }: {
   position: StoryPosition;
   videoUrl: string | undefined;
-  preview: boolean;
+  preview: Preview | null;
+  selected: Section | undefined;
   compact: boolean;
 }) {
-  const { pointing, dragging, focused, pointerValue, pointerRate, fillRate } = useSliderStore();
+  const { pointing, dragging, pointerRate } = useSliderStore();
   const { duration, sections } = position;
-  // `snapPointer` has put the pointer exactly there.
-  const snapped = pointing
-    ? sections.find(({ start }) => start > 0 && share(start, duration) === pointerValue)
-    : undefined;
-  const time = (pointing || dragging ? pointerRate : fillRate) * duration;
+  const pointer = preview?.kind === "pointer" && (pointing || dragging);
+  const snapped = selected ?? (pointer ? preview.section : undefined);
   const target =
-    duration && (pointing || dragging || focused)
-      ? positionAt(sections, snapped?.start ?? time, duration)
+    duration && (snapped || pointer)
+      ? positionAt(sections, snapped?.start ?? pointerRate * duration, duration)
       : null;
   return (
     <>
@@ -260,12 +315,12 @@ function InteractiveRail({
           style={{ left: percent(snapped.start, duration) }}
         />
       )}
-      {preview && (
+      {target && (
         <SectionPreview
           videoUrl={videoUrl}
           target={target}
           isExact={Boolean(snapped)}
-          showPointer={pointing && !dragging && !snapped}
+          showPointer={pointer && !dragging && !snapped}
         />
       )}
     </>
@@ -283,15 +338,15 @@ function SectionPreview({
   showPointer,
 }: {
   videoUrl: string | undefined;
-  target: StoryPosition | null;
+  target: StoryPosition;
   /** Whether a click would land on the start of a section, which can be between two seconds. */
   isExact: boolean;
   showPointer: boolean;
 }) {
-  const title = target?.chapter.title;
-  const left = target ? percent(target.time, target.duration) : "0%";
+  const title = target.chapter.title;
+  const left = percent(target.time, target.duration);
   return (
-    <div aria-hidden="true" hidden={!target}>
+    <div aria-hidden="true">
       {showPointer && (
         <span
           className={cn(decoration, "size-6 rounded-full border-3 border-primary bg-card")}
@@ -304,18 +359,15 @@ function SectionPreview({
           // Near the ends the card stays above the console while its arrow follows the time.
           style={{ left: `clamp(32px, ${left}, calc(100% - 32px))` }}
         >
-          <TimeSlider.Video
-            src={videoUrl}
-            className="block aspect-video w-full rounded-sm bg-accent-strong object-contain"
-          />
+          {videoUrl && <PreviewVideo key={videoUrl} src={videoUrl} time={target.time} />}
           <span className="mx-1 mt-2 flex items-baseline justify-between text-base/5 font-extrabold text-primary">
-            {target && target.index >= 0 && t("story.section", { number: target.index + 1 })}
+            {target.index >= 0 && t("story.section", { number: target.index + 1 })}
             <b className="ml-auto font-black text-foreground tabular-nums">
-              {target && (isExact ? formatPreciseTime : formatTime)(target.time)}
+              {(isExact ? formatPreciseTime : formatTime)(target.time)}
             </b>
           </span>
           {title && (
-            <span className="mx-1 mt-0.5 line-clamp-3 text-lg/5.5 font-extrabold text-balance wrap-anywhere italic">
+            <span className="mx-1 mt-0.5 line-clamp-3 text-lg/5.5 font-extrabold text-balance wrap-anywhere italic [@media(max-height:500px)]:line-clamp-1">
               {title}
             </span>
           )}
@@ -323,5 +375,31 @@ function SectionPreview({
         <span className={cn(callout.arrow, "-translate-x-1/2")} style={{ left }} />
       </div>
     </div>
+  );
+}
+
+function PreviewVideo({ src, time }: { src: string; time: number }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const element = video.current;
+    if (element && element.readyState >= HTMLMediaElement.HAVE_METADATA) element.currentTime = time;
+  }, [time]);
+  return (
+    <video
+      ref={video}
+      src={src}
+      preload="auto"
+      muted
+      playsInline
+      onLoadedMetadata={(event) => {
+        event.currentTarget.currentTime = time;
+      }}
+      onError={() => setFailed(true)}
+      className={cn(
+        "aspect-video w-full rounded-sm bg-accent-strong object-contain [@media(max-height:500px)]:max-h-16",
+        failed ? "hidden" : "block",
+      )}
+    />
   );
 }

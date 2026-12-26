@@ -15,8 +15,11 @@ _Avoid_: demo video, test clip
 The one **Boardstory** that opens in the player. It is the story the teacher last opened in the editor, or the **example story** if there is none.
 _Avoid_: selected story, current story
 
+**Reading screen**:
+The text shown together at one point in a **Boardstory**, such as a whole speech bubble. A new reading screen begins when the text is replaced. Adding a line, highlighting words or changing the illustration leaves the reading screen unchanged.
+
 **Section**:
-The part of a **Boardstory** between two **cue points**, called an **Abschnitt** in German. Students jump from section to section. It can cover one screen of reading text or a longer part of the story, and can have a title.
+The part of a **Boardstory** from one **cue point** to the next or to the end of the story, called an **Abschnitt** in German. Students jump from section to section. A section can cover one **reading screen** or a longer part of the story, and can have a title.
 
 **Chapter**:
 A titled **section** together with the untitled ones after it, up to the next title. Students see the title above the video. The editor calls it a **Kapitel** where it explains what a title does. Nowhere else does the interface name it.

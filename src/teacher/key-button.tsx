@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { captureKeys } from "@/player/capture-keys";
 import {
   type ComponentProps,
   type RefObject,
@@ -65,59 +66,28 @@ function useKey(
     const player = button.current?.closest<HTMLElement>("[data-media-player]");
     if (!player) return undefined;
     const keys = [shortcut === "Space" ? " " : shortcut.toLowerCase(), otherKey];
-    // Both the key and its alternative can be down. Shift can change the character on release.
-    const held = new Set<string>();
-    const keyId = (event: KeyboardEvent) => event.code || event.key.toLowerCase();
     let pressedAt = 0;
     let timer: number | undefined;
-
-    function press(event: KeyboardEvent) {
-      // Caps lock turns the letters around.
-      if (!keys.includes(event.key.toLowerCase()) || !isMeant(event)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      // Holding an arrow keeps stepping. Every other key acts once.
-      if (event.repeat && !shortcut.startsWith("Arrow")) return;
-      if (!button.current || button.current.hasAttribute("data-disabled")) return;
-      held.add(keyId(event));
-      window.clearTimeout(timer);
-      pressedAt = performance.now();
-      setPressed(true);
-      act(event);
-    }
-
-    function release() {
-      const rest = pressedAt + SHORTEST_PRESS - performance.now();
-      timer = window.setTimeout(() => setPressed(false), Math.max(0, rest));
-    }
-
-    function releaseAll() {
-      if (!held.size) return;
-      held.clear();
-      release();
-    }
-
-    function keyUp(event: KeyboardEvent) {
-      // macOS can swallow the release of a key while Cmd is down.
-      if (event.key === "Meta") {
-        releaseAll();
-        return;
-      }
-      if (!held.delete(keyId(event))) return;
-      // Vidstack's sliders only move once the key is up.
-      event.stopPropagation();
-      if (!held.size) release();
-    }
-
-    const listeners = new AbortController();
-    const { signal } = listeners;
-    player.addEventListener("keydown", press, { capture: true, signal });
-    // Focus can leave the player before the key comes up.
-    window.addEventListener("keyup", keyUp, { capture: true, signal });
-    // The key can also go up in another window.
-    window.addEventListener("blur", releaseAll, { signal });
+    const stop = captureKeys(player, {
+      press: (event) => {
+        // Caps lock turns the letters around.
+        if (!keys.includes(event.key.toLowerCase()) || !isMeant(event)) return "pass";
+        // Holding an arrow keeps stepping. Every other key acts once.
+        if (event.repeat && !shortcut.startsWith("Arrow")) return "swallow";
+        if (!button.current || button.current.hasAttribute("data-disabled")) return "swallow";
+        window.clearTimeout(timer);
+        pressedAt = performance.now();
+        setPressed(true);
+        act(event);
+        return "hold";
+      },
+      released: () => {
+        const rest = pressedAt + SHORTEST_PRESS - performance.now();
+        timer = window.setTimeout(() => setPressed(false), Math.max(0, rest));
+      },
+    });
     return () => {
-      listeners.abort();
+      stop();
       window.clearTimeout(timer);
     };
   }, [button, shortcut, otherKey]);

@@ -5,18 +5,24 @@ The [assignment](assignment.pdf) is the baseline. Use the [roadmap](../README.md
 ## Scope confirmed by Onilo
 
 - **Storage:** Onilo requested a browser-only prototype. Use one browser profile on one device for the entire workflow. Teachers will need access later from another device in a future product. Cross-device access is outside this assignment.
-- **Example material:** Onilo approved the use of any SDG Boardstory for this prototype. Start with the German version of [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13) with visible text. Check readability and section boundaries before selecting the clip. Credit the creators and source with the example on the starting page and in the player. This permission applies to the prototype and grants no general reuse rights to others.
+- **Example material:** Onilo approved the use of any SDG Boardstory for this prototype. The original mockups used [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13). This permission applies to the prototype and grants no general reuse rights to others.
+
+## Example story
+
+[Issue #6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) replaces SDG 13 throughout the app with [Der Mond macht Pause](../public/assets/der-mond-macht-pause.mp4). The maintainer made the video with AI as a separate experiment. Count integration and verification toward the assignment budget and exclude video creation.
+
+The [80 sections](../src/assets/mond-chapters.json) include the opening scene at zero and the first speech bubble at 2.37 seconds. Each new [reading screen](../GLOSSARY.md#language) starts a section so a child can replay a whole speech bubble even if it contains two sentences. Five sections have titles and start chapters. Teachers can choose different boundaries in the editor.
 
 ## Required workflow
 
 1. **Prepare.** In `/editor`, choose a local video or the example. Explain: "Für die Leseübung muss der Lesetext bereits im Video sichtbar sein." Allow general playback without text. Preview, add, optionally name, move, visit and remove cue points, or import them from a JSON file. Keep any number of uploaded videos next to the example. The story last opened in the editor is the active one. Retain the media referenced by earlier submissions.
-2. **Watch.** `/player` opens the active story or the example without requiring setup. Provide play/pause, elapsed and total time, a clickable timeline, “Zurück” and “Vor”, volume and mute. Both buttons jump to section starts. Show the title of the current chapter, or “Abschnitt 3 von 24” where there is none.
+2. **Watch.** `/player` opens the active story paused at zero. Remember speed, volume and mute for the browser tab’s session across story changes. Provide play/pause, elapsed and total time, a clickable timeline, “Zurück” and “Vor”, volume and mute. Both buttons jump to section starts. Show the current chapter title, or “Abschnitt 3 von 24” before the first title. With no sections, show only the story title.
 3. **Record.** Students choose “Normal” (1×, default) or “Langsamer” (0,75×) while listening. Recording keeps that speed until Stop. Students can review and explicitly submit a take. Teachers see the chosen speed under `/recordings`. Both hear the student's natural voice alongside the video at the chosen speed.
 4. **Assess.** List all submissions in this browser profile. Teachers can select one of three qualitative levels and add an optional internal note. Distinguish unassessed entries and allow editing. No school grades or feedback delivery to children.
 
 ## Planned additions
 
-- `/` offers immediate access to the player plus links to the two teacher tasks. In the example, place a cue point when a new screen of reading text appears. Ignore animation changes that leave the text unchanged. Teachers can choose different boundaries in the editor.
+- `/` offers immediate access to the player plus links to the two teacher tasks.
 - **Zuhören, Selbst lesen, Anhören.** Let children review one private attempt, retry or discard it. Offer an avatar and optional nickname at submission. Remember the choice for this session and provide a clear way to change student.
 - Replay the student's voice alongside the corresponding muted video passage. Keep every explicit submission independent, even when two cover the same passage. Never collect discarded takes or practice counts.
 

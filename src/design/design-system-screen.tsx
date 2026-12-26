@@ -187,7 +187,7 @@ function MediaParts({
   const box = useRef<HTMLDivElement>(null);
   const currentTime = useMediaState("currentTime");
   // The two fixed samples need a length before the video has loaded.
-  const duration = useMediaState("duration") || 337;
+  const duration = useMediaState("duration") || 178.5;
   const [elapsed, setElapsed] = useState(14);
   const { sections, videoUrl } = exampleStory;
   return (

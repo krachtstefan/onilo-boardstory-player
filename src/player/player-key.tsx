@@ -18,13 +18,21 @@ export function PlayerKey({ icon, label, tone, className, ...props }: PlayerKeyP
       focusableWhenDisabled
       className={cn(
         "group/raised flex w-20 flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:text-disabled-foreground",
+        "@max-[745px]/console:w-16 @max-[745px]/console:text-base",
         tone === "destructive" && "text-destructive",
         className,
       )}
       {...props}
     >
       {/* The size excludes padding and border, so the icon's own size can't change the key's. */}
-      <span className={cn(raised({ tone }), "box-content h-7 w-19 [&_svg]:size-7")}>{icon}</span>
+      <span
+        className={cn(
+          raised({ tone }),
+          "box-content h-7 w-19 @max-[745px]/console:w-15 [&_svg]:size-7",
+        )}
+      >
+        {icon}
+      </span>
       {label}
     </Button>
   );
@@ -32,5 +40,5 @@ export function PlayerKey({ icon, label, tone, className, ...props }: PlayerKeyP
 
 /** A key is wide enough for its word, so the gap between the boxes is the gap a child sees. */
 export function PlayerKeys({ children }: { children: ReactNode }) {
-  return <div className="flex items-end gap-3">{children}</div>;
+  return <div className="flex items-end gap-3 @max-[745px]/console:gap-2">{children}</div>;
 }

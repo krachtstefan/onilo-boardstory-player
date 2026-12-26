@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
-import { animationsDone, serveExample, videoReady } from "./pages";
+import { animationsDone, holdRequest, moveTo, video, videoReady } from "./pages";
 
 const editor = {
   name: "editor",
@@ -120,23 +120,12 @@ const middles = (elements: readonly Locator[]) =>
 
 const rows = async (elements: readonly Locator[]) => new Set(await middles(elements)).size;
 
-/** The timeline's preview has a video too. */
-const video = (page: Page) => page.locator("video").first();
 const time = (page: Page) =>
   video(page).evaluate((element: HTMLVideoElement) => element.currentTime);
-
-async function moveTo(page: Page, seconds: number) {
-  await video(page).evaluate((element: HTMLVideoElement, to) => {
-    element.currentTime = to;
-  }, seconds);
-  await videoReady(page);
-}
 
 const addButton = (page: Page) => page.getByRole("button", { name: "Neuer Abschnitt" });
 const sectionRows = (page: Page) =>
   page.getByRole("button", { name: /^Zu Abschnitt \d+ springen$/ });
-
-test.beforeEach(({ page }) => serveExample(page));
 
 for (const player of players) {
   const { name, path, timeline, step, bigStep, labelledFrom } = player;
@@ -444,10 +433,7 @@ test("the editor shows everything about the video without scrolling", async ({ p
 });
 
 test("nothing in the editor moves when the video has loaded", async ({ page }) => {
-  let release!: () => void;
-  const released = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const { release, released } = holdRequest();
   await page.route(exampleStory.videoUrl, async (route) => {
     await released;
     await route.fallback();
@@ -472,31 +458,32 @@ test("nothing in the editor moves when the video has loaded", async ({ page }) =
 test("N adds one section while it is held, and only types in a title", async ({ page }) => {
   await page.goto("/editor");
   await videoReady(page);
-  await expect(sectionRows(page)).toHaveCount(46);
+  const count = exampleStory.sections.length;
+  await expect(sectionRows(page)).toHaveCount(count);
   await video(page).click();
-  await moveTo(page, 37);
+  await moveTo(page, 38);
   await expect(addButton(page)).toBeEnabled();
   await page.keyboard.down("n");
-  await expect(sectionRows(page)).toHaveCount(47);
+  await expect(sectionRows(page)).toHaveCount(count + 1);
   // The place is taken now. The press still shows until the key is up.
   await expect(addButton(page)).toBeDisabled();
   await expect(addButton(page)).toHaveAttribute("data-pressed");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("button", { name: "Bild vor" })).not.toHaveAttribute("data-pressed");
   expect(await addButton(page).getAttribute("data-pressed")).toBe("");
-  await moveTo(page, 39);
+  await moveTo(page, 40.5);
   await expect(addButton(page)).toBeEnabled();
   // Playwright sends a repeated key for every further `down`.
   await page.keyboard.down("n");
   await page.keyboard.up("n");
   await expect(addButton(page)).not.toHaveAttribute("data-pressed");
-  await expect(sectionRows(page)).toHaveCount(47);
+  await expect(sectionRows(page)).toHaveCount(count + 1);
 
   const title = page.getByRole("textbox", { name: "Titel von Abschnitt 2", exact: true });
   await title.click();
   await page.keyboard.type("nNn");
   await expect(title).toHaveValue("nNn");
-  await expect(sectionRows(page)).toHaveCount(47);
+  await expect(sectionRows(page)).toHaveCount(count + 1);
 });
 
 test("overlapping shortcuts for one step release only after both keys come up", async ({
@@ -520,8 +507,8 @@ test("overlapping shortcuts for one step release only after both keys come up", 
 test("“Neuer Abschnitt” follows playback and stays exactly where it is", async ({ page }) => {
   await page.goto("/editor");
   await videoReady(page);
-  // The next section starts at 10.5 seconds.
-  await moveTo(page, 9.5);
+  // The next section starts at 9.87 seconds.
+  await moveTo(page, 8.8);
   await expect(addButton(page)).toBeEnabled();
   const before = await addButton(page).boundingBox();
   await addButton(page).focus();
@@ -621,8 +608,8 @@ test("in fullscreen one toast confirms the latest section and expires while paus
 }) => {
   await page.goto("/editor");
   await videoReady(page);
-  await moveTo(page, 37);
-  const message = page.getByText("Abschnitt 6 beginnt jetzt bei 0:37,00.");
+  await moveTo(page, 38);
+  const message = page.getByText("Abschnitt 19 beginnt jetzt bei 0:38,00.");
   await page.getByRole("button", { name: "Vollbild" }).click();
   const small = page.getByRole("button", { name: "Verkleinern" });
   await expect(small).toBeInViewport({ ratio: 1 });
@@ -630,7 +617,7 @@ test("in fullscreen one toast confirms the latest section and expires while paus
   await page.keyboard.press("n");
   await expect(message).toBeInViewport({ ratio: 1 });
   const toast = page.locator("[data-media-player]").getByRole("dialog");
-  await expect(toast).toHaveText("Abschnitt 6 beginnt jetzt bei 0:37,00.");
+  await expect(toast).toHaveText("Abschnitt 19 beginnt jetzt bei 0:38,00.");
   await expect(toast).toBeInViewport({ ratio: 1 });
   expect(await toast.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThan(
     (page.viewportSize()?.width ?? 0) / 2,
@@ -638,12 +625,12 @@ test("in fullscreen one toast confirms the latest section and expires while paus
   expect(await small.boundingBox()).toEqual(before);
   await expect(small).toBeFocused();
   await page.keyboard.press("ArrowRight");
-  await expect.poll(() => time(page)).toBeCloseTo(37.04, 2);
+  await expect.poll(() => time(page)).toBeCloseTo(38.04, 2);
   await moveTo(page, 45);
   await expect(message).toBeVisible();
   await page.keyboard.press("n");
-  await expect(toast).toHaveText("Abschnitt 8 beginnt jetzt bei 0:45,00.");
-  await expect(page.getByText("Abschnitt 8 beginnt jetzt bei 0:45,00.")).toHaveCount(1);
+  await expect(toast).toHaveText("Abschnitt 23 beginnt jetzt bei 0:45,00.");
+  await expect(page.getByText("Abschnitt 23 beginnt jetzt bei 0:45,00.")).toHaveCount(1);
   await expect(message).not.toBeAttached();
   await expect(small).toBeFocused();
   const start = Date.now();
@@ -654,7 +641,7 @@ test("in fullscreen one toast confirms the latest section and expires while paus
 test("a save error in fullscreen leaves the middle of the picture clear", async ({ page }) => {
   await page.goto("/editor");
   await videoReady(page);
-  await moveTo(page, 37);
+  await moveTo(page, 38);
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => {
       throw new DOMException("Disk full", "QuotaExceededError");
@@ -674,9 +661,9 @@ test("a save error in fullscreen leaves the middle of the picture clear", async 
 test("adding outside fullscreen uses only the editor announcement", async ({ page }) => {
   await page.goto("/editor");
   await videoReady(page);
-  await moveTo(page, 37);
+  await moveTo(page, 38);
   await addButton(page).click();
-  const message = page.getByText("Abschnitt 6 beginnt jetzt bei 0:37,00.");
+  const message = page.getByText("Abschnitt 19 beginnt jetzt bei 0:38,00.");
   await expect(message).toHaveCount(1);
   await expect(page.locator("output").filter({ has: message })).toHaveCount(1);
   await page.getByRole("button", { name: "Vollbild" }).click();

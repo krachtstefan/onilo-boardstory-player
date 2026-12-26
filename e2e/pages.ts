@@ -1,6 +1,5 @@
 import { type Page, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { exampleStory } from "../src/example-story";
 
 export type PageCase = {
@@ -12,24 +11,55 @@ export type PageCase = {
 export const heading = (name: string) => (page: Page) =>
   expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
 
+/** The timeline's preview has a video too. */
+export const video = (page: Page) => page.locator("video").first();
+
+export async function moveTo(page: Page, seconds: number) {
+  await video(page).evaluate((element: HTMLVideoElement, to) => {
+    element.currentTime = to;
+  }, seconds);
+  await videoReady(page);
+}
+
 export const videoReady = (page: Page) =>
   page.waitForFunction(() => {
-    const video = document.querySelector("video");
-    return video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking;
+    const element = document.querySelector("video");
+    return element && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !element.seeking;
   });
 
-/** As long as the example, so its sections are where they belong. One color, without sound. */
-const exampleFile = fileURLToPath(new URL("./fixtures/example-length.mp4", import.meta.url));
+export function holdRequest() {
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { release, released };
+}
 
-/** Serves the example's video from this computer, so a test doesn't depend on Onilo's server. */
-export const serveExample = (page: Page) =>
-  page.route(exampleStory.videoUrl, (route) =>
-    route.fulfill({
-      path: exampleFile,
-      // Without ranges Chrome can only play the video from the start.
-      headers: { "access-control-allow-origin": "*", "accept-ranges": "bytes" },
-    }),
-  );
+/** Give Chrome the opening frames, then hold the next range until the test restores the connection. */
+export async function bufferStory(page: Page) {
+  const { release, released } = holdRequest();
+  const path = exampleStory.videoUrl;
+  await page.route(path, async (route) => {
+    const range = route.request().headers()["range"];
+    if (!range || range.startsWith("bytes=0-")) {
+      const response = await route.fetch({ headers: { range: "bytes=0-1048575" } });
+      await route.fulfill({ response });
+    } else if (Number(range.slice(6).split("-")[0]) > 30_000_000) {
+      // Chrome also probes the tail for metadata.
+      await route.continue();
+    } else {
+      await released;
+      await route.continue();
+    }
+  });
+  await page.goto("/player", { waitUntil: "domcontentloaded" });
+  await videoReady(page);
+  await page.getByRole("button", { name: "Abspielen" }).click();
+  await video(page).evaluate((element: HTMLVideoElement) => {
+    element.currentTime = 100;
+  });
+  return release;
+}
 
 /** 5.4 seconds with sound: red until 0.4, green until 2, blue until 4, then yellow. */
 const storyFile = readFileSync(new URL("./fixtures/story.mp4", import.meta.url));

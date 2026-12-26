@@ -1,4 +1,5 @@
 import { raised } from "@/components/ui/raised";
+import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import type { Ref } from "react";
@@ -12,8 +13,8 @@ const actions = {
   stop: {
     tone: "stop",
     icon: (
-      <span className="flex size-15.5 items-center justify-center rounded-full bg-record raised-hover:bg-record-depth">
-        <span className="size-6.5 rounded-[5px] bg-card" />
+      <span className="flex size-15.5 items-center justify-center rounded-full bg-record raised-hover:bg-record-depth @max-[745px]/console:size-10.5">
+        <span className="size-6.5 rounded-[5px] bg-card @max-[745px]/console:size-4.5" />
       </span>
     ),
   },
@@ -35,25 +36,35 @@ export function MainAction({
   action,
   label,
   onClick,
+  disabled,
   ref,
 }: {
   action: keyof typeof actions;
   label: string;
   onClick: () => void;
+  disabled?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }) {
   const { tone, icon } = actions[action];
   return (
-    <button
+    <Button
       ref={ref}
       type="button"
+      focusableWhenDisabled
+      disabled={disabled ?? false}
       onClick={onClick}
-      className="group/raised flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none"
+      className="group/raised flex flex-col items-center gap-1.5 type-control whitespace-nowrap focus-visible:outline-none @max-[745px]/console:w-33 @max-[745px]/console:text-base/5 @max-[745px]/console:whitespace-normal"
     >
-      <span aria-hidden="true" className={cn(raised({ shape: "disc", tone }))}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          raised({ shape: "disc", tone }),
+          "@max-[745px]/console:size-14 @max-[745px]/console:[&_svg]:size-8",
+        )}
+      >
         {icon}
       </span>
       {label}
-    </button>
+    </Button>
   );
 }
