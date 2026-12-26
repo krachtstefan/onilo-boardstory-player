@@ -1,7 +1,7 @@
 import type { PlaybackSpeed } from "@/playback-speed";
 import type { AttemptEvent } from "./attempt";
 import { barsOf, measure, watchSilence } from "./loudness";
-import { closeMicrophone, microphoneProblem, openMicrophone } from "./microphone";
+import { closeMicrophone, microphoneProblem, openMicrophone, sendsSound } from "./microphone";
 
 /** Seconds between two measurements of the loudness. */
 const MEASURE_EVERY = 0.1;
@@ -96,6 +96,11 @@ export function startTake({
     for (const track of opened.getAudioTracks()) {
       track.addEventListener("ended", () => interrupt("disconnected"), { signal });
     }
+    if (!(await sendsSound(opened))) {
+      fail(undefined, "busy");
+      return;
+    }
+    if (state !== "opening") return;
     const hear = listenTo(opened);
     const created = new MediaRecorder(opened);
     recorder = created;

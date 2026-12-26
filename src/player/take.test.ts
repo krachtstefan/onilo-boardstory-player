@@ -73,6 +73,27 @@ test("a take is ready once the video plays and the recorder runs", async () => {
   expect(types()).toEqual(["ready"]);
 });
 
+test("the story waits for a microphone that needs a moment", async () => {
+  const arrives = microphone.holdSound();
+  start();
+  await wait(3000);
+  expect(video.paused).toBe(true);
+  expect(events).toEqual([]);
+  arrives();
+  await wait(10);
+  expect(video.paused).toBe(false);
+  expect(types()).toEqual(["ready"]);
+});
+
+test("a microphone that sends nothing for five seconds counts as busy", async () => {
+  microphone.holdSound();
+  start();
+  await wait(5000);
+  expect(events).toEqual([{ type: "failed", problem: "busy" }]);
+  expect(microphone.live()).toBe(0);
+  expect(video.paused).toBe(true);
+});
+
 test("a take that starts elsewhere waits for the video to get there", async () => {
   start({ from: 0 });
   await wait(10);
@@ -215,7 +236,7 @@ test("a video that stands still without saying so counts as loading", async () =
   media.playTo(video, 11);
   media.getStuck(video);
   await wait(300);
-  expect(microphone.recorders[0]?.state).toBe("paused");
+  expect(microphone.recorders.at(-1)?.state).toBe("paused");
   await wait(5000);
   expect(events[1]).toEqual({ type: "interrupted", reason: "stalled" });
 });
@@ -225,7 +246,7 @@ test("a take isn't ready before the video moves, and the voice before that is le
   const take = start();
   await wait(3000);
   expect(events).toEqual([]);
-  expect(microphone.recorders[0]?.state).toBe("paused");
+  expect(microphone.recorders.at(-1)?.state).toBe("paused");
   arrives();
   await wait(1000);
   expect(types()).toEqual(["ready"]);
@@ -266,7 +287,7 @@ test("switching tabs, a pause by the browser and a lost microphone end the take"
 test("a recorder that stops by itself ends the take", async () => {
   start();
   await wait(10);
-  microphone.recorders[0]?.stop();
+  microphone.recorders.at(-1)?.stop();
   await wait(10);
   expect(types()).toEqual(["ready", "interrupted", "finished"]);
 });

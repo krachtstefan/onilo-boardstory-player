@@ -25,6 +25,7 @@ class FakeStream {
 export function fakeMicrophone() {
   const streams: FakeStream[] = [];
   let hold: Promise<void> | undefined;
+  let silence: Promise<void> | undefined;
 
   const microphone = {
     permission: "granted" as PermissionState | "unknown",
@@ -57,6 +58,17 @@ export function fakeMicrophone() {
         release();
       };
     },
+    /** The microphone is open, but sends nothing until the returned function is called. */
+    holdSound() {
+      let release!: () => void;
+      silence = new Promise((resolve) => {
+        release = resolve;
+      });
+      return () => {
+        silence = undefined;
+        release();
+      };
+    },
     restore() {
       Reflect.deleteProperty(navigator, "mediaDevices");
       Reflect.deleteProperty(navigator, "permissions");
@@ -75,7 +87,10 @@ export function fakeMicrophone() {
     start() {
       this.state = "recording";
       this.#since = performance.now();
-      setTimeout(() => this.dispatchEvent(new Event("start")));
+      // As in Chrome, a recorder has only started once it gets some sound.
+      const started = () => setTimeout(() => this.dispatchEvent(new Event("start")));
+      if (silence) void silence.then(started);
+      else started();
     }
     pause() {
       this.state = "paused";
