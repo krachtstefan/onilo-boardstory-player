@@ -237,7 +237,7 @@ const states: PageCase[] = [
         };
       });
       await submitAsLeni(page);
-      await expect(page.getByText(/^Das Abgeben hat nicht geklappt/)).toBeVisible();
+      await expect(page.getByText(/^Das Abgeben hat nicht geklappt/)).toBeInViewport({ ratio: 1 });
     },
   },
   {

@@ -248,5 +248,13 @@ function Footer({ children }: { children: ReactNode }) {
 }
 
 function NotSaved({ failed }: { failed: boolean }) {
-  return <FieldError className="mt-4">{failed && t("submission.notSaved")}</FieldError>;
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (failed) message.current?.scrollIntoView?.({ block: "nearest" });
+  }, [failed]);
+  return (
+    <FieldError ref={message} className="mt-4">
+      {failed && t("submission.notSaved")}
+    </FieldError>
+  );
 }
