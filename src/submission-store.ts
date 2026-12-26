@@ -1,11 +1,12 @@
 import type { Animal } from "./components/student-avatar";
-import { db, recordings, submissions } from "./database";
+import { db, recordings, submissions, videos } from "./database";
 import type { Passage } from "./passage";
+import { exampleId } from "./story-library";
 
 /** What students have submitted in this browser. */
 export type StoredSubmission = Passage & {
   id: string;
-  /** The story can be deleted later. Its title stays, and so does its video if it still exists now. */
+  /** The title and video stay available even when the story leaves the library. */
   storyId: string;
   storyTitle: string;
   animal: Animal;
@@ -25,9 +26,16 @@ export type StoredSubmission = Passage & {
  */
 export function saveSubmission({
   audio,
+  video,
   ...submission
-}: Omit<StoredSubmission, "createdAt" | "audioType"> & { audio: Blob }) {
-  return db.transaction("rw", submissions, recordings, async () => {
+}: Omit<StoredSubmission, "createdAt" | "audioType"> & { audio: Blob; video: string | Blob }) {
+  return db.transaction("rw", submissions, recordings, videos, async () => {
+    const id = submission.storyId;
+    // Another tab may have deleted the upload since the player opened. Only restore its video.
+    if (id !== exampleId && !(await videos.where("id").equals(id).count())) {
+      if (!(video instanceof Blob)) throw new Error("Missing uploaded video");
+      await videos.add({ id, video });
+    }
     await Promise.all([
       submissions.put({ ...submission, createdAt: Date.now(), audioType: audio.type }),
       recordings.put({ id: submission.id, audio }),

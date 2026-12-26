@@ -1,4 +1,5 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { exampleStory } from "../src/example-story";
 import { databaseName } from "../src/test/lose-videos";
 import { provideMicrophone } from "./microphone";
@@ -8,6 +9,7 @@ import {
   limitStory,
   moveTo,
   openNewStory,
+  openStoryList,
   video,
   videoReady,
 } from "./pages";
@@ -416,6 +418,52 @@ test("loading the video again moves the focus once, not again after a take", asy
   await button(page, "Löschen").press("Enter");
   await page.getByRole("dialog").getByRole("button", { name: "Löschen" }).press("Enter");
   await expect(button(page, "Vorlesen und aufnehmen")).toBeFocused();
+});
+
+test("a child can submit after the teacher deletes the upload in another tab", async ({
+  page,
+  context,
+}) => {
+  const editor = await context.newPage();
+  await editor.goto("/editor");
+  await openNewStory(editor);
+  await openPlayer(page);
+  await heading("Der Drache im Schulgarten")(page);
+  await recordAndStop(page, 1);
+  await button(editor, "Boardstory löschen").click();
+  await editor.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
+  await expect(button(editor, "Beispiel zurücksetzen")).toBeVisible();
+
+  const storedVideos = () =>
+    editor.evaluate(async (name) => {
+      const rows = await new Promise<{ video: Blob }[]>((resolve, reject) => {
+        const open = indexedDB.open(name);
+        open.addEventListener("error", () => reject(open.error));
+        open.addEventListener("success", () => {
+          const db = open.result;
+          const request = db.transaction("videos").objectStore("videos").getAll();
+          request.addEventListener("success", () => resolve(request.result));
+          request.addEventListener("error", () => reject(request.error));
+          db.close();
+        });
+      });
+      return Promise.all(
+        rows.map(async (row) => Array.from(new Uint8Array(await row.video.arrayBuffer()))),
+      );
+    }, databaseName);
+  expect(await storedVideos()).toEqual([]);
+  await button(page, "Abgeben").click();
+  await submitAs(page, "Hase", "Leni");
+  await expect(page.getByText("Deine Aufnahme ist abgegeben.")).toBeVisible();
+  await page.close();
+  const videos = await storedVideos();
+  expect(videos).toHaveLength(1);
+  expect(Buffer.from(videos[0] ?? [])).toEqual(
+    readFileSync(new URL("./fixtures/story.mp4", import.meta.url)),
+  );
+  await openStoryList(editor);
+  await expect(editor.getByRole("option")).toHaveCount(1);
+  await expect(editor.getByRole("option")).toContainText("Beispiel");
 });
 
 test("Back asks before a take is lost, and staying keeps an uploaded video running", async ({

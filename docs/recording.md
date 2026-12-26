@@ -123,6 +123,8 @@ After saving, the story is paused where the passage started.
 
 `/recordings` doesn't list submissions until #8. Until then, look for them in Chrome's developer tools under Application, IndexedDB.
 
+Deleting an uploaded story in the editor removes it from the list along with its sections. Submitted recordings keep their video. If the teacher deletes the story in another tab before the first submission, the open player saves the video again with the recording. The story stays off the list.
+
 ### Second submission
 
 Record and submit again in the same tab. The player remembers the child until the tab is closed. “Nein, jemand anderes” opens the empty form.

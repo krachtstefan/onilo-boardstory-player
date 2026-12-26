@@ -36,8 +36,7 @@ import { VoiceSoundContext } from "./voice-sound";
 type StudentStory = {
   id: string;
   title: string;
-  /** Undefined if the stored video is gone. */
-  video: string | Blob | undefined;
+  video: string | Blob;
   sections: readonly Section[];
 };
 
@@ -161,6 +160,7 @@ function StudentConsole({
         id: submitted.id,
         storyId: story.id,
         storyTitle: story.title,
+        video: story.video,
         ...student,
         ...passage,
         passageLabel: passageLabel(passage, {

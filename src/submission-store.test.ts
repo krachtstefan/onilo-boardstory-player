@@ -24,6 +24,7 @@ afterEach(() => vi.restoreAllMocks());
 const submission = (id: string, storyId = "example") => ({
   id,
   storyId,
+  video: "/example.mp4",
   storyTitle: "Der Mond macht Pause",
   animal: "rabbit" as const,
   name: "Leni",
@@ -98,14 +99,63 @@ test.each(["submissions", "recordings"])(
 
 test("deleting a story keeps its video while a submission refers to it", async () => {
   const kept = await upload("Der Drache");
+  const { video: original } = await library.loadActiveStory();
   const unused = await upload("Eine Laterne für Mila");
-  await store.saveSubmission(submission("a", kept));
+  fillDisk("videos");
+  await store.saveSubmission({ ...submission("a", kept), video: original });
+  vi.restoreAllMocks();
   await library.deleteStory(kept);
   await library.deleteStory(unused);
   const video = await library.loadVideo(kept);
   expect(video instanceof Blob && (await video.text())).toBe("video of Der Drache");
   expect(await library.loadVideo(unused)).toBeUndefined();
   expect((await library.loadActiveStory()).id).toBe(library.exampleId);
+});
+
+test("submitting after deletion restores only the video from the open player", async () => {
+  const storyId = await upload("Der Drache");
+  const { video } = await library.loadActiveStory();
+  await library.deleteStory(storyId);
+  expect(await library.loadVideo(storyId)).toBeUndefined();
+  await store.saveSubmission({ ...submission("a", storyId), video });
+  const restored = await library.loadVideo(storyId);
+  expect(restored instanceof Blob && (await restored.text())).toBe("video of Der Drache");
+  expect((await library.loadActiveStory()).id).toBe(library.exampleId);
+  const db = await new Dexie(databaseName).open();
+  expect(await db.table("stories").count()).toBe(0);
+  expect(await db.table("stills").count()).toBe(0);
+  db.close();
+  const { rows, recordings } = await stored();
+  expect(rows).toMatchObject([{ id: "a", storyId }]);
+  expect(rows[0]).not.toHaveProperty("video");
+  expect(await recordings[0]?.audio.text()).toBe("voice");
+});
+
+test.each(["videos", "recordings", "submissions"])(
+  "a failed write to %s rolls back the entire restoration",
+  async (table) => {
+    const storyId = await upload("Der Drache");
+    const { video } = await library.loadActiveStory();
+    await library.deleteStory(storyId);
+    fillDisk(table);
+    await expect(store.saveSubmission({ ...submission("a", storyId), video })).rejects.toThrow(
+      "Disk full",
+    );
+    expect(await stored()).toEqual({ rows: [], recordings: [] });
+    expect(await library.loadVideo(storyId)).toBeUndefined();
+  },
+);
+
+test("the example needs no stored video", async () => {
+  const { video } = await library.loadActiveStory();
+  fillDisk("videos");
+  await store.saveSubmission({ ...submission("a"), video });
+  const { rows } = await stored();
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).not.toHaveProperty("video");
+  const db = await new Dexie(databaseName).open();
+  expect(await db.table("videos").count()).toBe(0);
+  db.close();
 });
 
 test("the upgrade keeps every story and setting", async () => {
