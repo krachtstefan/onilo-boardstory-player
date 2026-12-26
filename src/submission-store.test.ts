@@ -4,7 +4,7 @@ import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vite-plus/test";
 import type { StoredSubmission } from "./submission-store";
-import { fillDisk } from "./test/fill-disk";
+import { fillDisk, refuseDeletes, refuseReads } from "./test/fill-disk";
 import { databaseName } from "./test/lose-videos";
 
 type Library = typeof import("./story-library");
@@ -185,20 +185,10 @@ test("the list has the newest submission first and follows every change", async 
 
 test("the list reads neither voices nor videos", async () => {
   await store.saveSubmission(submission("a"));
-  const read = new Set<string>();
-  for (const method of ["get", "getAll", "openCursor"] as const) {
-    const original = IDBObjectStore.prototype[method];
-    vi.spyOn(IDBObjectStore.prototype, method).mockImplementation(function (
-      this: IDBObjectStore,
-      ...args: unknown[]
-    ) {
-      read.add(this.name);
-      return Reflect.apply(original, this, args);
-    });
-  }
+  refuseReads("recordings", "videos");
+  await expect(store.loadRecording("a")).rejects.toThrow("Disk broken");
   const rows = await openList();
   expect(rows()).toHaveLength(1);
-  expect([...read].filter((name) => name !== "submissions")).toEqual([]);
 });
 
 test("a voice is read by the id of its submission", async () => {
@@ -219,7 +209,9 @@ test("an assessment can be corrected and its note cleared", async () => {
 });
 
 test("assessing a submission that is gone fails", async () => {
-  await expect(store.assessSubmission("gone", { level: "good", note: "" })).rejects.toThrow();
+  await expect(store.assessSubmission("gone", { level: "good", note: "" })).rejects.toThrow(
+    "Missing submission",
+  );
   expect((await stored()).rows).toEqual([]);
 });
 
@@ -234,9 +226,9 @@ test("a full disk keeps the last assessment", async () => {
   expect((await stored()).rows[0]).toMatchObject({ assessment: { level: "good", note: "" } });
 });
 
-describe("deleting a submission", () => {
-  const hasVideo = async (id: string) => (await library.loadVideo(id)) !== undefined;
+const hasVideo = async (id: string) => (await library.loadVideo(id)) !== undefined;
 
+describe("deleting a submission", () => {
   test("takes its voice along and leaves the others alone", async () => {
     await store.saveSubmission(submission("a"));
     await store.saveSubmission(submission("b"));
@@ -279,15 +271,8 @@ describe("deleting a submission", () => {
     const storyId = await upload("Der Drache");
     await store.saveSubmission(submission("a", storyId));
     await library.deleteStory(storyId);
-    const remove = IDBObjectStore.prototype.delete;
-    vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(function (
-      this: IDBObjectStore,
-      ...args
-    ) {
-      if (this.name === "videos") throw new DOMException("Broken", "UnknownError");
-      return remove.apply(this, args);
-    });
-    await expect(store.deleteSubmission("a")).rejects.toThrow();
+    refuseDeletes("videos");
+    await expect(store.deleteSubmission("a")).rejects.toThrow("Disk broken");
     vi.restoreAllMocks();
     const { rows, recordings } = await stored();
     expect([rows.length, recordings.length]).toEqual([1, 1]);

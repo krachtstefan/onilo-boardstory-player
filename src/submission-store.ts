@@ -69,8 +69,8 @@ export function watchSubmissions(
   return () => subscription.unsubscribe();
 }
 
-export function readSubmissions(): Promise<readonly StoredSubmission[]> {
-  return submissions.orderBy("createdAt").reverse().toArray();
+export async function readSubmissions(): Promise<readonly StoredSubmission[]> {
+  return (await submissions.orderBy("createdAt").toArray()).toReversed();
 }
 
 /** The student's voice. Undefined if it's missing. */

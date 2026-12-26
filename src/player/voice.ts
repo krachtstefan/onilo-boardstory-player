@@ -72,3 +72,11 @@ export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, pass
     pace(0);
   };
 }
+
+export function setSound(
+  voice: HTMLAudioElement,
+  { volume, muted }: { volume: number; muted: boolean },
+) {
+  voice.volume = volume;
+  voice.muted = muted;
+}
