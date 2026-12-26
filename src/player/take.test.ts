@@ -176,6 +176,30 @@ test("a video that doesn't play closes the microphone again", async () => {
   expect(microphone.live()).toBe(0);
 });
 
+test("a video error while seeking to the start releases the microphone", async () => {
+  vi.spyOn(video, "seeking", "get").mockReturnValue(true);
+  const close = vi.spyOn(AudioContext.prototype, "close");
+  start();
+  await wait(10);
+  expect(microphone.live()).toBe(1);
+  video.dispatchEvent(new Event("error"));
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+  expect(close).toHaveBeenCalledOnce();
+});
+
+test("a recorder that stops before the first frame fails the start", async () => {
+  media.getStuck(video);
+  start();
+  await wait(10);
+  microphone.recorders.at(-1)?.stop();
+  await wait(10);
+  expect(events).toEqual([{ type: "failed", problem: "missing" }]);
+  expect(microphone.live()).toBe(0);
+  expect(video.paused).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 test("a recorder that doesn't start closes the microphone again", async () => {
   vi.spyOn(MediaRecorder.prototype, "start").mockImplementation(() => {
     throw new DOMException("No", "NotSupportedError");

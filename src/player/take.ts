@@ -107,8 +107,8 @@ export function startTake({
     created.addEventListener("dataavailable", ({ data }) => chunks.push(data));
     created.addEventListener("stop", () => {
       recorderStopped = true;
-      if (state === "recording") interrupt("disconnected");
-      else finish();
+      if (state === "ending") finish();
+      else interrupt("disconnected");
     });
     await moveTo(video, start, signal);
     if (state !== "opening") return;
@@ -151,7 +151,6 @@ export function startTake({
       { once: true, signal },
     );
     video.addEventListener("ended", () => finishWith({ type: "stop" }), { signal });
-    video.addEventListener("error", () => interrupt("stalled"), { signal });
     video.addEventListener(
       "pause",
       () => {
@@ -243,6 +242,8 @@ export function startTake({
     });
   }
 
+  // The video can fail before playback, while seeking to the start.
+  video.addEventListener("error", () => interrupt("stalled"), { signal });
   document.addEventListener(
     "visibilitychange",
     () => {
