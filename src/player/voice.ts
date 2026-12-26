@@ -1,17 +1,33 @@
 import { type Passage, elapsedAt } from "@/passage";
 
-/** Seconds the voice may be off before it is corrected. */
+/** Seconds the voice may be off when it starts or ends. */
 const TOLERANCE = 0.1;
-/** Each correction interrupts the voice for a moment, so it gets time to settle, in milliseconds. */
-const CORRECT_EVERY = 1000;
+/** While both play, the video changes its pace from the first distance until it reaches the second. */
+const NOTICEABLE = 0.06;
+const TOGETHER = 0.03;
+/** How much slower or faster the video then is. */
+const NUDGE = 0.2;
+/** Seconds that are too far for that, so the voice jumps. */
+const FAR = 0.5;
+/** A jump interrupts the voice for a moment, so it gets time to settle, in milliseconds. */
+const JUMP_EVERY = 1000;
 const CHECK_EVERY = 100;
 
 /**
- * Plays a recorded voice alongside its passage. The video sets the pace: the voice starts, stops
- * and seeks with it, always at its own natural speed. Returns a function that ends this.
+ * Plays a recorded voice alongside its passage. The voice starts, stops and seeks with the video,
+ * always at its own natural speed. A wireless headset plays it about 0.2 seconds late in Chrome, and
+ * again after every seek. So the silent video waits for the voice by playing a little slower.
+ * Returns a function that ends this.
  */
 export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, passage: Passage) {
-  let corrected = Number.NEGATIVE_INFINITY;
+  let jumped = Number.NEGATIVE_INFINITY;
+  let nudge = 0;
+
+  function pace(next: number) {
+    if (next === nudge) return;
+    nudge = next;
+    video.playbackRate = passage.speed * (1 + nudge);
+  }
 
   function follow() {
     const target = elapsedAt(passage, video.currentTime);
@@ -23,12 +39,18 @@ export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, pass
       video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
       !isOver;
     if (!plays && !voice.paused) voice.pause();
+    if (!plays) pace(0);
     if (isOver || video.seeking) return;
-    const isOff = Math.abs(voice.currentTime - target) > TOLERANCE;
-    if (isOff && (voice.paused || performance.now() - corrected >= CORRECT_EVERY)) {
-      voice.currentTime = target;
-      corrected = performance.now();
-    }
+    const ahead = voice.currentTime - target;
+    const distance = Math.abs(ahead);
+    if (voice.paused ? distance > TOLERANCE : distance > FAR) {
+      if (voice.paused || performance.now() - jumped >= JUMP_EVERY) {
+        voice.currentTime = target;
+        jumped = performance.now();
+      }
+      pace(0);
+    } else if (plays && distance > NOTICEABLE) pace(Math.sign(ahead) * NUDGE);
+    else if (distance < TOGETHER) pace(0);
     // If the browser refuses, the next check tries again.
     if (plays && voice.paused) voice.play().catch(() => {});
   }
@@ -44,5 +66,6 @@ export function playAlong(video: HTMLVideoElement, voice: HTMLAudioElement, pass
     clearInterval(timer);
     listeners.abort();
     voice.pause();
+    pace(0);
   };
 }

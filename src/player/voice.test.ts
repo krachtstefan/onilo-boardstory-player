@@ -18,6 +18,7 @@ beforeEach(async () => {
   voice.src = "/voice.webm";
   await wait(10);
   video.currentTime = 10;
+  video.playbackRate = 0.75;
   stop = playAlong(video, voice, { start: 10, end: 25, speed: 0.75 });
   await wait(10);
 });
@@ -43,27 +44,53 @@ test("a seek takes the voice along, counted in recording time", async () => {
   expect(voice.currentTime).toBeCloseTo(10);
 });
 
-test("the voice is only corrected when it is more than a tenth of a second off", async () => {
+test("a voice that starts late is never interrupted: the video slows down until it has caught up", async () => {
   await video.play();
-  await wait(1100);
   media.playTo(video, 13);
-  media.playTo(voice, 3.95);
-  await wait(100);
-  expect(voice.currentTime).toBeCloseTo(3.95);
   media.playTo(voice, 3.8);
   await wait(100);
-  expect(voice.currentTime).toBeCloseTo(4);
+  expect(video.playbackRate).toBeCloseTo(0.6);
+  media.playTo(voice, 3.95);
+  await wait(100);
+  expect(video.playbackRate).toBeCloseTo(0.6);
+  media.playTo(voice, 3.98);
+  await wait(100);
+  expect(video.playbackRate).toBe(0.75);
+  expect(voice.currentTime).toBeCloseTo(3.98);
 });
 
-test("corrections leave the voice a second to settle", async () => {
+test("the video speeds up if the voice is ahead", async () => {
   await video.play();
-  await wait(1100);
   media.playTo(video, 13);
+  media.playTo(voice, 4.2);
+  await wait(100);
+  expect(video.playbackRate).toBeCloseTo(0.9);
+  expect(voice.currentTime).toBeCloseTo(4.2);
+});
+
+test.each([
+  ["a pause", () => video.pause()],
+  ["the end of the review", () => stop()],
+])("%s gives the video its own speed back", async (_, end) => {
+  await video.play();
+  media.playTo(video, 13);
+  media.playTo(voice, 3.8);
+  await wait(100);
+  expect(video.playbackRate).toBeCloseTo(0.6);
+  end();
+  await wait(10);
+  expect(video.playbackRate).toBe(0.75);
+});
+
+test("a voice that is more than half a second off jumps, and then has a second to settle", async () => {
+  await video.play();
+  media.playTo(video, 13);
+  media.playTo(voice, 3.4);
   await wait(100);
   expect(voice.currentTime).toBeCloseTo(4);
-  media.playTo(voice, 3.5);
+  media.playTo(voice, 3.4);
   await wait(500);
-  expect(voice.currentTime).toBeCloseTo(3.5);
+  expect(voice.currentTime).toBeCloseTo(3.4);
   await wait(600);
   expect(voice.currentTime).toBeCloseTo(4);
 });
