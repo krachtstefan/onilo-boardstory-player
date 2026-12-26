@@ -31,11 +31,18 @@ A timestamp marking the start of a **section**. When the author divides a story,
 **Passage**:
 A continuous interval of a **Boardstory** that a student reads. It can start or end anywhere, even when the story has no **sections**.
 
+**Passage label**:
+The name of a submitted **passage** that teachers read: “Ganze Geschichte”, its **sections**, or a time range if it starts or ends inside a section. It stays as it was at **submission**, even if the sections change later.
+
+**Student**:
+The child who reads. A student chooses an animal and enters a name when submitting, and teachers recognize the **submission** by both.
+_Avoid_: user, account
+
 **Student recording**:
 The student's voice captured while a **passage** plays.
 
 **Recording attempt**:
-A **student recording** that the student can review, discard or submit. It stays out of the teacher's dashboard until the student submits it.
+A **student recording** that the student can review, discard or submit. If something interrupts it, the part up to there is still a recording attempt. It stays out of the teacher's dashboard until the student submits it.
 
 **Submission**:
 A **recording attempt** the student explicitly shares for review. A student can submit several readings of the same **passage**.

@@ -23,7 +23,7 @@ The [80 sections](../src/assets/mond-chapters.json) include the opening scene at
 ## Planned additions
 
 - `/` offers immediate access to the player plus links to the two teacher tasks.
-- **Zuhören, Selbst lesen, Anhören.** Let children review one private attempt, retry or discard it. Offer an avatar and optional nickname at submission. Remember the choice for this session and provide a clear way to change student.
+- **Zuhören, Selbst lesen, Anhören.** Let children review one private attempt, retry or discard it. Ask for an animal and a name at submission, both required. Remember them for this session and ask “Bist du Leni?” before the next submission, so another child can answer no.
 - Replay the student's voice alongside the corresponding muted video passage. Keep every explicit submission independent, even when two cover the same passage. Never collect discarded takes or practice counts.
 
 An assessment describes a selected performance. Teachers cannot infer how much practice or help it took, or how the child would read an unfamiliar passage. A formal diagnostic workflow would need input from educators.

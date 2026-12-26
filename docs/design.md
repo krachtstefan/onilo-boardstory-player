@@ -167,9 +167,27 @@ The design views use the original [cue points](../src/assets/mond-chapters.json)
 These states have no screen yet:
 
 - **Story without sections:** “Zurück” and “Vor” are disabled and explain why in a tooltip, the marks and the heading disappear. “Designsystem” shows the keys and the timeline in this state.
-- **Microphone denied:** stay in listening, say what happened and how to allow it, and keep the round button for another try (#7).
-- **Leaving with an unsaved recording:** warn first (#7).
-- **“Abgeben”:** ask for an avatar and an optional nickname, remember them for the session, and offer to change student (#7).
+- **Recording, submitting and leaving:** decided for #7, see below.
+
+### Decided for #7
+
+Only the submit dialog needed a new design. It combines the existing dialog, radio group and text field with the teachers' avatars and the children's raised buttons. The other states reuse the popover from “Mehr”, the confirmation dialog and the toast.
+
+| First submission | Next submission |
+| --- | --- |
+| ![Wer bist du? with six animals, a name field, Abbrechen and Abgeben](screenshots/mockups/submit-first.jpg) | ![Bist du Leni? with a rabbit, Nein jemand anderes and Ja abgeben](screenshots/mockups/submit-again.jpg) |
+
+| Story sound turned on | Silent microphone |
+| --- | --- |
+| ![A small callout with headphones points at Ton aus](screenshots/mockups/headphones.jpg) | ![Flat bars above Ich höre dich nicht](screenshots/mockups/silent-microphone.jpg) |
+
+- **A callout at the round button prepares the child for the browser's question.** It only appears if the browser is going to ask. A blocked, missing or busy microphone uses the same callout with “Nochmal versuchen”.
+- **An animal and a name are required.** Without a name, teachers couldn't tell who was reading.
+- **“Bist du Leni?” asks about the whole child.** The first version showed the filled-in form with a link “Ich bin jemand anderes” next to the animals. It read as “I am a different animal”.
+- **The headphone hint appears at “Ton aus”.** It was in “Mehr” first, but children turn the sound on with the button. It shows once per recording, disappears after five seconds and never takes the focus.
+- **The recording status says when the microphone is silent.** “Ich höre dich nicht” replaces “Du nimmst auf”. It reacts to a muted microphone, not to a child who pauses.
+- **An interrupted recording isn't lost.** The child can listen to the part before the interruption and submit it.
+- **“Löschen” asks first, “Nochmal” doesn't.** The old recording stays until the new one is at least one second long.
 
 ## Vidstack 1.15.7
 
