@@ -4,7 +4,7 @@ On the [starting page](screenshots/player/home.jpg), press “Geschichte ansehen
 
 ![The player after the first jump in Der Mond macht Pause](screenshots/player/listening.jpg)
 
-“Vorlesen und aufnehmen” has no action yet. Recording is planned for #7.
+“Vorlesen und aufnehmen” starts a [recording](recording.md).
 
 ## Controls
 

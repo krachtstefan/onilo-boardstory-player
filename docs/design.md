@@ -1,16 +1,16 @@
 # Player and teacher design
 
-These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) running in React at `/design`. Use “Entwurf” in the bottom left to switch screens. Its last entry, “Designsystem”, shows the shared components in their different states.
+These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3). “Aufnehmen” and “Anhören” now work in `/player`. The other three run at `/design`. Use “Entwurf” in the bottom left to switch between them. Its last entry, “Designsystem”, shows the shared components in their different states.
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |
-| ![Listening: video, timeline with a section preview, and the settings under “Mehr”](screenshots/listening.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/review.jpg) |
+| ![Listening: video, timeline with a section preview, and the settings under “Mehr”](screenshots/listening.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/recording/review.jpg) |
 
 | Aufnahmen | Bewertung |
 | --- | --- |
 | ![Teacher table of submissions with search and filters](screenshots/dashboard.jpg) | ![Dialog with the recording on the left and the assessment on the right](screenshots/assessment.jpg) |
 
-Screenshots taken at 1280 × 800 with *Der Mond macht Pause*. Student names and the other story titles in the table are invented. [The listening view in `/player`](listening.md) uses the active story.
+Screenshots taken at 1280 × 800 with *Der Mond macht Pause*. Student names and the other story titles in the table are invented. [Listening](listening.md) and [recording](recording.md) in `/player` use the active story.
 
 ## Three directions for listening
 
@@ -147,7 +147,7 @@ Built and checked against the [acceptance checks](accessibility.md):
 - Following a link moves focus to the new page's heading. Back returns focus to the link when available, since the restored scroll position can put the heading offscreen. Focus stays put on the first load and when only the search params change. [`use-heading-focus.ts`](../src/use-heading-focus.ts) does this for all routes.
 - Start and end of a recording, and a saved assessment, are announced. The running timer isn't. The editor announces new, moved, removed and imported sections, saved titles and a reset.
 - “Offen” has a dashed circle and a word, assessed rows have a check mark and the level.
-- With reduced motion the microphone bars stand still.
+- With reduced motion the microphone bars change once per second instead of ten times.
 - The layout reflows at 640 × 400, the space that 200% zoom leaves on a 1280 × 800 screen. Nothing scrolls sideways except the teacher table inside its own area.
 
 Vidstack's shortcuts work only in the editor and while listening with “Mehr” closed. The digits, J and L act on the whole story, which is wrong for a recording or a review, so all of them are off there and in the assessment dialog. The dialog's own keys are the arrows, the space bar, M and F. They do what its buttons do and stay inside the recording. At its end, the space bar starts it over.
@@ -156,22 +156,19 @@ Vidstack's shortcuts work only in the editor and while listening with “Mehr”
 
 | Works | Simulated until its ticket |
 | --- | --- |
-| Playback, seeking, volume, mute, fullscreen and both speeds, with the real example video | Microphone level (#7). Nothing is captured |
-| “Zurück” and “Vor” with the three-second rule, timeline preview, chapter titles | The child's voice in review and in the dialog (#7). You hear the story's narration instead |
-| Locks during recording against shortcuts, seek, pause and speed requests | “Abgeben” and “Löschen” in review change the screen but store nothing (#7) |
-| Start, stop, review of exactly that passage, and retry from the same start | Submissions and students (#8). Rows of other stories play the example video |
+| Playback, seeking, volume, mute, fullscreen and both speeds, with the real example video | The child's voice in the dialog (#8). You hear the story's narration instead |
+| “Zurück” and “Vor” with the three-second rule, timeline preview, chapter titles | Submissions and students (#8). Rows of other stories play the example video |
 | Search, filters, validation and saving in the dialog, until the page reloads | “Aufnahme löschen” in the dialog does nothing (#8) |
+
+Recording and review left `/design` with #7. “Vorlesen und aufnehmen” under “Zuhören” only points to the player.
 
 The design views use the original [cue points](../src/assets/mond-chapters.json) even when a teacher has edited the example.
 
-These states have no screen yet:
-
-- **Story without sections:** “Zurück” and “Vor” are disabled and explain why in a tooltip, the marks and the heading disappear. “Designsystem” shows the keys and the timeline in this state.
-- **Recording, submitting and leaving:** decided for #7, see below.
+A story without sections has no screen here. “Zurück” and “Vor” are disabled and explain why in a tooltip, the marks and the heading disappear. “Designsystem” shows the keys and the timeline in this state.
 
 ### Decided for #7
 
-Only the submit dialog needed a new design. It combines the existing dialog, radio group and text field with the teachers' avatars and the children's raised buttons. The other states reuse the popover from “Mehr”, the confirmation dialog and the toast.
+[Recording](recording.md) shows every state and how to reach it. Only the submit dialog needed a new design. It combines the existing dialog, radio group and text field with the teachers' avatars and the children's raised buttons. The other states reuse the popover from “Mehr”, the confirmation dialog and the toast.
 
 | First submission | Next submission |
 | --- | --- |
@@ -207,6 +204,9 @@ What got in the way, and where the workaround lives:
 - Seeks stay a tenth of a second away from both ends, and a new position arrives too late for quick presses. `frames.ts` uses the video element to move by one frame. The assessment dialog also reads the position from the video before each step.
 - A video that can't be loaded leaves no error in the player's state. Browsers report it on the `<source>` element, and Vidstack only listens to the `<video>`. `StoryVideo` in `story-player.tsx` passes it on.
 - By default a video loads once it is in view. The editor needs its length right away, so it sets `load="eager"`.
+- A seek is dropped if Vidstack believes the video is already there, which is wrong after a recording. The passage player sets the position on the video element.
+- While muted, the volume slider shows zero, but moving it back to the volume Vidstack still has changes nothing. `volume-slider.tsx` turns the sound on itself.
+- Chrome can report “playing” while the picture stands still. `take.ts` watches the position too.
 - `clipStartTime` and `clipEndTime` reload the video and count in story time, which is wrong at 0.75×. `use-passage-playback.ts` keeps the whole video and converts the times.
 - The timeline preview streams a second copy of the video on first use. If that fails, the section number, time and chapter title remain available.
 
@@ -230,4 +230,6 @@ Compared with the mockups in desktop Chrome at 1280 × 800, and checked at 1366 
 
 The editor was checked in desktop Chrome at 1920 × 1080, 1440 × 900, 1366 × 768, 1024 × 768 and 640 × 400, with a full disk, two tabs, and keyboard order and focus. axe doesn't look at hover. A script therefore hovered every control in both teacher players and in the section list, and measured a contrast of at least 4.76:1 for their text and icons. Playwright compares the place, size, icon and colors of the controls the two players share, and the look of a button under its key with the look under the mouse. Both players were also checked at these five sizes with an arrow held, and the editor while playing, with N held and right after adding a section, in and out of fullscreen. Another script pressed every key in the legend, in both players, on the timeline and in fullscreen. In Playwright's WebKit 27.2, upload, still, sections, reload, restart and playback work in a normal profile. So do the arrows and N after a click on the video, the timeline or a button, the space bar, M and F in both teacher players, stepping by a frame while the video loads, the message for a video that can't be loaded, and an upload that ends while another page is open. In a private one, the upload fails with the message about private mode. The maintainer then checked the editor in desktop Safari: upload, reload, the picture on the starting page, playback, the shortcuts and fullscreen work, and a private window shows the same message.
 
-Still open for #7 to #9: a screen reader, hardware media keys and a real microphone.
+Recording and submitting were compared with the mockups in desktop Chrome at 1280 × 800 and 640 × 400, with [a microphone made by the tests](recording.md#verification).
+
+Still open: a screen reader, hardware media keys and a real microphone.
