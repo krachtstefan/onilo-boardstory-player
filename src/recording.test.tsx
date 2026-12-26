@@ -1,7 +1,9 @@
 import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { recordings, submissions } from "./database";
+import * as store from "./submission-store";
 import { fakeMedia } from "./test/fake-media";
 import { fakeMicrophone } from "./test/fake-microphone";
 import { fillDisk } from "./test/fill-disk";
@@ -441,6 +443,36 @@ describe("submitting", () => {
     expect(names).toContain("Emil");
   });
 
+  test("the child keeps the same name, animal and focus while a save is pending", async () => {
+    let finish!: () => void;
+    const pending = new Dexie.Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const save = store.saveSubmission;
+    vi.spyOn(store, "saveSubmission").mockImplementationOnce((submission) =>
+      pending.then(() => save(submission)),
+    );
+    await openPlayer();
+    await recordAndStop();
+    await press("Abgeben");
+    const dialog = within(await screen.findByRole("dialog", { name: "Wer bist du?" }));
+    const name = dialog.getByRole("textbox");
+    fireEvent.click(dialog.getByRole("radio", { name: "Hase" }));
+    fireEvent.change(name, { target: { value: "Leni" } });
+    name.focus();
+    fireEvent.click(dialog.getByRole("button", { name: "Abgeben" }));
+    expect(document.activeElement).toBe(name);
+    expect(name).toHaveProperty("readOnly", true);
+    fireEvent.click(dialog.getByRole("radio", { name: "Fisch" }));
+    expect(dialog.getByRole("radio", { checked: true })).toBe(
+      dialog.getByRole("radio", { name: "Hase" }),
+    );
+    expect(name).toHaveProperty("value", "Leni");
+    finish();
+    await isListening();
+    expect(await submissions.toArray()).toMatchObject([{ animal: "rabbit", name: "Leni" }]);
+  });
+
   test("a failed save keeps dialog and take, and the next try works", async () => {
     await openPlayer();
     await recordAndStop();
@@ -449,6 +481,7 @@ describe("submitting", () => {
     await fillIn("Leni", "Hase");
     await screen.findByText(/^Das Abgeben hat nicht geklappt\./);
     expect(screen.getByRole("textbox")).toHaveProperty("value", "Leni");
+    expect(screen.getByRole("textbox")).toHaveProperty("readOnly", false);
     expect(await submissions.count()).toBe(0);
     vi.restoreAllMocks();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Abgeben" }));

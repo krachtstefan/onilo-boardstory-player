@@ -164,6 +164,7 @@ function StudentForm({
           aria-describedby={`${id}-animal-missing`}
           aria-invalid={missing.animal}
           aria-required
+          readOnly={saving}
           value={animal}
           onValueChange={(next) => {
             setAnimal(next);
@@ -198,6 +199,7 @@ function StudentForm({
           aria-describedby={`${id}-name-missing`}
           aria-invalid={missing.name}
           aria-required
+          readOnly={saving}
           autoComplete="off"
           maxLength={LONGEST_NAME}
           value={name}
