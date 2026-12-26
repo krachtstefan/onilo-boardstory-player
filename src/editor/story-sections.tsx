@@ -3,7 +3,7 @@ import { t } from "@/i18n";
 import type { Sections } from "@/section-editing";
 import { readSectionFile } from "@/section-import";
 import { type LibraryStory, editSections } from "@/story-library";
-import { ConfirmDialog } from "@/teacher/confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useId, useRef, useState } from "react";
 import { FileInput } from "./file-input";
 import { useDuration } from "./player-context";

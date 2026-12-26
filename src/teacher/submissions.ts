@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
 import type { Passage } from "@/passage";
 import type { Story } from "@/sections";
-import type { Animal } from "./student-avatar";
+import type { Animal } from "@/components/student-avatar";
 
 const levels = ["practise", "good", "very-good"] as const;
 

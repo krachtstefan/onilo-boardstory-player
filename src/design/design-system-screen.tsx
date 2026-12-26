@@ -48,7 +48,7 @@ import { VolumeSlider } from "@/player/volume-slider";
 import { positionAt } from "@/sections";
 import { AssessmentBadge } from "@/teacher/assessment-badge";
 import { KeyButton } from "@/teacher/key-button";
-import { StudentAvatar, animals } from "@/teacher/student-avatar";
+import { StudentAvatar, animals } from "@/components/student-avatar";
 import { assessmentLevels } from "@/teacher/submissions";
 import { useMediaState } from "@vidstack/react";
 import {

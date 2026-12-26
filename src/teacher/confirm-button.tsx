@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { type ComponentProps, useRef, useState } from "react";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 /** A button that asks before it does something that can't be undone. */
 export function ConfirmButton({
