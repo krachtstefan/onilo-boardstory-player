@@ -87,7 +87,7 @@ function KnownStudent({
       </div>
       <Footer>
         <RaisedButton disabled={saving} onClick={onSomeoneElse}>
-          <span className="text-foreground">{t("submission.no")}</span>
+          {t("submission.no")}
         </RaisedButton>
         <RaisedButton
           data-first
@@ -208,14 +208,7 @@ function StudentForm({
         <NotSaved failed={failed} />
       </form>
       <Footer>
-        <DialogClose
-          disabled={saving}
-          render={
-            <RaisedButton>
-              <span className="text-foreground">{t("dialog.cancel")}</span>
-            </RaisedButton>
-          }
-        />
+        <DialogClose disabled={saving} render={<RaisedButton>{t("dialog.cancel")}</RaisedButton>} />
         <RaisedButton type="submit" form={id} tone="submit" disabled={saving} focusableWhenDisabled>
           <SendIcon />
           {t("player.submit")}

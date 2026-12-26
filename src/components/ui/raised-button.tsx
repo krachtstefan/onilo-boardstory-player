@@ -20,7 +20,16 @@ export function RaisedButton({
       )}
       {...props}
     >
-      <span className={cn(raised({ tone }), "gap-2 px-4")}>{children}</span>
+      <span
+        className={cn(
+          raised({ tone }),
+          "gap-2 px-4",
+          // Words are easier to read in black. Icons keep the color of the key.
+          tone !== "primary" && "text-foreground [&_svg]:text-primary",
+        )}
+      >
+        {children}
+      </span>
     </Button>
   );
 }

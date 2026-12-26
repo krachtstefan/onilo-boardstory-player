@@ -5,6 +5,9 @@ import { closeMicrophone, microphoneProblem, openMicrophone } from "./microphone
 
 /** Seconds between two measurements of the loudness. */
 const MEASURE_EVERY = 0.1;
+/** Milliseconds between two looks at the video's clock, and how long it may stand still. */
+const LOOK_EVERY = 50;
+const LONGEST_PAUSE = 200;
 /** Milliseconds the video may load before the take ends. */
 const LONGEST_STALL = 5000;
 /** Milliseconds to wait for the recorder's last data. */
@@ -46,16 +49,22 @@ export function startTake({
   let sound: AudioContext | undefined;
   let recorder: MediaRecorder | undefined;
   let recorderStopped = false;
+  let clock: ReturnType<typeof watchClock> | undefined;
   const timers: { measure?: number; stall?: number | undefined; finish?: number } = {};
   const chunks: Blob[] = [];
   const levels: number[] = [];
   let heardAnything = false;
   let end = start;
 
-  function closeAll() {
+  function stopListening() {
     listeners.abort();
+    clock?.stop();
     window.clearInterval(timers.measure);
     window.clearTimeout(timers.stall);
+  }
+
+  function closeAll() {
+    stopListening();
     window.clearTimeout(timers.finish);
     if (microphone) closeMicrophone(microphone);
     if (sound && sound.state !== "closed") void sound.close();
@@ -91,7 +100,6 @@ export function startTake({
     const created = new MediaRecorder(opened);
     recorder = created;
     created.addEventListener("dataavailable", ({ data }) => chunks.push(data));
-    created.addEventListener("start", () => begin(created, hear), { signal });
     created.addEventListener("stop", () => {
       recorderStopped = true;
       if (state === "recording") interrupt("disconnected");
@@ -100,8 +108,53 @@ export function startTake({
     await moveTo(video, start, signal);
     if (state !== "opening") return;
     video.playbackRate = speed;
-    video.addEventListener("playing", () => startRecorder(created), { once: true, signal });
+    recordWhilePlaying(created, () => begin(created, hear));
     await video.play();
+  }
+
+  /** The recorder only runs while the video moves, so the voice stays as long as its passage. */
+  function recordWhilePlaying(created: MediaRecorder, onRunning: () => void) {
+    video.addEventListener(
+      "playing",
+      () => {
+        startRecorder(created);
+        if (state !== "opening") return;
+        const watched = watchClock(video, {
+          stands() {
+            if (created.state === "recording") created.pause();
+            if (state !== "recording") return;
+            timers.stall ??= window.setTimeout(() => interrupt("stalled"), LONGEST_STALL);
+          },
+          moves() {
+            window.clearTimeout(timers.stall);
+            timers.stall = undefined;
+            if (created.state === "paused") created.resume();
+            onRunning();
+          },
+        });
+        clock = watched;
+        created.addEventListener(
+          "start",
+          () => {
+            // Chrome can report "playing" long before the first frame moves.
+            if (video.currentTime > start) onRunning();
+            else watched.stand();
+          },
+          { signal },
+        );
+      },
+      { once: true, signal },
+    );
+    video.addEventListener("ended", () => finishWith({ type: "stop" }), { signal });
+    video.addEventListener("error", () => interrupt("stalled"), { signal });
+    video.addEventListener(
+      "pause",
+      () => {
+        // At the end of the story, "pause" comes just before "ended".
+        if (video.paused && !video.ended) interrupt("paused");
+      },
+      { signal },
+    );
   }
 
   function startRecorder(created: MediaRecorder) {
@@ -130,27 +183,6 @@ export function startTake({
   function begin(created: MediaRecorder, hear: ReturnType<typeof listenTo>) {
     if (state !== "opening") return;
     state = "recording";
-    video.addEventListener("ended", () => finishWith({ type: "stop" }), { signal });
-    video.addEventListener("error", () => interrupt("stalled"), { signal });
-    // At the end of the story, "pause" comes just before "ended".
-    video.addEventListener("pause", () => !video.ended && interrupt("paused"), { signal });
-    video.addEventListener(
-      "waiting",
-      () => {
-        if (created.state === "recording") created.pause();
-        timers.stall ??= window.setTimeout(() => interrupt("stalled"), LONGEST_STALL);
-      },
-      { signal },
-    );
-    video.addEventListener(
-      "playing",
-      () => {
-        window.clearTimeout(timers.stall);
-        timers.stall = undefined;
-        if (created.state === "paused") created.resume();
-      },
-      { signal },
-    );
     const watch = watchSilence();
     let wasSilent = false;
     timers.measure = window.setInterval(() => {
@@ -169,18 +201,16 @@ export function startTake({
 
   function interrupt(reason: Extract<AttemptEvent, { type: "interrupted" }>["reason"]) {
     if (state === "recording") finishWith({ type: "interrupted", reason });
-    else if (reason === "disconnected") fail(undefined, "missing");
+    else fail(undefined, reason === "disconnected" ? "missing" : "failed");
   }
 
   function finishWith(event: AttemptEvent) {
     if (state !== "recording") return;
     state = "ending";
     // The passage ends here, however long the recorder takes.
-    end = video.currentTime;
-    listeners.abort();
-    window.clearInterval(timers.measure);
-    window.clearTimeout(timers.stall);
     video.pause();
+    end = video.currentTime;
+    stopListening();
     send(event);
     if (recorderStopped) {
       finish();
@@ -230,4 +260,44 @@ async function moveTo(video: HTMLVideoElement, time: number, signal: AbortSignal
   await new Promise<void>((resolve) => {
     video.addEventListener("seeked", () => resolve(), { once: true, signal });
   });
+}
+
+/**
+ * Says when the video stands still and when it moves again. Events alone aren't enough: a video that
+ * waits for data can call itself playing.
+ */
+function watchClock(
+  video: HTMLVideoElement,
+  { stands, moves }: { stands: () => void; moves: () => void },
+) {
+  let time = video.currentTime;
+  let movedAt = performance.now();
+  let isStanding = false;
+  function stand() {
+    if (isStanding) return;
+    isStanding = true;
+    // It has moved since the last look, and that must not count as moving again.
+    time = video.currentTime;
+    stands();
+  }
+  function look() {
+    if (video.currentTime !== time) {
+      time = video.currentTime;
+      movedAt = performance.now();
+      if (!isStanding) return;
+      isStanding = false;
+      moves();
+    } else if (performance.now() - movedAt > LONGEST_PAUSE) {
+      stand();
+    }
+  }
+  const timer = window.setInterval(look, LOOK_EVERY);
+  video.addEventListener("waiting", stand);
+  return {
+    stand,
+    stop() {
+      window.clearInterval(timer);
+      video.removeEventListener("waiting", stand);
+    },
+  };
 }

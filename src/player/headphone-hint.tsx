@@ -37,7 +37,7 @@ export function HeadphoneHint({ visible }: { visible: boolean }) {
         <span
           className={cn(
             callout.box,
-            "flex w-54 items-center gap-3 px-3.5 py-2 type-small-strong text-muted-foreground",
+            "flex w-57 items-center gap-3 px-3 py-2 type-small-strong text-muted-foreground",
           )}
         >
           <HeadphonesIcon aria-hidden="true" className="size-6 shrink-0 text-primary" />

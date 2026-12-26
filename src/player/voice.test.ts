@@ -40,7 +40,7 @@ test("the voice starts and stops with the video", async () => {
 test("a seek takes the voice along, counted in recording time", async () => {
   video.currentTime = 17.5;
   await wait(10);
-  expect(voice.currentTime).toBe(10);
+  expect(voice.currentTime).toBeCloseTo(10);
 });
 
 test("the voice is only corrected when it is more than a tenth of a second off", async () => {
@@ -49,10 +49,10 @@ test("the voice is only corrected when it is more than a tenth of a second off",
   media.playTo(video, 13);
   media.playTo(voice, 3.95);
   await wait(100);
-  expect(voice.currentTime).toBe(3.95);
+  expect(voice.currentTime).toBeCloseTo(3.95);
   media.playTo(voice, 3.8);
   await wait(100);
-  expect(voice.currentTime).toBe(4);
+  expect(voice.currentTime).toBeCloseTo(4);
 });
 
 test("corrections leave the voice a second to settle", async () => {
@@ -60,12 +60,12 @@ test("corrections leave the voice a second to settle", async () => {
   await wait(1100);
   media.playTo(video, 13);
   await wait(100);
-  expect(voice.currentTime).toBe(4);
+  expect(voice.currentTime).toBeCloseTo(4);
   media.playTo(voice, 3.5);
   await wait(500);
-  expect(voice.currentTime).toBe(3.5);
+  expect(voice.currentTime).toBeCloseTo(3.5);
   await wait(600);
-  expect(voice.currentTime).toBe(4);
+  expect(voice.currentTime).toBeCloseTo(4);
 });
 
 test("while the video loads, the voice waits", async () => {

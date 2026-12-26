@@ -76,7 +76,7 @@ test("a take is ready once the video plays and the recorder runs", async () => {
 test("a take that starts elsewhere waits for the video to get there", async () => {
   start({ from: 0 });
   await wait(10);
-  expect(video.currentTime).toBe(0);
+  expect(video.currentTime).toBeCloseTo(0);
   expect(types()).toEqual(["ready"]);
 });
 
@@ -141,6 +141,17 @@ test("a video that doesn't play closes the microphone again", async () => {
   expect(microphone.live()).toBe(0);
 });
 
+test("a recorder that doesn't start closes the microphone again", async () => {
+  vi.spyOn(MediaRecorder.prototype, "start").mockImplementation(() => {
+    throw new DOMException("No", "NotSupportedError");
+  });
+  start();
+  await wait(1000);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+  expect(video.paused).toBe(true);
+});
+
 test("a cancelled take closes a microphone that opens later", async () => {
   const answer = microphone.holdBack();
   start().release();
@@ -174,26 +185,54 @@ test("while the video loads, the sound waits too", async () => {
   media.playTo(video, 12);
   video.dispatchEvent(new Event("waiting"));
   const measured = levels.length;
+  const arrives = media.getStuck(video);
   await wait(4900);
   expect(types()).toEqual(["ready"]);
   expect(levels).toHaveLength(measured);
-  video.dispatchEvent(new Event("playing"));
+  arrives();
   await wait(3000);
   media.playTo(video, 15);
   take.stop();
   await wait(10);
-  expect(await result()?.audio.text()).toMatch(/^voice for 50\d\d ms$/);
+  expect(await result()?.audio.text()).toMatch(/^voice for (49|50)\d\d ms$/);
 });
 
 test("five seconds of loading end the take where the video stopped", async () => {
   start();
   await wait(10);
   media.playTo(video, 12);
+  media.getStuck(video);
   video.dispatchEvent(new Event("waiting"));
   await wait(5000);
   expect(events[1]).toEqual({ type: "interrupted", reason: "stalled" });
   await wait(10);
   expect(result()?.passage.end).toBe(12);
+});
+
+test("a video that stands still without saying so counts as loading", async () => {
+  start();
+  await wait(1000);
+  media.playTo(video, 11);
+  media.getStuck(video);
+  await wait(300);
+  expect(microphone.recorders[0]?.state).toBe("paused");
+  await wait(5000);
+  expect(events[1]).toEqual({ type: "interrupted", reason: "stalled" });
+});
+
+test("a take isn't ready before the video moves, and the voice before that is left out", async () => {
+  const arrives = media.getStuck(video);
+  const take = start();
+  await wait(3000);
+  expect(events).toEqual([]);
+  expect(microphone.recorders[0]?.state).toBe("paused");
+  arrives();
+  await wait(1000);
+  expect(types()).toEqual(["ready"]);
+  media.playTo(video, 11);
+  take.stop();
+  await wait(10);
+  expect(await result()?.audio.text()).toMatch(/^voice for (9[5-9]\d|10\d\d) ms$/);
 });
 
 test("a video that breaks ends the take", async () => {

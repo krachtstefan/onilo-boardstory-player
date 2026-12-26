@@ -2,6 +2,8 @@ import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from "@/com
 import { RaisedButton } from "@/components/ui/raised-button";
 import type { RefObject } from "react";
 
+const small = "text-base/6 font-bold text-balance";
+
 /**
  * Says something at the round button: what the browser is about to ask, why a take couldn't start or
  * why it ended. With an action it takes the focus, otherwise it leaves the focus where it is.
@@ -39,12 +41,15 @@ export function MainCallout({
         {...(!action && { initialFocus: false, finalFocus: false })}
         className="flex w-88 max-w-(--available-width) flex-col items-center gap-3 px-4 pt-3 pb-4 text-center"
       >
-        <div>
-          {title && <PopoverTitle className="type-control">{title}</PopoverTitle>}
-          <PopoverDescription className="text-base/6 font-bold text-balance">
-            {text}
-          </PopoverDescription>
-        </div>
+        {title ? (
+          <div>
+            <PopoverTitle className="type-control">{title}</PopoverTitle>
+            <PopoverDescription className={small}>{text}</PopoverDescription>
+          </div>
+        ) : (
+          // Every popover needs a name.
+          <PopoverTitle className={small}>{text}</PopoverTitle>
+        )}
         {action && (
           <RaisedButton tone="primary" onClick={action.onClick}>
             {action.label}

@@ -122,7 +122,7 @@ describe("starting", () => {
     await seek(178);
     await press("Vorlesen und aufnehmen");
     await isRecording();
-    expect(story().currentTime).toBe(0);
+    expect(story().currentTime).toBeCloseTo(0);
   });
 
   test.each([
@@ -161,7 +161,7 @@ describe("recording", () => {
       fireEvent.keyUp(host ?? document.body, { key });
     }
     expect(story().paused).toBe(false);
-    expect(story().currentTime).toBe(65);
+    expect(story().currentTime).toBeCloseTo(65);
   });
 
   test("the story is muted, and the listening settings come back", async () => {
@@ -278,7 +278,7 @@ describe("reviewing", () => {
     await seek(80);
     await press("Nochmal vorlesen");
     await isRecording();
-    expect(story().currentTime).toBe(60);
+    expect(story().currentTime).toBeCloseTo(60);
     await playTo(60.5);
     await press("Aufnahme stoppen");
     await button("Aufnahme anhören");

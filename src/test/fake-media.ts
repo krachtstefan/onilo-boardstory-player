@@ -1,12 +1,28 @@
 import { vi } from "vite-plus/test";
 
 /** Nothing about the file is known before it is `loaded`. */
-type Playback = { time: number; paused: boolean; loaded: boolean; error: object | null };
+type Playback = {
+  time: number;
+  paused: boolean;
+  /** Whether the clock stands still, although the video plays. */
+  stuck: boolean;
+  /** Seconds the clock has moved since `time`. */
+  ticks: number;
+  loaded: boolean;
+  error: object | null;
+};
 
 const playbacks = new WeakMap<HTMLMediaElement, Playback>();
 
 function playbackOf(element: HTMLMediaElement) {
-  const playback = playbacks.get(element) ?? { time: 0, paused: true, loaded: false, error: null };
+  const playback = playbacks.get(element) ?? {
+    time: 0,
+    paused: true,
+    stuck: false,
+    ticks: 0,
+    loaded: false,
+    error: null,
+  };
   playbacks.set(element, playback);
   return playback;
 }
@@ -20,7 +36,8 @@ type File = { duration: number; width: number; playable: boolean };
 
 /**
  * jsdom can't decode media. This does it for every video and audio element, with the events and in
- * the order a browser sends them. Playback only moves on with `playTo`. Call `restore` after the test.
+ * the order a browser sends them. The clock of a playing video moves by a hair whenever someone
+ * looks at it, and further only with `playTo`. Call `restore` after the test.
  */
 export function fakeMedia() {
   const file: File = { duration: 40, width: 1280, playable: true };
@@ -45,12 +62,15 @@ export function fakeMedia() {
     },
     currentTime: {
       get() {
-        return playbackOf(this).time;
+        const playback = playbackOf(this);
+        if (playback.paused) return playback.time;
+        if (!playback.stuck) playback.ticks += 1e-9;
+        return playback.time + playback.ticks;
       },
       set(time: number) {
         // As in Chrome. WebKit accepts it, and its player then never recovers.
         if (!Number.isFinite(time)) throw new TypeError("The provided double value is non-finite.");
-        playbackOf(this).time = time;
+        Object.assign(playbackOf(this), { time, ticks: 0 });
         setTimeout(() => send(this, "seeking", "timeupdate", "seeked"));
       },
     },
@@ -163,11 +183,18 @@ export function fakeMedia() {
     /** Plays on to this moment. At the end of the file, playback ends as it does in a browser. */
     playTo(element: HTMLMediaElement, time: number) {
       const playback = playbackOf(element);
-      playback.time = Math.min(time, file.duration);
+      Object.assign(playback, { time: Math.min(time, file.duration), ticks: 0 });
       send(element, "timeupdate");
       if (playback.time < file.duration) return;
       playback.paused = true;
       send(element, "pause", "ended");
+    },
+    /** The video waits for data without saying so, until the returned function brings some. */
+    getStuck(element: HTMLMediaElement) {
+      playbackOf(element).stuck = true;
+      return () => {
+        playbackOf(element).stuck = false;
+      };
     },
     /** Videos wait for the returned function before they show anything. */
     holdBack() {
