@@ -341,8 +341,8 @@ describe("listening", () => {
 describe("assessing", () => {
   test("a submission can't play or be assessed until its voice has loaded", async () => {
     await submit("emil", { assessment: { level: "good", note: "Liest ruhig." } });
-    const { promise, resolve } = Promise.withResolvers<Blob | undefined>();
-    vi.mocked(loadRecording).mockReturnValueOnce(promise);
+    let release!: (audio: Blob | undefined) => void;
+    vi.mocked(loadRecording).mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
     vi.mocked(assessSubmission).mockClear();
     await visit("/recordings?submission=emil");
     const { button, press, choose, dialog, level, playable } = await review();
@@ -367,7 +367,7 @@ describe("assessing", () => {
     fireEvent.keyDown(slider, { key: "End" });
     expect(video()?.currentTime).toBe(60);
 
-    resolve(await loadRecording("emil"));
+    release(await loadRecording("emil"));
     await playable();
     expect(button("Bewertung speichern").getAttribute("aria-disabled")).not.toBe("true");
   });

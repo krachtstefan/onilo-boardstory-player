@@ -2,7 +2,7 @@ import { type Page, expect } from "@playwright/test";
 import { passageDuration } from "../src/passage";
 import type { StoredSubmission } from "../src/submission-store";
 import { databaseName } from "../src/test/lose-videos";
-import { video, videoReady } from "./pages";
+import { video, videoReady } from "./video";
 
 /** A submission a test puts into the database, with a hum as long as its passage as the voice. */
 type Demo = Pick<StoredSubmission, "id" | "name" | "animal"> & Partial<StoredSubmission>;
