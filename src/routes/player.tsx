@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { t } from "../i18n";
-import { MainAction } from "../player/main-action";
-import { PlayerControls, PlayerFrame } from "../player/player-frame";
-import { SoundKeys } from "../player/sound-keys";
-import { StoryTimeline } from "../player/story-timeline";
-import { TransportKeys } from "../player/transport-keys";
+import { PlayerConsole } from "../player/player-console";
+import { PlayerFrame } from "../player/player-frame";
 import { useListeningSettings } from "../player/use-listening-settings";
 import { loadActiveStory } from "../story-library";
 import { useMediaUrl } from "../use-media-url";
@@ -24,7 +21,6 @@ function Player() {
   const videoUrl = useMediaUrl(video);
   const { speed, setSpeed, sound } = useListeningSettings();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const controls = useRef<HTMLElement>(null);
   const [retries, setRetries] = useState(0);
   return (
     <PlayerFrame
@@ -41,36 +37,20 @@ function Player() {
       settingsOpen={settingsOpen}
     >
       {(position, ready) => (
-        <section ref={controls} aria-label={t("player.controls")} className="@container/listening">
-          <StoryTimeline position={position} videoUrl={videoUrl} disabled={!ready} />
-          <PlayerControls
-            singleRow
-            start={
-              <TransportKeys
-                position={position}
-                disabled={!ready}
-                shortcuts={!settingsOpen}
-                focusPlay={retries > 0}
-              />
-            }
-            main={
-              <MainAction
-                action="record"
-                label={t("player.record")}
-                disabled={!ready}
-                onClick={() => {}}
-              />
-            }
-            end={
-              <SoundKeys
-                speed={speed}
-                onSpeedChange={setSpeed}
-                onOpenChange={setSettingsOpen}
-                container={controls}
-              />
-            }
-          />
-        </section>
+        <PlayerConsole
+          view={{
+            phase: "listening",
+            position,
+            videoUrl,
+            ready,
+            focusPlay: retries > 0,
+            onRecord: () => {},
+            onSpeedChange: setSpeed,
+          }}
+          speed={speed}
+          settingsOpen={settingsOpen}
+          onSettingsOpenChange={setSettingsOpen}
+        />
       )}
     </PlayerFrame>
   );

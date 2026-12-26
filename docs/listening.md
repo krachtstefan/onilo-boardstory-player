@@ -12,7 +12,7 @@ The short ticks on the timeline mark sections. The tall ones mark chapters. Clic
 
 - **→** works like “Vor” and jumps to the next section.
 - **←** works like “Zurück”. During the first three seconds of a section it goes to the previous section. From three seconds onward it restarts the current section. The player counts story time, even at a slower speed.
-- **Ctrl+←** and **Ctrl+→** jump to the previous and next chapters. On a Mac, use **⌘+←** and **⌘+→** because macOS can reserve Ctrl and the arrows for switching desktops.
+- **Shift+←** and **Shift+→** jump to the previous and next chapters when focus is outside the timeline. On the timeline, they preview sections instead.
 
 The highlighted screenshots keep the relevant controls in color and show the rest of the player in gray.
 

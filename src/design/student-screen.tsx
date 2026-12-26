@@ -1,19 +1,16 @@
 import { exampleStory } from "@/example-story";
 import type { Attempt, Listening } from "@/player/attempt";
-import { MainAction } from "@/player/main-action";
-import type { PlaybackSpeed } from "@/playback-speed";
-import { PlayerControls, PlayerFrame } from "@/player/player-frame";
+import { PlayerConsole } from "@/player/player-console";
+import { PlayerFrame } from "@/player/player-frame";
 import { RecordingStatus } from "@/player/recording-status";
 import { RecordingTimeline } from "@/player/recording-timeline";
 import { ReviewKeys } from "@/player/review-keys";
-import { SoundKeys } from "@/player/sound-keys";
-import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
-import { TransportKeys } from "@/player/transport-keys";
+import { StoryProgress } from "@/player/story-timeline";
 import { pauseAndSeek, passageControls, usePassageBounds } from "@/player/use-passage-playback";
 import { takeStart, useRecording } from "@/player/use-recording";
 import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
-import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { demoPassage, microphoneLevels, voiceLevels } from "./fixtures";
 
 /** Example data for a screen opened directly, without the steps before it. */
@@ -44,12 +41,14 @@ export function StudentScreen({
   }
   return (
     <PlayerFrame story={exampleStory} policy={attempt} settingsOpen={settingsOpen}>
-      {(position) => (
+      {(position, ready) => (
         <StudentConsole
           position={position}
+          ready={ready}
           attempt={attempt}
           change={change}
           onNote={onNote}
+          settingsOpen={settingsOpen}
           onSettingsOpenChange={setSettingsOpen}
         />
       )}
@@ -57,34 +56,27 @@ export function StudentScreen({
   );
 }
 
-/** What one phase puts into the console. */
-type PhaseView = {
-  timeline: ReactNode;
-  keys: ReactNode;
-  main: ComponentProps<typeof MainAction>;
-  announcement: string;
-  speed: PlaybackSpeed;
-  onSpeedChange?: (speed: PlaybackSpeed) => void;
-};
-
 function StudentConsole({
   position,
+  ready,
   attempt,
   change,
   onNote,
+  settingsOpen,
   onSettingsOpenChange,
 }: {
   position: StoryPosition;
+  ready: boolean;
   attempt: Attempt;
   change: (attempt: Attempt) => void;
   onNote: (note: string) => void;
+  settingsOpen: boolean;
   onSettingsOpenChange: (open: boolean) => void;
 }) {
   const player = useMediaPlayer();
   const remote = useMediaRemote();
   const canPlay = useMediaState("canPlay");
   const paused = useMediaState("paused");
-  const section = useRef<HTMLElement>(null);
   const mainAction = useRef<HTMLButtonElement>(null);
   usePassageBounds(attempt.phase === "review" ? attempt.passage : null);
   const stop = useRecording(
@@ -100,36 +92,32 @@ function StudentConsole({
     mainAction.current?.focus();
   }
 
-  function phaseView(): PhaseView {
+  function phaseView(): ComponentProps<typeof PlayerConsole>["view"] {
     if (attempt.phase === "listening") {
       const { speed } = attempt;
       return {
-        timeline: <StoryTimeline position={position} videoUrl={exampleStory.videoUrl} />,
-        keys: <TransportKeys position={position} />,
-        main: {
-          action: "record",
-          label: "Vorlesen und aufnehmen",
-          onClick: () =>
-            changeAndFocus({
-              phase: "recording",
-              start: takeStart(position.time, position.duration),
-              speed,
-              fallback: attempt,
-            }),
-        },
-        announcement: "",
-        speed,
+        phase: "listening",
+        position,
+        videoUrl: exampleStory.videoUrl,
+        ready,
+        onRecord: () =>
+          changeAndFocus({
+            phase: "recording",
+            start: takeStart(position.time, position.duration),
+            speed,
+            fallback: attempt,
+          }),
         onSpeedChange: (next) => change({ phase: "listening", speed: next }),
       };
     }
     if (attempt.phase === "recording") {
       const { start, speed } = attempt;
       return {
+        phase: "recording",
         timeline: <StoryProgress position={position} />,
         keys: <SimulatedRecordingStatus elapsed={(position.time - start) / speed} />,
         main: { action: "stop", label: "Aufnahme stoppen", onClick: stop },
         announcement: "Die Aufnahme läuft.",
-        speed,
       };
     }
     const { start, speed } = attempt.passage;
@@ -144,6 +132,7 @@ function StudentConsole({
       changeAndFocus({ phase: "listening", speed });
     };
     return {
+      phase: "review",
       timeline: (
         <RecordingTimeline
           label="Zeitleiste deiner Aufnahme"
@@ -169,28 +158,17 @@ function StudentConsole({
         onClick: toggle,
       },
       announcement: "Die Aufnahme ist fertig. Du kannst sie jetzt anhören.",
-      speed,
     };
   }
 
-  const view = phaseView();
   return (
-    <section ref={section} aria-label="Steuerung">
-      {view.timeline}
-      <PlayerControls
-        start={view.keys}
-        main={<MainAction ref={mainAction} {...view.main} />}
-        end={
-          <SoundKeys
-            speed={view.speed}
-            onSpeedChange={view.onSpeedChange}
-            onOpenChange={onSettingsOpenChange}
-            container={section}
-          />
-        }
-      />
-      <output className="sr-only">{view.announcement}</output>
-    </section>
+    <PlayerConsole
+      view={phaseView()}
+      speed={attempt.phase === "review" ? attempt.passage.speed : attempt.speed}
+      settingsOpen={settingsOpen}
+      onSettingsOpenChange={onSettingsOpenChange}
+      mainAction={mainAction}
+    />
   );
 }
 

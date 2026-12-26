@@ -15,7 +15,7 @@ function block(event: Event) {
 }
 
 /** Attach all handlers on mount, before Vidstack registers its own listeners. */
-export function playbackProps(policy: PlaybackPolicy, settingsOpen: boolean) {
+export function playbackProps(policy: PlaybackPolicy, settingsOpen: boolean, playBlocked = false) {
   function seek(time: number, event: Event) {
     if (policy.phase === "listening") return;
     if (policy.phase === "review" && time >= policy.passage.start && time <= policy.passage.end)
@@ -30,7 +30,7 @@ export function playbackProps(policy: PlaybackPolicy, settingsOpen: boolean) {
     onMediaSeekingRequest: seek,
     onMediaPlayRequest(event: MediaPlayRequestEvent) {
       // Vidstack 1.15.7 takes a seek into the last second for the end and starts playback.
-      if (event.trigger?.type === "seeked") block(event);
+      if (playBlocked || event.trigger?.type === "seeked") block(event);
     },
     onMediaPauseRequest(event: Event) {
       if (policy.phase === "recording") block(event);

@@ -1,11 +1,11 @@
 import { t } from "@/i18n";
-import { type StoryPosition, positionAt } from "@/sections";
+import type { StoryPosition } from "@/sections";
 import { useMediaPlayer, useMediaRemote, useMediaState } from "@vidstack/react";
-import { exactTime } from "./exact-time";
 import { PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { NextIcon, PreviousIcon } from "./icons";
 import { PlayerKey, PlayerKeys } from "./player-key";
+import { jumpTo } from "./story-navigation";
 
 /** Zurück, Pause and Vor. Both jumps always land on the start of an Abschnitt. */
 export function TransportKeys({
@@ -34,40 +34,6 @@ export function TransportKeys({
       : { icon: <PauseIcon className="fill-current" />, label: t("player.pause") };
   const { previous, next, sections } = position;
   const explanation = sections.length === 0 ? t("player.noSections") : undefined;
-  function jump(direction: "previous" | "next" | "previousChapter" | "nextChapter") {
-    if (!player || disabled) return;
-    // On the second press the first seek may still be in flight.
-    const destination = positionAt(sections, exactTime(player), position.duration)[direction];
-    if (destination) remote.seek(destination.start);
-  }
-
-  const onArrow = useEffectEvent((event: KeyboardEvent) => {
-    const { key, target } = event;
-    if (key !== "ArrowLeft" && key !== "ArrowRight") return;
-    if (event.altKey || event.shiftKey || event.defaultPrevented) return;
-    // On a direct visit the page itself has focus until the first click or Tab.
-    if (target !== document.body && !(target instanceof Element && player?.el?.contains(target)))
-      return;
-    const chapter = event.ctrlKey || event.metaKey;
-    if (!chapter && !sections.length) return;
-    // Vidstack's slider seeks on release, so consume both halves of the shortcut.
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.type === "keyup") return;
-    if (chapter) jump(key === "ArrowLeft" ? "previousChapter" : "nextChapter");
-    else jump(key === "ArrowLeft" ? "previous" : "next");
-  });
-  useEffect(() => {
-    if (!shortcuts) return undefined;
-    const handle = (event: KeyboardEvent) => onArrow(event);
-    document.body.addEventListener("keydown", handle, true);
-    document.body.addEventListener("keyup", handle, true);
-    return () => {
-      document.body.removeEventListener("keydown", handle, true);
-      document.body.removeEventListener("keyup", handle, true);
-    };
-  }, [shortcuts]);
-
   const sectionKeys = shortcuts && sections.length > 0;
   return (
     <PlayerKeys>
@@ -82,7 +48,7 @@ export function TransportKeys({
         }
         title={explanation}
         disabled={disabled || previous === null}
-        onClick={() => jump("previous")}
+        onClick={() => player && jumpTo(player, remote, position, "previous")}
       />
       <PlayerKey
         tone="primary"
@@ -100,7 +66,7 @@ export function TransportKeys({
         }
         title={explanation}
         disabled={disabled || next === null}
-        onClick={() => jump("next")}
+        onClick={() => player && jumpTo(player, remote, position, "next")}
       />
     </PlayerKeys>
   );

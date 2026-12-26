@@ -2,7 +2,7 @@ import { HomeLink } from "@/components/home-link";
 import { OniloLogo } from "@/components/onilo-logo";
 import { t } from "@/i18n";
 import { type Story, type StoryPosition, positionAt } from "@/sections";
-import { useMediaState } from "@vidstack/react";
+import { type MediaPlayerInstance, useMediaState } from "@vidstack/react";
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import type { PlaybackPolicy } from "./playback-policy";
@@ -30,6 +30,10 @@ export function PlayerFrame({
   children: (position: StoryPosition, ready: boolean) => ReactNode;
 }) {
   const [playFailed, setPlayFailed] = useState(false);
+  const [player, setPlayer] = useState<MediaPlayerInstance | null>(null);
+  const canPlay = useMediaState("canPlay", { current: player });
+  const mediaError = useMediaState("error", { current: player });
+  const status = mediaError || playFailed ? "failed" : canPlay ? "ready" : "loading";
   return (
     <div
       className={cn(
@@ -56,6 +60,8 @@ export function PlayerFrame({
           policy={policy}
           sound={listening?.sound}
           settingsOpen={settingsOpen}
+          onPlayer={setPlayer}
+          playBlocked={!!listening && status !== "ready"}
           onPlayFail={
             listening &&
             ((error) => {
@@ -69,7 +75,7 @@ export function PlayerFrame({
               "max-h-full [@media(max-height:540px)]:gap-1.5 [@media(max-height:540px)]:py-1.5",
           )}
         >
-          <StoryContent story={story} playFailed={playFailed} onRetry={listening?.onRetry}>
+          <StoryContent story={story} status={status} onRetry={listening?.onRetry}>
             {children}
           </StoryContent>
         </StoryPlayer>
@@ -81,20 +87,17 @@ export function PlayerFrame({
 /** The chapter title stays until the next one starts. Without one, count the sections. */
 function StoryContent({
   story,
-  playFailed,
+  status,
   onRetry,
   children,
 }: {
   story: Story;
-  playFailed: boolean;
+  status: ComponentProps<typeof PlayerMessage>["status"];
   onRetry: (() => void) | undefined;
   children: (position: StoryPosition, ready: boolean) => ReactNode;
 }) {
   const currentTime = useMediaState("currentTime");
   const duration = useMediaState("duration");
-  const canPlay = useMediaState("canPlay");
-  const error = useMediaState("error");
-  const status = error || playFailed ? "failed" : canPlay ? "ready" : "loading";
   const position = positionAt(story.sections, currentTime, duration);
   return (
     <>
@@ -137,39 +140,5 @@ function StoryContent({
         {children(position, status === "ready")}
       </div>
     </>
-  );
-}
-
-/** One row of controls: the state's own keys, the main action, and the keys that never change. */
-export function PlayerControls({
-  singleRow = false,
-  start,
-  main,
-  end,
-}: {
-  /** Listening keys also fit on one row at 200% zoom. */
-  singleRow?: boolean;
-  start: ReactNode;
-  main: ReactNode;
-  end: ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "mt-1 grid grid-cols-[1fr_auto_1fr] items-end",
-        !singleRow && "@max-[745px]:grid-cols-[1fr_auto] @max-[745px]:gap-y-4",
-      )}
-    >
-      <div className="justify-self-start">{start}</div>
-      <div
-        className={cn(
-          !singleRow &&
-            "@max-[745px]:order-first @max-[745px]:col-span-2 @max-[745px]:justify-self-center",
-        )}
-      >
-        {main}
-      </div>
-      <div className="justify-self-end">{end}</div>
-    </div>
   );
 }

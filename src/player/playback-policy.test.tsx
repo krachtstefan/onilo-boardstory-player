@@ -58,13 +58,35 @@ test("Vidstack's own Media Session callbacks cannot interrupt a take", async () 
   }
 });
 
-function player(policy: PlaybackPolicy) {
+function player(policy: PlaybackPolicy, playBlocked = false) {
   return (
-    <StoryPlayer title="Test" videoUrl="/story.mp4" className="story" policy={policy}>
+    <StoryPlayer
+      title="Test"
+      videoUrl="/story.mp4"
+      className="story"
+      policy={policy}
+      playBlocked={playBlocked}
+    >
       {null}
     </StoryPlayer>
   );
 }
+
+test("blocks play requests while the player is showing a failure", () => {
+  const { container, rerender } = render(player(listening));
+  const host = container.querySelector(".story");
+  if (!host) throw new Error("Missing Vidstack player");
+  const received = vi.fn<(event: Event) => void>();
+  host.addEventListener("media-play-request", received);
+  rerender(player(listening, true));
+
+  host.dispatchEvent(new Event("media-play-request", { cancelable: false }));
+  expect(received).not.toHaveBeenCalled();
+
+  rerender(player(listening));
+  host.dispatchEvent(new Event("media-play-request"));
+  expect(received).toHaveBeenCalledOnce();
+});
 
 test.each([true, false])("blocks recording requests even when cancelable is %s", (cancelable) => {
   const { container, rerender } = render(player(listening));

@@ -9,7 +9,7 @@ import {
   useMediaRemote,
 } from "@vidstack/react";
 import { cn } from "cn";
-import { type ReactNode, useCallback } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { type PlaybackPolicy, playbackProps } from "./playback-policy";
 import { playerShortcuts } from "./player-shortcuts";
 
@@ -47,6 +47,7 @@ export function StoryPlayer({
   load = "visible",
   onPlayer,
   onPlayFail,
+  playBlocked,
   title,
   children,
 }: {
@@ -67,8 +68,13 @@ export function StoryPlayer({
   /** Hands the player to parts of the page outside of it. Has to be stable, such as a state setter. */
   onPlayer?: (player: MediaPlayerInstance | null) => void;
   onPlayFail?: MediaPlayerProps["onPlayFail"];
+  playBlocked?: boolean;
   children: ReactNode;
 }) {
+  const source = useMemo<NonNullable<MediaPlayerProps["src"]>>(
+    () => (videoUrl ? { src: videoUrl, type: "video/mp4" } : ""),
+    [videoUrl],
+  );
   const ref = useCallback(
     (player: MediaPlayerInstance | null) => {
       if (player) keepControls(player);
@@ -86,8 +92,8 @@ export function StoryPlayer({
       aria-label={title}
       keyShortcuts={playerShortcuts}
       {...sound}
-      {...playbackProps(policy, settingsOpen)}
-      src={videoUrl ? { src: videoUrl, type: "video/mp4" } : ""}
+      {...playbackProps(policy, settingsOpen, playBlocked)}
+      src={source}
       playsInline
       // Clicking the player focuses it for the shortcuts. Tab goes straight to the controls.
       tabIndex={-1}
