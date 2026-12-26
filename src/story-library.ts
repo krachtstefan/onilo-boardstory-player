@@ -169,7 +169,7 @@ export function deleteStory(id: string) {
       stories.delete(id),
       stills.delete(id),
     ]);
-    // #8 removes the video with the last submission.
+    // Otherwise `deleteSubmission` removes the video with the last submission.
     if (submitted === 0) await videos.delete(id);
     if (activeStoryId === id) await settings.put(rest);
   });
