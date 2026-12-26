@@ -62,7 +62,7 @@ test.each([
   const { heading } = await visit(path);
   expect(heading.textContent).toBe(name);
   for (const sentence of copy) {
-    expect(screen.getByRole("main").textContent).toContain(sentence);
+    expect(await within(screen.getByRole("main")).findByText(sentence)).toBeTruthy();
   }
   const sidebar = within(screen.getByRole("navigation", { name: "Hauptnavigation" }));
   expect(sidebar.getByRole("link", { current: "page" }).textContent).toBe(name);

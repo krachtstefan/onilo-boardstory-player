@@ -65,7 +65,9 @@ export function watchSubmissions(
   onChange: (submissions: readonly StoredSubmission[]) => void,
   onError: () => void,
 ) {
-  const subscription = liveQuery(readSubmissions).subscribe(onChange, onError);
+  // A live query would hide a database that can't be opened and never answer.
+  const read = () => readSubmissions().catch(() => null);
+  const subscription = liveQuery(read).subscribe((rows) => (rows ? onChange(rows) : onError()));
   return () => subscription.unsubscribe();
 }
 

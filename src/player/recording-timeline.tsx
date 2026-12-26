@@ -14,6 +14,7 @@ export function RecordingTimeline({
   onSeek,
   label,
   compact = false,
+  disabled = false,
 }: {
   levels: readonly number[];
   elapsed: number;
@@ -21,6 +22,7 @@ export function RecordingTimeline({
   onSeek: (seconds: number) => void;
   label: string;
   compact?: boolean;
+  disabled?: boolean;
 }) {
   const slider = useValueText<SliderInstance>(
     t("time.elapsedOfTotal", { elapsed: spokenTime(elapsed), total: spokenTime(duration) }),
@@ -31,6 +33,7 @@ export function RecordingTimeline({
       <Slider.Root
         ref={slider}
         aria-label={label}
+        disabled={disabled}
         min={0}
         max={duration}
         step={0.1}

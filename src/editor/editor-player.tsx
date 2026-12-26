@@ -64,10 +64,12 @@ function Controls({
 }: ControlsProps & { onAnnounce: (message: string) => void }) {
   const player = useMediaPlayer();
   const remote = useMediaRemote();
+  const paused = useMediaState("paused");
   const step = (frames: number) => player && stepFrames(player, frames);
   return (
     <TeacherControls
       timeline={<Timeline story={story} videoUrl={videoUrl} />}
+      paused={paused}
       onTogglePlay={() => remote.togglePaused()}
       stepBack={{
         label: t("editor.previousFrame"),

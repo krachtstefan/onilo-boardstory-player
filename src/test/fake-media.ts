@@ -169,6 +169,15 @@ export function fakeMedia({ ticks = false } = {}) {
     }
   }
 
+  // Unlike `src`, jsdom's constructor only sets the attribute. A browser starts to load.
+  const NativeAudio = window.Audio;
+  window.Audio = class extends NativeAudio {
+    constructor(url?: string) {
+      super(url);
+      if (url) this.load();
+    }
+  };
+
   let drawn = Number.NaN;
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
     // @ts-expect-error Only what the app draws with.
@@ -208,6 +217,7 @@ export function fakeMedia({ ticks = false } = {}) {
       };
     },
     restore() {
+      window.Audio = NativeAudio;
       for (const prototype of prototypes) {
         for (const name of Object.keys(properties)) Reflect.deleteProperty(prototype, name);
       }

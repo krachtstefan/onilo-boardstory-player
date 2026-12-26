@@ -1,6 +1,7 @@
 import { t } from "@/i18n";
 import { CheckIcon, CircleDashedIcon } from "lucide-react";
-import { type AssessmentLevel, levelLabel } from "./submissions";
+import type { AssessmentLevel } from "@/submission-store";
+import { levelLabel } from "./submissions";
 
 export function AssessmentBadge({ level }: { level: AssessmentLevel | undefined }) {
   const badge =

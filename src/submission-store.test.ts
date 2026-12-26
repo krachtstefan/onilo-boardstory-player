@@ -191,6 +191,15 @@ test("the list reads neither voices nor videos", async () => {
   expect(rows()).toHaveLength(1);
 });
 
+test("the list reports a database that can't be opened", async () => {
+  vi.spyOn(indexedDB, "open").mockImplementation(() => {
+    throw new DOMException("Not allowed", "InvalidStateError");
+  });
+  const onError = vi.fn<() => void>();
+  onTestFinished(store.watchSubmissions(() => {}, onError));
+  await vi.waitFor(() => expect(onError).toHaveBeenCalled());
+});
+
 test("a voice is read by the id of its submission", async () => {
   await store.saveSubmission(submission("a"));
   expect(await (await store.loadRecording("a"))?.text()).toBe("voice");

@@ -22,6 +22,8 @@ export function DialogContent({
     <DialogPrimitive.Portal container={container} data-slot="dialog-portal" className="contents">
       <DialogPrimitive.Backdrop
         data-slot="dialog-overlay"
+        // A question over an open dialog dims that one too.
+        forceRender
         className="fixed inset-0 z-50 bg-scrim transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
       />
       <DialogPrimitive.Viewport className="fixed inset-0 z-50 grid place-items-center">

@@ -10,7 +10,7 @@ export function refuseDeletes(storeName: string) {
   refuse([storeName], ["delete"], () => new DOMException("Disk broken", "UnknownError"));
 }
 
-/** Nothing can be read from these stores, until `vi.restoreAllMocks`. */
+/** Nothing can be read from these stores by its id, until `vi.restoreAllMocks`. */
 export function refuseReads(...storeNames: string[]) {
   refuse(storeNames, ["get", "getAll", "openCursor"], () => {
     return new DOMException("Disk broken", "UnknownError");

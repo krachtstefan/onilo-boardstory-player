@@ -1,11 +1,5 @@
 import { t } from "@/i18n";
-import type { Passage } from "@/passage";
-import type { Story } from "@/sections";
-import type { Animal } from "@/components/student-avatar";
-
-const levels = ["practise", "good", "very-good"] as const;
-
-export type AssessmentLevel = (typeof levels)[number];
+import { type AssessmentLevel, type StoredSubmission, assessmentLevels } from "@/submission-store";
 
 const levelLabels: Record<AssessmentLevel, string> = {
   practise: t("assessment.practise"),
@@ -13,28 +7,7 @@ const levelLabels: Record<AssessmentLevel, string> = {
   "very-good": t("assessment.veryGood"),
 };
 
-export const assessmentLevels = levels.map((value) => ({ value, label: levelLabels[value] }));
-
-export type Assessment = { level: AssessmentLevel; note: string };
-
-type SubmittedStory = Pick<Story, "title" | "videoUrl"> & { id: string };
-
-export type Submission = {
-  id: string;
-  /** Children may submit without a name. */
-  student?: string;
-  avatar: Animal;
-  /** The story as it was when the student read it. */
-  story: SubmittedStory;
-  /** Kept as submitted, so it stays right when a teacher changes the sections later. */
-  passageLabel: string;
-  passage: Passage;
-  /** Loudness across the recording, from 0 to 1. */
-  levels: readonly number[];
-  /** Local time without a zone, for example "2026-12-18T09:15". */
-  recordedAt: string;
-  assessment?: Assessment;
-};
+export const levelOptions = assessmentLevels.map((value) => ({ value, label: levelLabels[value] }));
 
 export type SubmissionFilters = {
   query: string;
@@ -46,35 +19,40 @@ export type SubmissionFilters = {
 export const noFilters: SubmissionFilters = { query: "", status: "all", storyId: "" };
 
 export function filterSubmissions(
-  submissions: readonly Submission[],
+  submissions: readonly StoredSubmission[],
   { query, status, storyId }: SubmissionFilters,
 ) {
   const words = query.toLocaleLowerCase("de").split(/\s+/).filter(Boolean);
   return submissions.filter((submission) => {
-    const text =
-      `${submission.student ?? t("recordings.noName")} ${submission.story.title}`.toLocaleLowerCase(
-        "de",
-      );
+    const text = `${submission.name} ${submission.storyTitle}`.toLocaleLowerCase("de");
     return (
       words.every((word) => text.includes(word)) &&
       (status === "all" || (submission.assessment?.level ?? "open") === status) &&
-      (storyId === "" || submission.story.id === storyId)
+      (storyId === "" || submission.storyId === storyId)
     );
   });
+}
+
+/** The stories someone has read, by title. A renamed one has the title of its newest submission. */
+export function submittedStories(newestFirst: readonly StoredSubmission[]) {
+  const titles = new Map(
+    newestFirst.toReversed().map(({ storyId, storyTitle }) => [storyId, storyTitle]),
+  );
+  return [...titles]
+    .map(([id, title]) => ({ id, title }))
+    .toSorted((a, b) => a.title.localeCompare(b.title, "de"));
 }
 
 export function levelLabel(level: AssessmentLevel) {
   return levelLabels[level];
 }
 
-export function recordingTitle({ student }: Submission) {
-  return student ? t("recordings.titleWithName", { student }) : t("recordings.titleWithoutName");
-}
+export const recordingTitle = ({ name }: Pick<StoredSubmission, "name">) =>
+  t("recordings.recordingOf", { name });
 
 const date = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
 const time = new Intl.DateTimeFormat("de-DE", { timeStyle: "short" });
 
-export function recordedOn({ recordedAt }: Submission) {
-  const moment = new Date(recordedAt);
-  return { date: date.format(moment), time: t("time.clock", { time: time.format(moment) }) };
+export function recordedOn({ createdAt }: Pick<StoredSubmission, "createdAt">) {
+  return { date: date.format(createdAt), time: t("time.clock", { time: time.format(createdAt) }) };
 }

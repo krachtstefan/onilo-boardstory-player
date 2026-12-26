@@ -4,19 +4,20 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { formatTime } from "@/format-time";
 import { t } from "@/i18n";
 import { passageDuration } from "@/passage";
+import type { StoredSubmission } from "@/submission-store";
 import { ArrowDownIcon, SearchIcon } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { AssessmentBadge } from "./assessment-badge";
 import { LabelledField } from "./labelled-field";
 import { StudentAvatar } from "@/components/student-avatar";
 import {
-  type Submission,
   type SubmissionFilters,
-  assessmentLevels,
   filterSubmissions,
+  levelOptions,
   noFilters,
   recordedOn,
   recordingTitle,
+  submittedStories,
 } from "./submissions";
 
 /** The id of a row's "Öffnen" button, so focus can return to it after the dialog closes. */
@@ -25,26 +26,27 @@ export const openButtonId = (id: string) => `open-${id}`;
 const statuses: { value: SubmissionFilters["status"]; label: string }[] = [
   { value: "all", label: t("recordings.all") },
   { value: "open", label: t("assessment.unassessed") },
-  ...assessmentLevels,
+  ...levelOptions,
 ];
 
-/** Submissions, newest first, with search and filters. */
+/** Submissions, newest first, with search and filters. There has to be at least one. */
 export function RecordingsTable({
   submissions,
   onOpen,
   searchRef,
 }: {
-  submissions: readonly Submission[];
+  submissions: readonly StoredSubmission[];
   onOpen: (id: string) => void;
   searchRef: RefObject<HTMLInputElement | null>;
 }) {
-  const [filters, setFilters] = useState(noFilters);
+  const [chosen, setFilters] = useState(noFilters);
+  const stories = submittedStories(submissions);
+  // The last submission of the chosen story may have been deleted.
+  const storyId = stories.some(({ id }) => id === chosen.storyId) ? chosen.storyId : "";
+  const filters = { ...chosen, storyId };
   const change = (changed: Partial<SubmissionFilters>) => setFilters({ ...filters, ...changed });
   const visible = filterSubmissions(submissions, filters);
   const unassessed = visible.filter(({ assessment }) => !assessment).length;
-  const stories = [...new Map(submissions.map(({ story }) => [story.id, story.title]))].toSorted(
-    ([, a], [, b]) => a.localeCompare(b, "de"),
-  );
 
   return (
     <>
@@ -97,8 +99,8 @@ export function RecordingsTable({
               onChange={(event) => change({ storyId: event.target.value })}
             >
               <option value="">{t("recordings.all")}</option>
-              {stories.map(([storyId, title]) => (
-                <option key={storyId} value={storyId}>
+              {stories.map(({ id: value, title }) => (
+                <option key={value} value={value}>
                   {title}
                 </option>
               ))}
@@ -142,19 +144,17 @@ export function RecordingsTable({
           </table>
         ) : (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <p>{submissions.length > 0 ? t("recordings.noMatch") : t("recordings.none")}</p>
-            {submissions.length > 0 && (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setFilters(noFilters);
-                  // This button goes away with the empty result.
-                  searchRef.current?.focus();
-                }}
-              >
-                {t("recordings.resetFilters")}
-              </Button>
-            )}
+            <p>{t("recordings.noMatch")}</p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFilters(noFilters);
+                // This button goes away with the empty result.
+                searchRef.current?.focus();
+              }}
+            >
+              {t("recordings.resetFilters")}
+            </Button>
           </div>
         )}
       </div>
@@ -162,26 +162,28 @@ export function RecordingsTable({
   );
 }
 
-function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: string) => void }) {
-  const { id, student, avatar, story, passageLabel, passage, assessment } = submission;
+function Row({
+  submission,
+  onOpen,
+}: {
+  submission: StoredSubmission;
+  onOpen: (id: string) => void;
+}) {
+  const { id, name, animal, storyTitle, passageLabel, assessment } = submission;
   const { date, time } = recordedOn(submission);
   return (
     // The button's hit area covers the whole row.
     <tr className="group/row relative cursor-pointer hover:bg-row-hover">
       <th scope="row">
         <span className="flex items-center gap-2.5 text-[0.9375rem]/5.5">
-          <StudentAvatar animal={avatar} />
-          {student ? (
-            <span className="font-extrabold">{student}</span>
-          ) : (
-            <span className="font-semibold text-muted-foreground">{t("recordings.noName")}</span>
-          )}
+          <StudentAvatar animal={animal} />
+          <span className="font-extrabold">{name}</span>
         </span>
       </th>
-      <td>{story.title}</td>
+      <td>{storyTitle}</td>
       <td className="tabular-nums">{passageLabel}</td>
       <td className="text-right tabular-nums">
-        {t("time.duration", { time: formatTime(passageDuration(passage)) })}
+        {t("time.duration", { time: formatTime(passageDuration(submission)) })}
       </td>
       <td className="pl-2.5! tabular-nums">
         {date}
@@ -198,7 +200,7 @@ function Row({ submission, onOpen }: { submission: Submission; onOpen: (id: stri
           aria-haspopup="dialog"
           aria-label={t("recordings.openRecordingName", {
             recording: recordingTitle(submission),
-            story: story.title,
+            story: storyTitle,
             section: passageLabel,
             date,
           })}

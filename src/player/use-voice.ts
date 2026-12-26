@@ -61,7 +61,7 @@ export function usePlayAlong(voice: HTMLAudioElement | undefined, passage: Passa
   }, [canPlay, player, voice, start, end, speed]);
   return {
     /** Safari only plays a sound later if it has been started during a click once. */
-    unlock() {
+    unlock: () => {
       if (!voice || unlocked.current === voice) return;
       unlocked.current = voice;
       voice.play().catch(() => {});
