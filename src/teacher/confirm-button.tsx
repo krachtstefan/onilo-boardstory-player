@@ -23,11 +23,14 @@ export function ConfirmButton({
       <Button {...button} ref={ref} aria-haspopup="dialog" onClick={() => setAsking(true)} />
       <ConfirmDialog
         open={asking}
-        onClose={() => setAsking(false)}
+        onCancel={() => setAsking(false)}
         title={question}
         description={warning}
         action={action}
-        onConfirm={onConfirm}
+        onConfirm={() => {
+          setAsking(false);
+          onConfirm();
+        }}
         finalFocus={ref}
       />
     </>
