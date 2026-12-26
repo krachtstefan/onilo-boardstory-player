@@ -150,7 +150,14 @@ export function startTake({
       },
       { once: true, signal },
     );
-    video.addEventListener("ended", () => finishWith({ type: "stop" }), { signal });
+    video.addEventListener(
+      "ended",
+      () => {
+        if (state === "opening") fail("failed");
+        else finishWith({ type: "stop" });
+      },
+      { signal },
+    );
     video.addEventListener(
       "pause",
       () => {

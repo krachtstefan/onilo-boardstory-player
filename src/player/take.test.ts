@@ -145,6 +145,18 @@ test("the end of the story ends the take", async () => {
   expect(result()?.passage.end).toBe(40);
 });
 
+test("the end of the story releases the microphone even if the recorder never starts", async () => {
+  // The probe succeeds but the actual recorder never gets any sound.
+  video.addEventListener("playing", () => microphone.holdSound());
+  start();
+  await wait(1000);
+  media.playTo(video, 40);
+  await wait(10);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
 test.each([
   ["NotAllowedError", "blocked"],
   ["SecurityError", "blocked"],
