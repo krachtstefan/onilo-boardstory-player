@@ -90,4 +90,4 @@ I also stepped through the story in WebKit 27.2. In Chrome and WebKit, I checked
 
 On the local build, desktop Safari 27.0.1 opened the example paused with sound on. I checked “Vor” at 2.37 seconds and the chapter headings at 33, 66.54, 102.40 and 137.54 seconds. Muted playback advanced at 0.75× with pitch preservation enabled. Reopening kept the speed and mute setting and returned to zero.
 
-The local server returned `206 Partial Content` and `video/mp4` for a byte range. The Vercel preview still needs this check and a seek test after the branch is pushed.
+The local server and the Vercel preview returned `206 Partial Content` and `video/mp4` for a byte range. On the preview in Chrome, “Vor” landed on 2.37 seconds, a click on the last chapter mark landed on 137.54, and playback continued from there.

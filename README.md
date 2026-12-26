@@ -69,7 +69,7 @@ Open the [design system](https://boardstory.stefan.wtf/design?screen=design-syst
 
 A section can have a title. The title stays above the video until the next titled section starts, so a longer chapter can contain several untitled sections.
 
-On the timeline, ← and → seek. Shift+← and Shift+→ preview adjacent sections. Enter jumps to the preview and Escape dismisses it. Click within four pixels of a mark to jump to that section. Drag to seek freely. “Mehr” offers volume and playback at 1× or 0.75×. Speed, volume and mute stay with the tab across reloads and story changes. Each visit starts paused at zero.
+← and → work like “Zurück” and “Vor”. In a story without sections, they seek by time on the timeline. Shift+← and Shift+→ jump between chapters. With the timeline focused, they preview adjacent sections instead. Enter jumps to the preview and Escape dismisses it. Click within four pixels of a mark to jump to that section. Drag to seek freely. “Mehr” offers volume and playback at 1× or 0.75×. Speed, volume and mute stay with the tab across reloads and story changes. Each visit starts paused at zero.
 
 ### Preparing a story
 
