@@ -244,6 +244,37 @@ describe("recording", () => {
 });
 
 describe("reviewing", () => {
+  test("a cancelled retry reopens the old voice only with a live URL", async () => {
+    const expired: string[] = [];
+    vi.stubGlobal(
+      "Audio",
+      class extends Audio {
+        constructor(url?: string) {
+          super(url);
+          if (url && !objectUrls.open().includes(url)) expired.push(url);
+        }
+      },
+    );
+    await openPlayer();
+    await recordAndStop();
+    await waitFor(() => expect(objectUrls.open()).toHaveLength(1));
+    const answer = microphone.holdBack();
+    await press("Nochmal vorlesen");
+    await button("Abbrechen");
+    expect(objectUrls.open()).toEqual([]);
+    await press("Abbrechen");
+    await act(async () => answer());
+    await button("Aufnahme anhören");
+    await waitFor(() => expect(objectUrls.open()).toHaveLength(1));
+    expect(expired).toEqual([]);
+    await press("Löschen");
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Löschen" }),
+    );
+    await isListening();
+    expect(objectUrls.open()).toEqual([]);
+  });
+
   test("the timeline counts recording time and maps to the story", async () => {
     sessionStorage.setItem("onilo.listening", JSON.stringify({ speed: 0.75 }));
     await openPlayer();

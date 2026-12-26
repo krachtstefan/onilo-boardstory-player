@@ -60,7 +60,10 @@ export function useRecording(player: MediaPlayerInstance | null) {
     const take = begin();
     running.current = take;
     // Every way out of a take ends here: cancelled, finished, failed or gone to another page.
-    return () => take?.release();
+    return () => {
+      running.current = null;
+      take?.release();
+    };
   }, [session]);
 
   // Only for a new attempt, not when the player is replaced later.

@@ -12,6 +12,7 @@ export function useVoice(take: Take | null, initialVolume: number) {
   const url = useMediaUrl(take?.audio);
   const passage = take?.passage;
   const voice = useRef<HTMLAudioElement>(null);
+  const unlocked = useRef(false);
   useEffect(() => {
     const video = canPlay && player ? videoOf(player) : null;
     if (!url || !video || !passage) return undefined;
@@ -22,13 +23,14 @@ export function useVoice(take: Take | null, initialVolume: number) {
     return () => {
       stop();
       voice.current = null;
+      unlocked.current = false;
     };
   }, [canPlay, player, url, passage]);
 
-  const [changed, setChanged] = useState<{ take: Take; volume: number; muted: boolean }>();
+  const [changed, setChanged] = useState<{ id: string; volume: number; muted: boolean }>();
   // Someone who listened without sound still wants to hear themselves.
   const { volume, muted } =
-    changed && changed.take === take ? changed : { volume: initialVolume || 1, muted: false };
+    changed && changed.id === take?.id ? changed : { volume: initialVolume || 1, muted: false };
 
   useEffect(() => {
     if (!voice.current) return;
@@ -36,18 +38,18 @@ export function useVoice(take: Take | null, initialVolume: number) {
     voice.current.muted = muted;
   });
 
-  const unlocked = useRef<HTMLAudioElement>(null);
   return {
     sound: {
       volume,
       muted,
-      change: (sound: { volume: number; muted: boolean }) => take && setChanged({ take, ...sound }),
+      change: (sound: { volume: number; muted: boolean }) =>
+        take && setChanged({ id: take.id, ...sound }),
     },
     /** Safari only plays a sound later if it has been started during a click once. */
     unlock() {
       const element = voice.current;
-      if (!element || unlocked.current === element) return;
-      unlocked.current = element;
+      if (!element || unlocked.current) return;
+      unlocked.current = true;
       element.play().catch(() => {});
       element.pause();
     },
