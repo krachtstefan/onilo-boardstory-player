@@ -75,7 +75,47 @@ export const de = {
     locked: "gesperrt",
     recording: "Du nimmst auf",
     recordingTime: "Aufnahmezeit {{time}}",
-    recordingFailed: "Die Aufnahme konnte nicht starten. Versuche es noch einmal.",
+    notHearing: "Ich höre dich nicht",
+    cancel: "Abbrechen",
+    stop: "Aufnahme stoppen",
+    listen: "Aufnahme anhören",
+    takeTimeline: "Zeitleiste deiner Aufnahme",
+    /** Read to screen readers after a take. */
+    takeReady: "Die Aufnahme ist fertig. Du kannst sie jetzt anhören.",
+    tooShort: "Die Aufnahme war zu kurz.",
+    previousKept: "Deine letzte Aufnahme ist noch da.",
+    /** Prepares the child for the browser's question. */
+    askTitle: "Darf Onilo dich hören?",
+    askText: "Gleich fragt dein Browser nach dem Mikrofon. Erlaube es, dann geht es los.",
+    askNext: "Weiter",
+    /** Why a take couldn't start, and what to do. */
+    problem: {
+      blocked: {
+        title: "Das Mikrofon ist gesperrt.",
+        text: "Erlaube es oben neben der Adresse. Lass dir dabei helfen, wenn du magst.",
+      },
+      missing: {
+        title: "Ich finde kein Mikrofon.",
+        text: "Schließe ein Mikrofon an und versuche es nochmal.",
+      },
+      busy: {
+        title: "Das Mikrofon geht gerade nicht.",
+        text: "Vielleicht benutzt es ein anderes Programm. Schließe es und versuche es nochmal.",
+      },
+      failed: {
+        title: "Die Aufnahme konnte nicht starten.",
+        text: "Versuche es noch einmal.",
+      },
+    },
+    interrupted: {
+      stalled: "Die Aufnahme ist zu Ende, weil die Geschichte nicht weiterlädt.",
+      disconnected: "Die Aufnahme ist zu Ende, weil das Mikrofon nicht mehr verbunden ist.",
+      paused: "Die Aufnahme ist zu Ende, weil der Browser die Geschichte angehalten hat.",
+      hidden: "Die Aufnahme ist zu Ende, weil du die Seite verlassen hast.",
+    },
+    partKept: "Du kannst den Teil bis dahin anhören.",
+    notHeard: "Wir konnten dich nicht hören. Prüfe das Mikrofon und lies nochmal vor.",
+    headphones: "Mit Kopfhörern hört man nur deine Stimme.",
     delete: "Löschen",
     retry: "Nochmal",
     retryName: "Nochmal vorlesen",
