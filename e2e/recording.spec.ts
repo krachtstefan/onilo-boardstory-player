@@ -13,6 +13,7 @@ import {
   video,
   videoReady,
 } from "./pages";
+import { button, record, recordAndStop, storyTime, submitAs, submitted } from "./recording";
 
 declare global {
   interface Window {
@@ -21,10 +22,6 @@ declare global {
   }
 }
 
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole("button", { name, exact: typeof name === "string" });
-const storyTime = (page: Page) =>
-  video(page).evaluate((element: HTMLVideoElement) => element.currentTime);
 const takeTimeline = (page: Page) =>
   page.getByRole("slider", { name: "Zeitleiste deiner Aufnahme" });
 
@@ -33,65 +30,6 @@ async function openPlayer(page: Page, microphone?: Parameters<typeof provideMicr
   await page.goto("/player");
   await videoReady(page);
 }
-
-/** Records from `start` until the story has moved on by `seconds`. */
-async function record(page: Page, start: number, seconds = 1.5) {
-  await moveTo(page, start);
-  await button(page, "Vorlesen und aufnehmen").click();
-  await expect(page.getByRole("timer")).toBeVisible();
-  await expect
-    .poll(() => storyTime(page), { timeout: (seconds + 5) * 1000 })
-    .toBeGreaterThan(start + seconds);
-}
-
-async function recordAndStop(page: Page, start: number, seconds?: number) {
-  await record(page, start, seconds);
-  await button(page, "Aufnahme stoppen").click();
-  await expect(button(page, "Aufnahme anhören")).toBeVisible();
-}
-
-async function submitAs(page: Page, animal: string, name: string) {
-  const dialog = page.getByRole("dialog", { name: "Wer bist du?" });
-  await dialog.getByText(animal, { exact: true }).click();
-  await dialog.getByRole("textbox", { name: "Dein Name" }).fill(name);
-  await dialog.getByRole("button", { name: "Abgeben" }).click();
-  await expect(dialog).toBeHidden();
-}
-
-/** Every submission in this browser, with the length of its decoded audio in seconds. */
-const submitted = (page: Page) =>
-  page.evaluate(async (name) => {
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(name);
-      request.addEventListener("success", () => resolve(request.result));
-      request.addEventListener("error", () => reject(request.error));
-    });
-    const all = <Row>(table: string) =>
-      new Promise<Row[]>((resolve, reject) => {
-        const request = database.transaction(table).objectStore(table).getAll();
-        request.addEventListener("success", () => resolve(request.result));
-        request.addEventListener("error", () => reject(request.error));
-      });
-    type Submission = { id: string; name: string; animal: string; createdAt: number } & {
-      start: number;
-      end: number;
-      speed: number;
-      passageLabel: string;
-      levels: number[];
-      audioType: string;
-    };
-    const submissions = await all<Submission>("submissions");
-    const recordings = await all<{ id: string; audio: Blob }>("recordings");
-    database.close();
-    const context = new AudioContext();
-    const withAudio = submissions.map(async (submission) => {
-      const recording = recordings.find(({ id }) => id === submission.id);
-      const data = await recording?.audio.arrayBuffer();
-      const seconds = data ? (await context.decodeAudioData(data)).duration : 0;
-      return { ...submission, seconds };
-    });
-    return (await Promise.all(withAudio)).toSorted((a, b) => a.createdAt - b.createdAt);
-  }, databaseName);
 
 test("a child records, listens, submits and submits again", async ({ page }) => {
   await openPlayer(page, { permission: "prompt" });
@@ -139,16 +77,21 @@ test("a child records, listens, submits and submits again", async ({ page }) => 
     expect(submission.levels).toHaveLength(60);
     expect(Math.max(...submission.levels)).toBeGreaterThan(0.5);
     expect(submission.audioType).toContain("audio/");
+    expect(submission.audible).toBe(true);
     // The voice is as long as its passage.
     expect(Math.abs(submission.seconds - (submission.end - submission.start))).toBeLessThan(0.3);
   }
 });
 
-test("at the slower speed, the timeline counts the time of the voice", async ({ page }) => {
-  await openPlayer(page);
+async function slowDown(page: Page) {
   await button(page, /^Mehr/).click();
   await page.getByRole("radio", { name: "Langsamer" }).click();
   await page.keyboard.press("Escape");
+}
+
+test("at the slower speed, the timeline counts the time of the voice", async ({ page }) => {
+  await openPlayer(page);
+  await slowDown(page);
   await recordAndStop(page, 60, 3);
   await expect(video(page)).toHaveJSProperty("playbackRate", 0.75);
   const timeline = takeTimeline(page);
@@ -165,36 +108,42 @@ test("at the slower speed, the timeline counts the time of the voice", async ({ 
   await expect.poll(() => storyTime(page)).toBeCloseTo(60 + (total / 2) * 0.75, 0);
 });
 
-test("the voice stays with the video, also after a seek", async ({ page }) => {
-  await page.addInitScript(() => {
-    const NativeAudio = window.Audio;
-    window.Audio = class extends NativeAudio {
-      constructor(source?: string) {
-        super(source);
-        window.testVoice = this;
-      }
-    };
-  });
-  await openPlayer(page);
-  await recordAndStop(page, 60, 5);
-  await button(page, "Aufnahme anhören").click();
-  /** How far the voice is from where the video is, in seconds. Undefined while it is paused. */
-  const distance = () =>
-    page.evaluate(() => {
-      const picture = document.querySelector("video");
-      const voice = window.testVoice;
-      if (!picture || !voice || voice.paused) return undefined;
-      return Math.abs(picture.currentTime - 60 - voice.currentTime);
+for (const speed of [1, 0.75]) {
+  test(`at ${speed}× the voice stays with the video, also after a seek`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const NativeAudio = window.Audio;
+      window.Audio = class extends NativeAudio {
+        constructor(source?: string) {
+          super(source);
+          window.testVoice = this;
+        }
+      };
     });
-  await expect.poll(distance).toBeLessThan(0.1);
-  await page.waitForTimeout(1000);
-  expect(await distance()).toBeLessThan(0.12);
-  await takeTimeline(page).press("Home");
-  await expect.poll(() => storyTime(page)).toBeLessThan(62);
-  await expect.poll(distance).toBeLessThan(0.1);
-  await button(page, "Pause").click();
-  await expect.poll(distance).toBeUndefined();
-});
+    await openPlayer(page);
+    if (speed === 0.75) await slowDown(page);
+    await recordAndStop(page, 60, 5);
+    await expect(video(page)).toHaveJSProperty("playbackRate", speed);
+    await button(page, "Aufnahme anhören").click();
+    /** How far the voice is from where the video is, in seconds. Undefined while it is paused. */
+    const distance = () =>
+      page.evaluate((rate) => {
+        const picture = document.querySelector("video");
+        const voice = window.testVoice;
+        if (!picture || !voice || voice.paused) return undefined;
+        return Math.abs((picture.currentTime - 60) / rate - voice.currentTime);
+      }, speed);
+    await expect.poll(distance).toBeLessThan(0.1);
+    await expect.poll(() => storyTime(page)).toBeGreaterThan(62);
+    expect(await distance()).toBeLessThan(0.12);
+    await takeTimeline(page).press("Home");
+    await expect.poll(() => storyTime(page)).toBeLessThan(61);
+    await expect.poll(distance).toBeLessThan(0.1);
+    await expect.poll(() => storyTime(page)).toBeGreaterThan(61);
+    expect(await distance()).toBeLessThan(0.12);
+    await button(page, "Pause").click();
+    await expect.poll(distance).toBeUndefined();
+  });
+}
 
 test("in review, sound and volume belong to the voice", async ({ page }) => {
   await openPlayer(page);

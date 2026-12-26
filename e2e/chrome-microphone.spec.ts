@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import process from "node:process";
-import { moveTo, video, videoReady } from "./pages";
+import { videoReady } from "./pages";
+import { button, recordAndStop, storyTime, submitAs, submitted } from "./recording";
 
 /*
  * Chrome's own simulated microphone, which beeps once per second. It covers what the microphone in
@@ -17,23 +18,34 @@ test.use({
   },
 });
 
-test("a take with Chrome's simulated microphone can be submitted", async ({ page }) => {
+test("a child records, reviews and submits twice with Chrome's simulated microphone", async ({
+  page,
+}) => {
   await page.goto("/player");
   await videoReady(page);
-  await moveTo(page, 60);
-  await page.getByRole("button", { name: "Vorlesen und aufnehmen" }).click();
-  // Access is already granted, so nothing has to be explained.
-  await expect(page.getByRole("timer")).toBeVisible();
-  await expect
-    .poll(() => video(page).evaluate((element: HTMLVideoElement) => element.currentTime))
-    .toBeGreaterThan(63);
-  await page.getByRole("button", { name: "Aufnahme stoppen" }).click();
-  await page.getByRole("button", { name: "Aufnahme anhören" }).click();
-  await expect(page.getByText("Wir konnten dich nicht hören.")).toBeHidden();
-  await page.getByRole("button", { name: "Abgeben" }).click();
-  const dialog = page.getByRole("dialog", { name: "Wer bist du?" });
-  await dialog.getByText("Hase").click();
-  await dialog.getByRole("textbox", { name: "Dein Name" }).fill("Leni");
-  await dialog.getByRole("button", { name: "Abgeben" }).click();
+  async function review(start: number) {
+    await recordAndStop(page, start, 3);
+    // Playing the voice dismisses the notice.
+    await expect(page.getByText("Wir konnten dich nicht hören.")).toBeHidden();
+    await expect.poll(() => storyTime(page)).toBe(start);
+    await button(page, "Aufnahme anhören").click();
+    await expect.poll(() => storyTime(page)).toBeGreaterThan(start + 1);
+    await button(page, "Abgeben").click();
+  }
+  await review(60);
+  await submitAs(page, "Hase", "Leni");
   await expect(page.getByText("Deine Aufnahme ist abgegeben.")).toBeVisible();
+  await review(90);
+  await expect(page.getByRole("dialog", { name: "Bist du Leni?" })).toBeVisible();
+  await button(page, "Ja, abgeben").click();
+  await expect(button(page, "Vorlesen und aufnehmen")).toBeVisible();
+
+  const takes = await submitted(page);
+  expect(takes).toMatchObject([
+    { start: 60, name: "Leni", animal: "rabbit", audible: true },
+    { start: 90, name: "Leni", animal: "rabbit", audible: true },
+  ]);
+  for (const take of takes) {
+    expect(Math.abs(take.seconds - (take.end - take.start))).toBeLessThan(0.3);
+  }
 });
