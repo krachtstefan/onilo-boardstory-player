@@ -1,0 +1,281 @@
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { fakeMedia } from "../test/fake-media";
+import { fakeMicrophone } from "../test/fake-microphone";
+import type { AttemptEvent } from "./attempt";
+import { startTake } from "./take";
+
+let media: ReturnType<typeof fakeMedia>;
+let microphone: ReturnType<typeof fakeMicrophone>;
+let video: HTMLVideoElement;
+let events: AttemptEvent[];
+let levels: number[];
+let running: ReturnType<typeof startTake> | undefined;
+
+beforeEach(async () => {
+  vi.useFakeTimers();
+  media = fakeMedia();
+  microphone = fakeMicrophone();
+  events = [];
+  levels = [];
+  video = document.createElement("video");
+  video.src = "/story.mp4";
+  await vi.advanceTimersByTimeAsync(10);
+  video.currentTime = 10;
+  await vi.advanceTimersByTimeAsync(10);
+});
+
+afterEach(() => {
+  running?.release();
+  hide(false);
+  microphone.restore();
+  media.restore();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function hide(hidden: boolean) {
+  if (hidden) Object.defineProperty(document, "hidden", { configurable: true, value: true });
+  else Reflect.deleteProperty(document, "hidden");
+  document.dispatchEvent(new Event("visibilitychange"));
+}
+
+function start({ from = 10, speed = 1 }: { from?: number; speed?: 1 | 0.75 } = {}) {
+  running = startTake({
+    id: "a",
+    start: from,
+    speed,
+    video,
+    send: (event) => events.push(event),
+    onLevel: (level) => levels.push(level),
+  });
+  return running;
+}
+
+const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+const types = () => events.map(({ type }) => type);
+
+/** What came out of the take, if it has. */
+function result() {
+  const last = events.at(-1);
+  return last?.type === "finished" ? last.take : undefined;
+}
+
+test("a take is ready once the video plays and the recorder runs", async () => {
+  const answer = microphone.holdBack();
+  start({ speed: 0.75 });
+  await wait(1000);
+  expect(video.paused).toBe(true);
+  expect(events).toEqual([]);
+  answer();
+  await wait(10);
+  expect(video.paused).toBe(false);
+  expect(video.playbackRate).toBe(0.75);
+  expect(types()).toEqual(["ready"]);
+});
+
+test("a take that starts elsewhere waits for the video to get there", async () => {
+  start({ from: 0 });
+  await wait(10);
+  expect(video.currentTime).toBe(0);
+  expect(types()).toEqual(["ready"]);
+});
+
+test("stop keeps the passage, the sound and its levels, and closes the microphone", async () => {
+  const take = start({ speed: 0.75 });
+  await wait(10);
+  await wait(4000);
+  media.playTo(video, 13);
+  take.stop();
+  expect(video.paused).toBe(true);
+  await wait(10);
+  expect(types()).toEqual(["ready", "stop", "finished"]);
+  expect(result()).toMatchObject({
+    id: "a",
+    passage: { start: 10, end: 13, speed: 0.75 },
+    silent: false,
+  });
+  expect(result()?.audio.type).toBe("audio/webm;codecs=opus");
+  expect(result()?.levels).toHaveLength(60);
+  expect(Math.min(...(result()?.levels ?? [0]))).toBeGreaterThan(0.5);
+  expect(levels.length).toBeGreaterThanOrEqual(39);
+  expect(microphone.live()).toBe(0);
+});
+
+test("the end of the story ends the take", async () => {
+  start();
+  await wait(10);
+  media.playTo(video, 40);
+  await wait(10);
+  expect(types()).toEqual(["ready", "stop", "finished"]);
+  expect(result()?.passage.end).toBe(40);
+});
+
+test.each([
+  ["NotAllowedError", "blocked"],
+  ["SecurityError", "blocked"],
+  ["NotFoundError", "missing"],
+  ["OverconstrainedError", "missing"],
+  ["NotReadableError", "busy"],
+  ["AbortError", "busy"],
+  ["TypeError", "failed"],
+])("%s from the browser means %s", async (name, problem) => {
+  microphone.refusal = name;
+  start();
+  await wait(10);
+  expect(events).toEqual([{ type: "failed", problem }]);
+  expect(video.paused).toBe(true);
+});
+
+test("a page without access to microphones says that the take couldn't start", async () => {
+  microphone.restore();
+  start();
+  await wait(10);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+});
+
+test("a video that doesn't play closes the microphone again", async () => {
+  vi.spyOn(video, "play").mockRejectedValue(new DOMException("No", "NotAllowedError"));
+  start();
+  await wait(10);
+  expect(events).toEqual([{ type: "failed", problem: "failed" }]);
+  expect(microphone.live()).toBe(0);
+});
+
+test("a cancelled take closes a microphone that opens later", async () => {
+  const answer = microphone.holdBack();
+  start().release();
+  answer();
+  await wait(10);
+  expect(microphone.live()).toBe(0);
+  expect(video.paused).toBe(true);
+  expect(events).toEqual([]);
+});
+
+test("switching tabs before the take runs cancels it", async () => {
+  const answer = microphone.holdBack();
+  start();
+  hide(true);
+  expect(events).toEqual([{ type: "cancel" }]);
+  answer();
+});
+
+test("a microphone pulled out before the take runs is missing", async () => {
+  vi.spyOn(video, "play").mockReturnValue(new Promise(() => {}));
+  start();
+  await wait(10);
+  microphone.unplug();
+  expect(events).toEqual([{ type: "failed", problem: "missing" }]);
+});
+
+test("while the video loads, the sound waits too", async () => {
+  const take = start();
+  await wait(10);
+  await wait(2000);
+  media.playTo(video, 12);
+  video.dispatchEvent(new Event("waiting"));
+  const measured = levels.length;
+  await wait(4900);
+  expect(types()).toEqual(["ready"]);
+  expect(levels).toHaveLength(measured);
+  video.dispatchEvent(new Event("playing"));
+  await wait(3000);
+  media.playTo(video, 15);
+  take.stop();
+  await wait(10);
+  expect(await result()?.audio.text()).toMatch(/^voice for 50\d\d ms$/);
+});
+
+test("five seconds of loading end the take where the video stopped", async () => {
+  start();
+  await wait(10);
+  media.playTo(video, 12);
+  video.dispatchEvent(new Event("waiting"));
+  await wait(5000);
+  expect(events[1]).toEqual({ type: "interrupted", reason: "stalled" });
+  await wait(10);
+  expect(result()?.passage.end).toBe(12);
+});
+
+test("a video that breaks ends the take", async () => {
+  start();
+  await wait(10);
+  video.dispatchEvent(new Event("error"));
+  expect(events[1]).toEqual({ type: "interrupted", reason: "stalled" });
+});
+
+test("switching tabs, a pause by the browser and a lost microphone end the take", async () => {
+  const interruptions = [
+    ["hidden", () => hide(true)],
+    ["paused", () => video.pause()],
+    ["disconnected", () => microphone.unplug()],
+  ] as const;
+  for (const [reason, interrupt] of interruptions) {
+    hide(false);
+    events = [];
+    start();
+    // oxlint-disable-next-line no-await-in-loop
+    await wait(10);
+    interrupt();
+    // oxlint-disable-next-line no-await-in-loop
+    await wait(10);
+    expect(events[1]).toEqual({ type: "interrupted", reason });
+    expect(types()).toEqual(["ready", "interrupted", "finished"]);
+    expect(microphone.live()).toBe(0);
+  }
+});
+
+test("a recorder that stops by itself ends the take", async () => {
+  start();
+  await wait(10);
+  microphone.recorders[0]?.stop();
+  await wait(10);
+  expect(types()).toEqual(["ready", "interrupted", "finished"]);
+});
+
+test("a recorder that never finishes doesn't keep the child waiting", async () => {
+  const take = start();
+  await wait(10);
+  vi.spyOn(MediaRecorder.prototype, "stop").mockImplementation(() => {});
+  take.stop();
+  await wait(2900);
+  expect(types()).toEqual(["ready", "stop"]);
+  await wait(200);
+  expect(types()).toEqual(["ready", "stop", "finished"]);
+  expect(result()?.audio.size).toBe(0);
+  expect(microphone.live()).toBe(0);
+});
+
+test("a microphone without any signal is reported after five seconds, and again with sound", async () => {
+  microphone.peak = 0;
+  const take = start();
+  await wait(10);
+  await wait(4800);
+  expect(types()).toEqual(["ready"]);
+  await wait(300);
+  expect(events.slice(1)).toEqual([{ type: "hearing", heard: false }]);
+  microphone.peak = 0.001;
+  await wait(100);
+  expect(events.slice(2)).toEqual([{ type: "hearing", heard: true }]);
+  take.stop();
+  await wait(10);
+  expect(result()?.silent).toBe(false);
+});
+
+test("a take without any signal at all is silent", async () => {
+  microphone.peak = 0;
+  const take = start();
+  await wait(2010);
+  take.stop();
+  await wait(10);
+  expect(result()?.silent).toBe(true);
+});
+
+test("a take that is thrown away stops everything and says nothing more", async () => {
+  const take = start();
+  await wait(10);
+  take.release();
+  await wait(6000);
+  expect(types()).toEqual(["ready"]);
+  expect(video.paused).toBe(true);
+  expect(microphone.live()).toBe(0);
+});

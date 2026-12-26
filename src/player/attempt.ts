@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { type Passage, passageDuration } from "@/passage";
+import type { Passage } from "@/passage";
 import type { PlaybackSpeed } from "@/playback-speed";
 
 /** A finished recording that nobody has submitted yet. */
@@ -70,8 +70,8 @@ export type AttemptEvent =
   /** The student pressed stop, or the story is over. */
   | { type: "stop" }
   | { type: "interrupted"; reason: Interruption }
-  /** All audio has arrived. Null if there is none. */
-  | { type: "finished"; take: Take | null }
+  /** All audio has arrived. */
+  | { type: "finished"; take: Take }
   | { type: "discard" }
   | { type: "submit" }
   | { type: "saved" }
@@ -139,9 +139,10 @@ export function next(attempt: Attempt, event: AttemptEvent): Attempt {
     case "finalizing": {
       if (event.type !== "finished") return attempt;
       const { take } = event;
-      if (!take) return back(attempt, ["failed"]);
+      const { start, end, speed } = take.passage;
       const notices: Notice[] = attempt.reason ? [attempt.reason] : [];
-      if (passageDuration(take.passage) < SHORTEST_TAKE) return back(attempt, notices);
+      if ((end - start) / speed < SHORTEST_TAKE) return back(attempt, notices);
+      if (take.audio.size === 0) return back(attempt, ["failed"]);
       if (take.silent) notices.push("silent");
       return { phase: "reviewing", take, notices };
     }

@@ -110,6 +110,14 @@ test("a first take under one second is dropped, also when it was interrupted", (
   ).toMatchObject({ phase: "idle", notices: ["hidden"] });
 });
 
+test("a take that stops before the video has moved is too short, not broken", () => {
+  const empty = take("a", 60, 60, { audio: new Blob([]) });
+  expect(after(...ready, { type: "stop" }, { type: "finished", take: empty })).toMatchObject({
+    phase: "idle",
+    notices: [],
+  });
+});
+
 test("one second counts in recording time, not in story time", () => {
   const slow = { ...first, passage: { start: 60, end: 60.8, speed: 0.75 } } as const;
   expect(after(...ready, { type: "stop" }, { type: "finished", take: slow })).toMatchObject({
@@ -118,7 +126,8 @@ test("one second counts in recording time, not in story time", () => {
 });
 
 test("a take without any audio reports a failure", () => {
-  expect(after(...ready, { type: "stop" }, { type: "finished", take: null })).toMatchObject({
+  const empty = take("a", 60, 70, { audio: new Blob([]) });
+  expect(after(...ready, { type: "stop" }, { type: "finished", take: empty })).toMatchObject({
     phase: "idle",
     notices: ["failed"],
   });

@@ -19,8 +19,8 @@ function send(element: HTMLElement, ...types: string[]) {
 type File = { duration: number; width: number; playable: boolean };
 
 /**
- * jsdom can't decode media. This does it for every video on the page, with the events and in the
- * order a browser sends them. Call `restore` after the test.
+ * jsdom can't decode media. This does it for every video and audio element, with the events and in
+ * the order a browser sends them. Playback only moves on with `playTo`. Call `restore` after the test.
  */
 export function fakeMedia() {
   const file: File = { duration: 40, width: 1280, playable: true };
@@ -142,9 +142,11 @@ export function fakeMedia() {
       },
     },
   };
-  const prototype = HTMLVideoElement.prototype;
-  for (const [name, descriptor] of Object.entries(properties)) {
-    Object.defineProperty(prototype, name, { configurable: true, ...descriptor });
+  const prototypes = [HTMLVideoElement.prototype, HTMLAudioElement.prototype];
+  for (const prototype of prototypes) {
+    for (const [name, descriptor] of Object.entries(properties)) {
+      Object.defineProperty(prototype, name, { configurable: true, ...descriptor });
+    }
   }
 
   let drawn = Number.NaN;
@@ -158,6 +160,15 @@ export function fakeMedia() {
 
   return {
     file,
+    /** Plays on to this moment. At the end of the file, playback ends as it does in a browser. */
+    playTo(element: HTMLMediaElement, time: number) {
+      const playback = playbackOf(element);
+      playback.time = Math.min(time, file.duration);
+      send(element, "timeupdate");
+      if (playback.time < file.duration) return;
+      playback.paused = true;
+      send(element, "pause", "ended");
+    },
     /** Videos wait for the returned function before they show anything. */
     holdBack() {
       let release!: () => void;
@@ -170,7 +181,9 @@ export function fakeMedia() {
       };
     },
     restore() {
-      for (const name of Object.keys(properties)) Reflect.deleteProperty(prototype, name);
+      for (const prototype of prototypes) {
+        for (const name of Object.keys(properties)) Reflect.deleteProperty(prototype, name);
+      }
     },
   };
 }
