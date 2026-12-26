@@ -342,7 +342,12 @@ const states: PageCase[] = [
     name: "design system with the example menu open",
     path: "/design?screen=design-system",
     ready: async (page) => {
-      await page.getByRole("button", { name: "Menü öffnen" }).click();
+      const open = page.getByRole("button", { name: "Menü öffnen" });
+      // An open menu leaves a hole for its button in the layer over the page. To find open dialogs,
+      // axe looks at five fixed points near the corners and in the middle of the window. If the hole
+      // is at one of them, axe misses the menu and reports its focus guards.
+      await open.evaluate((button) => button.scrollIntoView({ block: "center" }));
+      await open.click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
