@@ -159,7 +159,7 @@ Reloading the page or closing the tab shows the browser's own warning. Without a
 
 ## Verification
 
-No real microphone has been used yet. These checks are still open in desktop Chrome and Safari:
+I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. These checks are still open in both browsers:
 
 - The browser's question, and the player's explanation before it
 - Whether voice and picture fit together at both speeds. Record 1:00 to 1:30 with “Langsamer” and go to 0:20 in the review. The story should be at 1:15
