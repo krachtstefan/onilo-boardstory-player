@@ -5,6 +5,77 @@ import { bufferStory, holdRequest, moveTo, openNewStory, video, videoReady } fro
 const timeline = (page: Page) => page.getByRole("slider", { name: "Zeitleiste" });
 const button = (page: Page, name: RegExp) => page.getByRole("button", { name });
 
+test("clicking the picture plays, pauses and resumes at the same spot", async ({ page }) => {
+  await page.goto("/player");
+  await videoReady(page);
+  const picture = video(page);
+  await moveTo(page, 33);
+  await picture.click();
+  await expect(picture).toHaveJSProperty("paused", false);
+  await expect(button(page, /^Pause$/)).toBeVisible();
+  await picture.click();
+  await expect(picture).toHaveJSProperty("paused", true);
+  const pausedAt = await picture.evaluate((v: HTMLVideoElement) => v.currentTime);
+  expect(pausedAt).toBeGreaterThanOrEqual(33);
+  await picture.click();
+  await expect
+    .poll(() => picture.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(pausedAt);
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(page.getByTitle("Woher kommt das Licht?")).toBeVisible();
+  await expect(picture).toHaveJSProperty("paused", false);
+});
+
+test("arrows follow Vor and Zurück on the page, buttons and timeline", async ({ page }) => {
+  await page.goto("/player");
+  await videoReady(page);
+  const picture = video(page);
+  await page.keyboard.press("ArrowRight");
+  await expect(picture).toHaveJSProperty("currentTime", 2.37);
+  await button(page, /^Abspielen$/).press("ArrowRight");
+  await expect(picture).toHaveJSProperty("currentTime", 3.3);
+  await page.keyboard.press("ArrowLeft");
+  await expect(picture).toHaveJSProperty("currentTime", 2.37);
+  await moveTo(page, 46);
+  const slider = timeline(page);
+  await slider.press("ArrowLeft");
+  await expect(picture).toHaveJSProperty("currentTime", 42.74);
+  await slider.press("ArrowLeft");
+  await expect(picture).toHaveJSProperty("currentTime", 41.87);
+  await slider.press("Shift+ArrowLeft");
+  await slider.press("ArrowRight");
+  await expect(picture).toHaveJSProperty("currentTime", 42.74);
+  await expect(page.getByRole("status")).toBeEmpty();
+  await expect(slider.locator("video")).toBeHidden();
+  await expect(slider).toBeFocused();
+  await expect(picture).toHaveJSProperty("paused", true);
+});
+
+test("Ctrl and Command arrows jump between chapters and stop at either end", async ({ page }) => {
+  await page.goto("/player");
+  await videoReady(page);
+  const slider = timeline(page);
+  const picture = video(page);
+  await slider.press("Control+ArrowRight");
+  await expect(picture).toHaveJSProperty("currentTime", 33);
+  await slider.press("Meta+ArrowRight");
+  await expect(picture).toHaveJSProperty("currentTime", 66.54);
+  await slider.press("Shift+ArrowLeft");
+  await expect(slider.getByText("Abschnitt 31")).toBeVisible();
+  await slider.press("Escape");
+  await moveTo(page, 95);
+  await button(page, /^Vor zu/).press("Meta+ArrowLeft");
+  await expect(picture).toHaveJSProperty("currentTime", 33);
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect(picture).toHaveJSProperty("currentTime", 0);
+  await slider.press("Meta+ArrowLeft");
+  await expect(picture).toHaveJSProperty("currentTime", 0);
+  await moveTo(page, 137.54);
+  await slider.press("Control+ArrowRight");
+  await expect(picture).toHaveJSProperty("currentTime", 137.54);
+  await expect(picture).toHaveJSProperty("paused", true);
+});
+
 test("at 200% zoom the picture and every key fit before and after entering fullscreen", async ({
   page,
 }) => {
@@ -291,6 +362,7 @@ test("speed, volume and mute follow the tab across reloads and story changes", a
   const volume = page.getByRole("slider", { name: "Lautstärke" });
   await volume.press("ArrowLeft");
   await expect(video(page)).toHaveJSProperty("volume", 0.95);
+  await expect(video(page)).toHaveJSProperty("currentTime", 33);
   await page.keyboard.press("Escape");
   await expect(more).toBeFocused();
   await button(page, /^Ton aus$/).click();
@@ -315,6 +387,12 @@ test("speed, volume and mute follow the tab across reloads and story changes", a
     "Diese Geschichte hat keine Abschnitte.",
   );
   await expect(timeline(page).locator("[data-slot=section-mark]")).toHaveCount(0);
+  await timeline(page).press("ArrowRight");
+  await expect
+    .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0);
+  await timeline(page).press("Home");
+  await expect(video(page)).toHaveJSProperty("currentTime", 0);
   await timeline(page).click();
   await expect
     .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))

@@ -45,7 +45,14 @@ function Player() {
           <StoryTimeline position={position} videoUrl={videoUrl} disabled={!ready} />
           <PlayerControls
             singleRow
-            start={<TransportKeys position={position} disabled={!ready} focusPlay={retries > 0} />}
+            start={
+              <TransportKeys
+                position={position}
+                disabled={!ready}
+                shortcuts={!settingsOpen}
+                focusPlay={retries > 0}
+              />
+            }
             main={
               <MainAction
                 action="record"

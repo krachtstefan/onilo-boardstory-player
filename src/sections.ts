@@ -11,14 +11,19 @@ const SEEK_ROUNDING = 0.000002;
 /** One snapshot for the heading, timeline and jump buttons. Untitled sections inherit the last title. */
 export function positionAt(sections: readonly Section[], time: number, duration: number) {
   let index = -1;
-  let first: Section | undefined;
-  let end = duration;
+  let chapter = -1;
+  let previousChapter = -1;
+  let nextChapter = -1;
   for (const [i, section] of sections.entries()) {
     if (section.start <= time + SEEK_ROUNDING) {
       index = i;
-      if (section.title) first = section;
+      if (section.title) {
+        // An untitled opening is still reachable from the first named chapter.
+        if (i > 0) previousChapter = Math.max(0, chapter);
+        chapter = i;
+      }
     } else if (section.title) {
-      end = section.start;
+      nextChapter = i;
       break;
     }
   }
@@ -28,13 +33,20 @@ export function positionAt(sections: readonly Section[], time: number, duration:
     return section ? { start: section.start, number: i + 1 } : null;
   }
   const current = sections[index];
+  const first = sections[chapter];
   const repeat = current && time >= current.start + REPEAT_AFTER;
   return {
     time,
     duration,
     sections,
     index,
-    chapter: { title: first?.title, start: first?.start ?? 0, end },
+    chapter: {
+      title: first?.title,
+      start: first?.start ?? 0,
+      end: sections[nextChapter]?.start ?? duration,
+    },
+    previousChapter: destination(previousChapter),
+    nextChapter: destination(nextChapter),
     previous: current && time > 0 ? destination(repeat ? index : Math.max(0, index - 1)) : null,
     next: destination(index + 1),
   };

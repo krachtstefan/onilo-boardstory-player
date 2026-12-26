@@ -5,6 +5,7 @@ import { type Section, type StoryPosition, positionAt, sectionNear } from "@/sec
 import {
   TimeSlider,
   type TimeSliderInstance,
+  useMediaPlayer,
   useMediaRemote,
   useSliderStore,
 } from "@vidstack/react";
@@ -17,6 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { exactTime } from "./exact-time";
 import { homeAndEnd } from "./slider-keys";
 import { TimelineGrip, TimelineRow } from "./timeline";
 import { useValueText } from "./use-value-text";
@@ -85,6 +87,7 @@ export function StoryTimeline({
   disabled?: boolean;
 }) {
   const { time, duration, sections } = position;
+  const player = useMediaPlayer();
   const remote = useMediaRemote();
   const slider = useValueText<TimeSliderInstance>(spokenPosition(position));
   /** Where the button went down, as long as it can still become a click. */
@@ -113,7 +116,10 @@ export function StoryTimeline({
     const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (event.shiftKey && direction) {
       previewKey.current = event.key;
-      const from = keyboardIndex ?? position.index;
+      // A quick preview after a jump can beat Vidstack's position update.
+      const from =
+        keyboardIndex ??
+        (player ? positionAt(sections, exactTime(player), duration).index : position.index);
       const index = Math.max(0, Math.min(sections.length - 1, from + direction));
       const section = sections[index];
       if (section) {
@@ -124,7 +130,9 @@ export function StoryTimeline({
       remote.seek(selected.start);
       setPreview("hidden");
     } else {
-      if (direction || event.key === "Home" || event.key === "End") setPreview("pointer");
+      // Leave the whole reading screen visible after a jump.
+      if (direction) setPreview("hidden");
+      else if (event.key === "Home" || event.key === "End") setPreview("pointer");
       return;
     }
     event.preventDefault();

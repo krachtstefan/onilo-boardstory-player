@@ -58,6 +58,22 @@ describe("Vor", () => {
 });
 
 describe("chapter boundaries", () => {
+  test("chapter jumps skip untitled sections, even from the middle of a chapter", () => {
+    expect(at(5).previousChapter).toBeNull();
+    expect(at(5).nextChapter?.start).toBe(10);
+    expect(at(25).previousChapter?.start).toBe(0);
+    expect(at(25).nextChapter?.start).toBe(30);
+    expect(at(30).previousChapter?.start).toBe(10);
+    expect(at(35).previousChapter?.start).toBe(10);
+    expect(at(35).nextChapter).toBeNull();
+  });
+
+  test("untitled stories have no chapter jumps", () => {
+    const position = positionAt([{ start: 0 }, { start: 5 }], 6, 12);
+    expect(position.previousChapter).toBeNull();
+    expect(position.nextChapter).toBeNull();
+  });
+
   test("keeps a title through untitled sections and restores it when seeking back", () => {
     expect(at(25).chapter).toEqual({ title: "Bald geht es los", start: 10, end: 30 });
     expect(at(35).chapter).toEqual({ title: "Die neue Klasse", start: 30, end: 40 });

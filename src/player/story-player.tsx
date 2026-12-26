@@ -6,6 +6,7 @@ import {
   type MediaSeekedEvent,
   isVideoProvider,
   useMediaPlayer,
+  useMediaRemote,
 } from "@vidstack/react";
 import { cn } from "cn";
 import { type ReactNode, useCallback } from "react";
@@ -103,15 +104,19 @@ export function StoryPlayer({
 /** The whole picture, never cropped. In fullscreen it takes the space the controls leave. */
 export function StoryVideo({
   className,
+  toggleOnClick = false,
   children,
 }: {
   className?: string;
+  toggleOnClick?: boolean;
   /** Lies over the picture. */
   children?: ReactNode;
 }) {
   const player = useMediaPlayer();
+  const remote = useMediaRemote();
   return (
     <MediaProvider
+      onClick={toggleOnClick ? () => remote.togglePaused() : undefined}
       // Vidstack loads the video through a <source> element but only listens to the <video>. If the
       // file can't be loaded, the browser tells the <source> alone, with an event that doesn't bubble.
       onErrorCapture={({ target }) => {
@@ -120,6 +125,7 @@ export function StoryVideo({
       }}
       className={cn(
         "relative aspect-video h-auto w-full overflow-hidden rounded-none bg-accent-strong group-data-fullscreen/player:aspect-auto group-data-fullscreen/player:min-h-0 group-data-fullscreen/player:flex-1 [&_video]:size-full [&_video]:object-contain",
+        toggleOnClick && "cursor-pointer",
         className,
       )}
     >

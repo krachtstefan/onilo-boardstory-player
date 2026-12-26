@@ -27,6 +27,15 @@ const sizes = [
 const states: PageCase[] = [
   ...pages,
   {
+    name: "player playing after a click on the picture",
+    path: "/player",
+    ready: async (page) => {
+      await videoReady(page);
+      await page.locator("video").first().click();
+      await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+    },
+  },
+  {
     name: "fullscreen player",
     path: "/player",
     ready: async (page) => {

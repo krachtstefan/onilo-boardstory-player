@@ -122,7 +122,10 @@ function StoryContent({
         )}
       </div>
       {/* WebKit otherwise sizes the video before flex shrinks its frame, clipping the picture. */}
-      <StoryVideo className="min-h-0 rounded-xl [&_video]:absolute [&_video]:inset-0">
+      <StoryVideo
+        toggleOnClick={!!onRetry && status === "ready"}
+        className="min-h-0 rounded-xl [&_video]:absolute [&_video]:inset-0"
+      >
         {onRetry && <PlayerMessage status={status} onRetry={onRetry} />}
       </StoryVideo>
       <div
