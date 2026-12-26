@@ -291,6 +291,22 @@ const states: PageCase[] = [
     },
   },
   {
+    name: "design system with the question for the microphone",
+    path: "/design?screen=design-system",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Frage zeigen" }).click();
+      await expect(page.getByRole("dialog", { name: "Darf Onilo dich hören?" })).toBeVisible();
+    },
+  },
+  {
+    name: "design system with a submission that couldn't be saved",
+    path: "/design?screen=design-system",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Fehler beim Speichern" }).click();
+      await expect(page.getByRole("dialog", { name: "Bist du Leni?" })).toBeVisible();
+    },
+  },
+  {
     name: "design system with the example menu open",
     path: "/design?screen=design-system",
     ready: async (page) => {

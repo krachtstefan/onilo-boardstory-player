@@ -36,10 +36,10 @@ type File = { duration: number; width: number; playable: boolean };
 
 /**
  * jsdom can't decode media. This does it for every video and audio element, with the events and in
- * the order a browser sends them. The clock of a playing video moves by a hair whenever someone
- * looks at it, and further only with `playTo`. Call `restore` after the test.
+ * the order a browser sends them. Playback only moves on with `playTo`. With `ticks`, the clock of a
+ * playing video also moves by a hair whenever someone looks at it. Call `restore` after the test.
  */
-export function fakeMedia() {
+export function fakeMedia({ ticks = false } = {}) {
   const file: File = { duration: 40, width: 1280, playable: true };
   /** While set, videos stay in the state before their first frame. */
   let hold: Promise<void> | undefined;
@@ -64,7 +64,7 @@ export function fakeMedia() {
       get() {
         const playback = playbackOf(this);
         if (playback.paused) return playback.time;
-        if (!playback.stuck) playback.ticks += 1e-9;
+        if (ticks && !playback.stuck) playback.ticks += 1e-9;
         return playback.time + playback.ticks;
       },
       set(time: number) {

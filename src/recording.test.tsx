@@ -17,7 +17,7 @@ beforeEach(async () => {
   stubLayout({ visible: true });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, addListener() {} }));
   objectUrls.stub();
-  media = fakeMedia();
+  media = fakeMedia({ ticks: true });
   media.file.duration = 178.5;
   microphone = fakeMicrophone();
 });

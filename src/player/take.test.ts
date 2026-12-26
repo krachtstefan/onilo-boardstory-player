@@ -13,7 +13,7 @@ let running: ReturnType<typeof startTake> | undefined;
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  media = fakeMedia();
+  media = fakeMedia({ ticks: true });
   microphone = fakeMicrophone();
   events = [];
   levels = [];

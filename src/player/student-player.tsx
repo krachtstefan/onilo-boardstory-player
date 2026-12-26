@@ -23,7 +23,7 @@ import { RecordingStatus } from "./recording-status";
 import { RecordingTimeline } from "./recording-timeline";
 import { ReviewKeys } from "./review-keys";
 import { StoryProgress } from "./story-timeline";
-import { type Student, rememberStudent } from "./student-memory";
+import { type Student, lastStudent, rememberStudent } from "./student-memory";
 import { SubmitDialog } from "./submit-dialog";
 import { type Leaving, useLeaving } from "./use-leaving";
 import { useListeningSettings } from "./use-listening-settings";
@@ -139,6 +139,7 @@ function StudentConsole({
   const mainAction = useRef<HTMLButtonElement>(null);
   const submitKey = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<"delete" | "submit" | null>(null);
+  const [known, setKnown] = useState<Student | null>(null);
   const [toast] = useState(createToastManager);
   const take = attempt.phase === "reviewing" || attempt.phase === "saving" ? attempt.take : null;
   usePassageBounds(take?.passage ?? null);
@@ -251,6 +252,7 @@ function StudentConsole({
           }}
           onSubmit={() => {
             remote.pause();
+            setKnown(lastStudent());
             setDialog("submit");
           }}
           submitKey={submitKey}
@@ -323,6 +325,7 @@ function StudentConsole({
       />
       <SubmitDialog
         {...dialogs}
+        known={known}
         open={dialog === "submit" && take !== null && !leaving.asks}
         onClose={() => {
           setDialog(null);

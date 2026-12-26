@@ -8,11 +8,13 @@ import { RaisedButton } from "@/components/ui/raised-button";
 import { t } from "@/i18n";
 import { SendHorizontalIcon, XIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { type Student, lastStudent } from "./student-memory";
+import type { Student } from "./student-memory";
 
 const LONGEST_NAME = 40;
 
 type SubmitDialogProps = {
+  /** Whoever submitted last in this tab. */
+  known: Student | null;
   /** While true, nothing can be pressed twice and the dialog stays open. */
   saving: boolean;
   /** Whether the last try to save failed. */
@@ -49,8 +51,7 @@ export function SubmitDialog({
 }
 
 function Question(props: SubmitDialogProps) {
-  // Saving remembers the student, which must not change the dialog while it closes.
-  const [known, setKnown] = useState(lastStudent);
+  const [known, setKnown] = useState(props.known);
   const [switched, setSwitched] = useState(false);
   if (known) {
     return (
@@ -73,7 +74,7 @@ function KnownStudent({
   saving,
   failed,
   onSubmit,
-}: SubmitDialogProps & {
+}: Omit<SubmitDialogProps, "known"> & {
   student: Student;
   onSomeoneElse: () => void;
 }) {
@@ -113,7 +114,7 @@ function StudentForm({
   saving,
   failed,
   onSubmit,
-}: SubmitDialogProps & {
+}: Omit<SubmitDialogProps, "known"> & {
   /** After "Nein, jemand anderes", the button with the focus is gone. */
   takesFocus: boolean;
 }) {
