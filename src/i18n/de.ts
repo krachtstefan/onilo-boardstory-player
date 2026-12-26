@@ -177,7 +177,7 @@ export const de = {
     deleteName: "Boardstory löschen",
     deleteQuestion: "Boardstory löschen?",
     deleteWarning:
-      "„{{title}}“ wird mit Video und Abschnitten aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
+      "„{{title}}“ wird mit allen Abschnitten gelöscht. Das lässt sich nicht rückgängig machen. Abgegebene Aufnahmen bleiben erhalten.",
     reset: "Zurücksetzen",
     resetName: "Beispiel zurücksetzen",
     resetQuestion: "Beispiel zurücksetzen?",

@@ -138,6 +138,11 @@ describe("stories", () => {
     await pickStory("Der Drache");
     fireEvent.click(await screen.findByRole("button", { name: "Boardstory löschen" }));
     const dialog = within(await screen.findByRole("dialog", { name: "Boardstory löschen?" }));
+    expect(
+      dialog.getByText(
+        "„Der Drache“ wird mit allen Abschnitten gelöscht. Das lässt sich nicht rückgängig machen. Abgegebene Aufnahmen bleiben erhalten.",
+      ),
+    ).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Abbrechen" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect((await savedLibrary()).stories).toHaveLength(2);
