@@ -9,9 +9,17 @@ export function DialogClose(props: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-export function DialogContent({ className, ...props }: DialogPrimitive.Popup.Props) {
+export function DialogContent({
+  className,
+  container,
+  ...props
+}: DialogPrimitive.Popup.Props & {
+  /** An element inside the player, or the dialog would be invisible in fullscreen. */
+  container?: DialogPrimitive.Portal.Props["container"];
+}) {
   return (
-    <DialogPrimitive.Portal data-slot="dialog-portal">
+    // Inside a flex container the portal would otherwise add a gap.
+    <DialogPrimitive.Portal container={container} data-slot="dialog-portal" className="contents">
       <DialogPrimitive.Backdrop
         data-slot="dialog-overlay"
         className="fixed inset-0 z-50 bg-scrim transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"

@@ -256,8 +256,8 @@ test("a full disk keeps the active story", async ({ page }) => {
 });
 
 test("a first visit to the player skips the packages for the editor", async ({ page }) => {
-  // Names that survive minification: Zod, TanStack Form, Base UI's Toast and its Combobox.
-  const packages = ["ZodError", "canSubmitWhenInvalid", "--toast-index", "inputInsidePopup"];
+  // Names that survive minification: Zod, TanStack Form and Base UI's Combobox.
+  const packages = ["ZodError", "canSubmitWhenInvalid", "inputInsidePopup"];
   const scripts: Promise<string>[] = [];
   page.on("response", (response) => {
     // The second page already has some scripts, and the answer to those (304) has no body.

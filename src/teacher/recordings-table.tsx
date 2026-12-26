@@ -8,7 +8,7 @@ import { ArrowDownIcon, SearchIcon } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { AssessmentBadge } from "./assessment-badge";
 import { LabelledField } from "./labelled-field";
-import { StudentAvatar } from "./student-avatar";
+import { StudentAvatar } from "@/components/student-avatar";
 import {
   type Submission,
   type SubmissionFilters,

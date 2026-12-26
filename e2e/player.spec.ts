@@ -450,9 +450,7 @@ test("speed, volume and mute follow the tab across reloads and story changes", a
     .toBeGreaterThan(2);
 });
 
-test("the player opens paused on the first frame and jumps to Ach! without recording", async ({
-  page,
-}) => {
+test("the player opens paused on the first frame and jumps to Ach!", async ({ page }) => {
   await page.goto("/player");
   await videoReady(page);
   await expect(page.getByText("Der Mond hat genug")).toBeVisible();
@@ -463,82 +461,10 @@ test("the player opens paused on the first frame and jumps to Ach! without recor
   await button(page, /^Vor zu Abschnitt 2$/).click();
   await expect(video(page)).toHaveJSProperty("currentTime", 2.37);
   await expect(timeline(page)).toHaveAttribute("aria-valuetext", /^Abschnitt 2 von 80/);
-  await button(page, /^Vorlesen und aufnehmen$/).click();
-  await expect(video(page)).toHaveJSProperty("paused", true);
-  await expect(button(page, /^Abspielen$/)).toBeVisible();
   await button(page, /^Zurück/).click();
   await expect(video(page)).toHaveJSProperty("currentTime", 0);
   await page.getByRole("link", { name: "Startseite" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hör zu und lies selbst vor!");
-});
-
-test("the design console keeps the video and keyboard focus through a simulated recording", async ({
-  page,
-}) => {
-  await page.goto("/design?screen=listening");
-  await videoReady(page);
-  const picture = await video(page).elementHandle();
-  await button(page, /^Vorlesen und aufnehmen$/).press("Enter");
-  const stop = button(page, /^Aufnahme stoppen$/);
-  await expect(stop).toBeFocused();
-  await expect
-    .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(0.1);
-  await stop.press("Enter");
-  await expect(button(page, /^Aufnahme anhören$/)).toBeFocused();
-  expect(await picture?.evaluate((element) => element === document.querySelector("video"))).toBe(
-    true,
-  );
-});
-
-test("the picture and every key keep their place through recording and review at 200% zoom", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 640, height: 400 });
-  await page.goto("/design?screen=listening");
-  await videoReady(page);
-  const before = await video(page).boundingBox();
-  const controls = page.getByRole("region", { name: "Steuerung" });
-  const fits = async () => {
-    expect(await video(page).boundingBox()).toEqual(before);
-    for (const key of await controls.getByRole("button").all()) {
-      await expect(key).toBeInViewport({ ratio: 1 });
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(640);
-  };
-  await fits();
-  await button(page, /^Vorlesen und aufnehmen$/).press("Enter");
-  await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
-  await fits();
-  // A click on the picture only plays and pauses while listening.
-  await video(page).click();
-  await expect(video(page)).toHaveJSProperty("paused", false);
-  await expect
-    .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(0.1);
-  await button(page, /^Aufnahme stoppen$/).press("Enter");
-  await expect(button(page, /^Aufnahme anhören$/)).toBeFocused();
-  await fits();
-});
-
-test("a retry in the design console moves the focus once, not again after a recording", async ({
-  page,
-}) => {
-  await page.route(exampleStory.videoUrl, (route) => route.abort());
-  await page.goto("/design?screen=listening");
-  await expect(page.getByRole("alert")).toHaveText("Die Geschichte konnte nicht geladen werden.");
-  await page.unroute(exampleStory.videoUrl);
-  await button(page, /^Nochmal versuchen$/).press("Enter");
-  await videoReady(page);
-  await expect(button(page, /^Abspielen$/)).toBeFocused();
-  const record = button(page, /^Vorlesen und aufnehmen$/);
-  await record.press("Enter");
-  await expect
-    .poll(() => video(page).evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(0.1);
-  await button(page, /^Aufnahme stoppen$/).press("Enter");
-  await button(page, /^Löschen$/).press("Enter");
-  await expect(record).toBeFocused();
 });
 
 test("an arrow held through a released Shift stays with the preview", async ({ page }) => {

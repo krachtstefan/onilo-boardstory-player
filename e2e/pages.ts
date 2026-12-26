@@ -36,7 +36,7 @@ export function holdRequest() {
 }
 
 /** Give Chrome the opening frames, then hold the next range until the test restores the connection. */
-export async function bufferStory(page: Page) {
+export async function limitStory(page: Page) {
   const { release, released } = holdRequest();
   const path = exampleStory.videoUrl;
   await page.route(path, async (route) => {
@@ -52,6 +52,12 @@ export async function bufferStory(page: Page) {
       await route.continue();
     }
   });
+  return release;
+}
+
+/** Opens the player and waits for a part of the story that doesn't arrive. */
+export async function bufferStory(page: Page) {
+  const release = await limitStory(page);
   await page.goto("/player", { waitUntil: "domcontentloaded" });
   await videoReady(page);
   await page.getByRole("button", { name: "Abspielen" }).click();

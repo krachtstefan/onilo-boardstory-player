@@ -1,72 +1,20 @@
-import { renderHook, waitFor } from "@testing-library/react";
-import { expect, test, vi } from "vite-plus/test";
-import type { Attempt } from "./attempt";
-import { takeStart, useRecording } from "./use-recording";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, expect, test } from "vite-plus/test";
+import { useRecording } from "./use-recording";
 
-const retry = {
-  phase: "recording",
-  start: 190,
-  speed: 0.75,
-  fallback: { phase: "review", passage: { start: 190, end: 220, speed: 0.75 } },
-} as const;
+afterEach(cleanup);
 
-function setup(play = async () => {}) {
-  const player = Object.assign(new EventTarget(), {
-    currentTime: 212,
-    muted: false,
-    volume: 0.8,
-    play,
-    pause: async () => {},
-  });
-  const change = vi.fn<(next: Attempt) => void>();
-  const note = vi.fn<(message: string) => void>();
-  const hook = renderHook(() => useRecording(player, retry, change, note));
-  return { player, change, note, ...hook };
-}
-
-test.each(["stop", "ended"])("%s closes the take and restores both sound settings", (reason) => {
-  const { player, change, result, unmount } = setup();
-  expect(player.currentTime).toBe(190);
-  expect(player.muted).toBe(true);
-  player.dispatchEvent(new Event("seeked"));
-  player.volume = 0.1;
-  player.currentTime = 205;
-  if (reason === "ended") player.dispatchEvent(new Event("ended"));
-  else result.current();
-  expect(change).toHaveBeenCalledWith({
-    phase: "review",
-    passage: { start: 190, end: 205, speed: 0.75 },
-  });
-  unmount();
-  expect(player.volume).toBe(0.8);
-  expect(player.muted).toBe(false);
-  player.dispatchEvent(new Event("ended"));
-  expect(change).toHaveBeenCalledTimes(1);
+test("starting without a video reports a failed take", () => {
+  const { result } = renderHook(() => useRecording(null));
+  act(() => result.current.start(1));
+  expect(result.current.attempt).toMatchObject({ phase: "idle", notices: ["failed"] });
 });
 
-test("a failed retry returns to the previous passage", async () => {
-  const { change, note, unmount } = setup(async () => {
-    throw new Error("Playback failed");
+test("losing the video while asking for permission ends the wait", () => {
+  const { result } = renderHook(() => useRecording(null));
+  act(() => {
+    result.current.send({ type: "start", id: "a", from: 60, start: 60, speed: 1 });
+    result.current.send({ type: "allowed" });
   });
-  await waitFor(() => expect(change).toHaveBeenCalledWith(retry.fallback));
-  expect(note).toHaveBeenCalledExactlyOnceWith(
-    "Die Aufnahme konnte nicht starten. Versuche es noch einmal.",
-  );
-  unmount();
-});
-
-test("stopping before the video has jumped back returns to the previous passage", () => {
-  const { player, change, result, unmount } = setup();
-  // Vidstack reports the old position until the seek lands.
-  player.currentTime = 212;
-  result.current();
-  expect(change).toHaveBeenCalledExactlyOnceWith(retry.fallback);
-  unmount();
-});
-
-test("a take at the end of the story starts from the beginning", () => {
-  expect(takeStart(337.28, 337.28)).toBe(0);
-  expect(takeStart(336.5, 337.28)).toBe(0);
-  expect(takeStart(330, 337.28)).toBe(330);
-  expect(takeStart(0, 0)).toBe(0);
+  expect(result.current.attempt).toEqual({ phase: "idle", returnTo: 60, notices: ["failed"] });
 });

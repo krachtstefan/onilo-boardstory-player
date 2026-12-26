@@ -1,29 +1,82 @@
 import { t } from "@/i18n";
-import { VolumeSlider as MediaVolumeSlider, useMediaRemote } from "@vidstack/react";
+import {
+  VolumeSlider as MediaVolumeSlider,
+  Slider,
+  type SliderInstance,
+  useMediaRemote,
+} from "@vidstack/react";
 import { cn } from "cn";
+import { useContext } from "react";
 import { homeAndEnd } from "./slider-keys";
+import { useValueText } from "./use-value-text";
+import { type VoiceSound, VoiceSoundContext } from "./voice-sound";
 
-export function VolumeSlider({
-  compact = false,
-  className,
-}: {
-  compact?: boolean;
-  className?: string;
-}) {
+type Look = { compact?: boolean; className?: string };
+
+/** The volume of the video, or of the recorded voice while one plays alongside it. */
+export function VolumeSlider(look: Look) {
+  const voice = useContext(VoiceSoundContext);
+  return voice ? <VoiceVolume voice={voice} {...look} /> : <StoryVolume {...look} />;
+}
+
+const root = ({ compact, className }: Look) =>
+  cn(
+    "relative cursor-pointer touch-none",
+    compact ? "h-6 rounded-sm" : "h-12 rounded-xl",
+    className,
+  );
+
+function StoryVolume(look: Look) {
   const remote = useMediaRemote();
   return (
     <MediaVolumeSlider.Root
       aria-label={t("player.volume")}
+      // While muted, the slider shows zero. Vidstack ignores a move back to the volume it still has.
+      onValueChange={(value, { trigger }) => {
+        if (trigger && value > 0) remote.unmute();
+      }}
       onKeyDown={homeAndEnd(
         () => remote.changeVolume(0),
-        () => remote.changeVolume(1),
+        () => {
+          remote.changeVolume(1);
+          remote.unmute();
+        },
       )}
-      className={cn(
-        "relative cursor-pointer touch-none",
-        compact ? "h-6 rounded-sm" : "h-12 rounded-xl",
-        className,
-      )}
+      className={root(look)}
     >
+      <Track {...look} />
+    </MediaVolumeSlider.Root>
+  );
+}
+
+function VoiceVolume({ voice, ...look }: Look & { voice: VoiceSound }) {
+  const percent = voice.muted ? 0 : Math.round(voice.volume * 100);
+  const slider = useValueText<SliderInstance>(`${percent}%`);
+  const change = (value: number) => voice.change({ volume: value / 100, muted: false });
+  return (
+    <Slider.Root
+      ref={slider}
+      aria-label={t("player.volume")}
+      min={0}
+      max={100}
+      step={1}
+      keyStep={5}
+      value={percent}
+      onValueChange={change}
+      onKeyDown={homeAndEnd(
+        () => change(0),
+        () => change(100),
+      )}
+      className={root(look)}
+    >
+      <Track {...look} />
+    </Slider.Root>
+  );
+}
+
+function Track({ compact }: Look) {
+  return (
+    <>
       <span
         className={cn(
           "absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full",
@@ -41,6 +94,6 @@ export function VolumeSlider({
             : "left-[clamp(16px,var(--slider-fill),calc(100%-16px))] size-8 border-4",
         )}
       />
-    </MediaVolumeSlider.Root>
+    </>
   );
 }

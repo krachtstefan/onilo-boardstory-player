@@ -1,7 +1,7 @@
 import { raised } from "@/components/ui/raised";
 import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
-import { PauseIcon, PlayIcon } from "lucide-react";
+import { LoaderCircleIcon, PauseIcon, PlayIcon, XIcon } from "lucide-react";
 import type { Ref } from "react";
 import { FilledMicIcon } from "./icons";
 
@@ -9,6 +9,20 @@ const actions = {
   record: {
     tone: "record",
     icon: <FilledMicIcon className="size-10.5" />,
+  },
+  cancel: {
+    tone: "default",
+    icon: <XIcon strokeWidth={3} className="size-10" />,
+  },
+  /** Also cancels, but nothing has gone wrong: the take is about to start. */
+  wait: {
+    tone: "default",
+    icon: (
+      <LoaderCircleIcon
+        strokeWidth={3}
+        className="size-10 animate-spin motion-reduce:animate-none"
+      />
+    ),
   },
   stop: {
     tone: "stop",
@@ -37,12 +51,15 @@ export function MainAction({
   label,
   onClick,
   disabled,
+  count = null,
   ref,
 }: {
   action: keyof typeof actions;
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  /** A number instead of the icon, for the countdown. */
+  count?: number | null;
   ref?: Ref<HTMLButtonElement>;
 }) {
   const { tone, icon } = actions[action];
@@ -62,7 +79,13 @@ export function MainAction({
           "@max-[745px]/console:size-14 @max-[745px]/console:[&_svg]:size-8",
         )}
       >
-        {icon}
+        {count === null ? (
+          icon
+        ) : (
+          <span className="text-5xl font-black tabular-nums @max-[745px]/console:text-3xl">
+            {count}
+          </span>
+        )}
       </span>
       {label}
     </Button>

@@ -2,12 +2,14 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
 import { databaseName, loseVideos } from "../src/test/lose-videos";
+import { provideMicrophone } from "./microphone";
 import {
   type PageCase,
   animationsDone,
   bufferStory,
   heading,
   holdUploads,
+  moveTo,
   openNewStory,
   openStoryList,
   pages,
@@ -108,6 +110,174 @@ const states: PageCase[] = [
     },
   },
   {
+    name: "player explaining the browser's question for the microphone",
+    path: "/",
+    ready: async (page) => {
+      await startTake(page, { permission: "prompt" });
+      await expect(page.getByRole("dialog", { name: "Darf Onilo dich hören?" })).toBeVisible();
+    },
+  },
+  ...[
+    { refusal: "NotAllowedError", title: "Das Mikrofon ist gesperrt." },
+    { refusal: "NotFoundError", title: "Ich finde kein Mikrofon." },
+    { refusal: "NotReadableError", title: "Das Mikrofon geht gerade nicht." },
+    { refusal: "UnknownError", title: "Die Aufnahme hat nicht geklappt." },
+  ].map(({ refusal, title }): PageCase => ({
+    name: `player saying “${title}”`,
+    path: "/",
+    ready: async (page) => {
+      await startTake(page, { refusal });
+      await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+    },
+  })),
+  {
+    name: "player waiting for the microphone",
+    path: "/",
+    ready: async (page) => {
+      await startTake(page, { waits: true });
+      await expect(page.getByRole("button", { name: "Abbrechen" })).toBeVisible();
+    },
+  },
+  {
+    name: "player counting down",
+    path: "/",
+    ready: async (page) => {
+      // Stays at 3 while axe looks.
+      await page.addInitScript(() => {
+        const run = window.setInterval.bind(window);
+        Object.assign(window, {
+          setInterval: (handler: () => void, ms?: number) => (ms === 1000 ? 0 : run(handler, ms)),
+        });
+      });
+      await startTake(page);
+      await expect(page.getByRole("button", { name: "Abbrechen" })).toContainText("3");
+    },
+  },
+  { name: "player recording", path: "/", ready: (page) => record(page) },
+  {
+    name: "player recording with the hint about headphones",
+    path: "/",
+    ready: async (page) => {
+      await record(page);
+      await page.getByRole("button", { name: "Ton aus" }).click();
+      await expect(page.getByText("Mit Kopfhörern hört man nur deine Stimme.")).toBeVisible();
+    },
+  },
+  {
+    name: "player recording with “Mehr” open",
+    path: "/",
+    ready: async (page) => {
+      await record(page);
+      await page.getByRole("button", { name: /^Mehr/ }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+    },
+  },
+  {
+    name: "player recording from a silent microphone",
+    path: "/",
+    ready: async (page) => {
+      await record(page, { volume: 0 });
+      const status = page.getByRole("region", { name: "Steuerung" });
+      await expect(status.getByText("Ich höre dich nicht").first()).toBeVisible({ timeout: 8000 });
+    },
+  },
+  { name: "player reviewing a take", path: "/", ready: (page) => review(page) },
+  {
+    name: "player reviewing a take with “Mehr” open",
+    path: "/",
+    ready: async (page) => {
+      await review(page);
+      await page.getByRole("button", { name: /^Mehr/ }).click();
+      await expect(page.getByRole("slider", { name: "Lautstärke" })).toBeVisible();
+    },
+  },
+  {
+    name: "player reviewing a take that was interrupted",
+    path: "/",
+    ready: async (page) => {
+      await record(page);
+      await page.evaluate(() => window.testMicrophone.unplug());
+      await expect(page.getByRole("dialog")).toContainText("nicht mehr verbunden");
+    },
+  },
+  {
+    name: "player reviewing a silent take",
+    path: "/",
+    ready: async (page) => {
+      await review(page, { volume: 0 });
+      await expect(page.getByRole("dialog")).toContainText("Wir konnten dich nicht hören.");
+    },
+  },
+  {
+    name: "player asking before it deletes a take",
+    path: "/",
+    ready: async (page) => {
+      await review(page);
+      await page.getByRole("button", { name: "Löschen" }).click();
+      await expect(page.getByRole("dialog", { name: "Aufnahme löschen?" })).toBeVisible();
+    },
+  },
+  {
+    name: "player asking before a take is lost",
+    path: "/",
+    ready: async (page) => {
+      await review(page);
+      await page.getByRole("link", { name: "Startseite" }).click();
+      await expect(page.getByRole("button", { name: "Hier bleiben" })).toBeVisible();
+    },
+  },
+  {
+    name: "submitting a take",
+    path: "/",
+    ready: async (page) => {
+      await openSubmitDialog(page);
+    },
+  },
+  {
+    name: "submitting a take without animal and name",
+    path: "/",
+    ready: async (page) => {
+      const dialog = await openSubmitDialog(page);
+      await dialog.getByRole("button", { name: "Abgeben" }).click();
+      await expect(dialog.getByText("Schreibe hier deinen Namen.")).toBeVisible();
+    },
+  },
+  {
+    name: "submitting a take that couldn't be saved",
+    path: "/",
+    ready: async (page) => {
+      await page.addInitScript(() => {
+        IDBObjectStore.prototype.put = () => {
+          throw new DOMException("Disk full", "QuotaExceededError");
+        };
+      });
+      await submitAsLeni(page);
+      await expect(page.getByText(/^Das Abgeben hat nicht geklappt/)).toBeInViewport({ ratio: 1 });
+    },
+  },
+  {
+    name: "player after a submission",
+    path: "/",
+    ready: async (page) => {
+      // The size before this one has left its student.
+      await page.evaluate(() => sessionStorage.clear());
+      await submitAsLeni(page);
+      await expect(page.getByText("Deine Aufnahme ist abgegeben.")).toBeVisible();
+    },
+  },
+  {
+    name: "submitting a second take as the same child",
+    path: "/",
+    ready: async (page) => {
+      await page.addInitScript(() => {
+        sessionStorage.setItem("onilo.student", JSON.stringify({ animal: "rabbit", name: "Leni" }));
+      });
+      await review(page);
+      await page.getByRole("button", { name: "Abgeben" }).click();
+      await expect(page.getByRole("dialog", { name: "Bist du Leni?" })).toBeVisible();
+    },
+  },
+  {
     name: "listening with “Mehr” open",
     path: "/design?screen=listening",
     ready: async (page) => {
@@ -125,8 +295,6 @@ const states: PageCase[] = [
       await expect(page.getByRole("button", { name: "Nochmal versuchen" })).toBeVisible();
     },
   },
-  { name: "recording", path: "/design?screen=recording", ready: videoReady },
-  { name: "review", path: "/design?screen=review", ready: videoReady },
   { name: "dashboard", path: "/design?screen=dashboard", ready: heading("Aufnahmen") },
   { name: "assessment", path: "/design?screen=assessment", ready: videoReady },
   {
@@ -155,10 +323,31 @@ const states: PageCase[] = [
     },
   },
   {
+    name: "design system with the question for the microphone",
+    path: "/design?screen=design-system",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Frage zeigen" }).click();
+      await expect(page.getByRole("dialog", { name: "Darf Onilo dich hören?" })).toBeVisible();
+    },
+  },
+  {
+    name: "design system with a submission that couldn't be saved",
+    path: "/design?screen=design-system",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Fehler beim Speichern" }).click();
+      await expect(page.getByRole("dialog", { name: "Bist du Leni?" })).toBeVisible();
+    },
+  },
+  {
     name: "design system with the example menu open",
     path: "/design?screen=design-system",
     ready: async (page) => {
-      await page.getByRole("button", { name: "Menü öffnen" }).click();
+      const open = page.getByRole("button", { name: "Menü öffnen" });
+      // An open menu leaves a hole for its button in the layer over the page. To find open dialogs,
+      // axe looks at five fixed points near the corners and in the middle of the window. If the hole
+      // is at one of them, axe misses the menu and reports its focus guards.
+      await open.evaluate((button) => button.scrollIntoView({ block: "center" }));
+      await open.click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
@@ -409,6 +598,42 @@ const states: PageCase[] = [
     },
   },
 ];
+
+/** Opens the player with a microphone and starts a take at 1:00. */
+async function startTake(page: Page, microphone?: Parameters<typeof provideMicrophone>[1]) {
+  await provideMicrophone(page, microphone);
+  await page.goto("/player");
+  await videoReady(page);
+  await moveTo(page, 60);
+  await page.getByRole("button", { name: "Vorlesen und aufnehmen" }).click();
+}
+
+async function record(page: Page, microphone?: Parameters<typeof provideMicrophone>[1]) {
+  await startTake(page, microphone);
+  await expect(page.getByRole("timer")).toBeVisible();
+  await page.waitForFunction(() => (document.querySelector("video")?.currentTime ?? 0) > 61.2);
+}
+
+async function review(page: Page, microphone?: Parameters<typeof provideMicrophone>[1]) {
+  await record(page, microphone);
+  await page.getByRole("button", { name: "Aufnahme stoppen" }).click();
+  await expect(page.getByRole("button", { name: "Aufnahme anhören" })).toBeVisible();
+}
+
+async function openSubmitDialog(page: Page) {
+  await review(page);
+  await page.getByRole("button", { name: "Abgeben" }).click();
+  const dialog = page.getByRole("dialog", { name: "Wer bist du?" });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+async function submitAsLeni(page: Page) {
+  const dialog = await openSubmitDialog(page);
+  await dialog.getByText("Hase").click();
+  await dialog.getByRole("textbox").fill("Leni");
+  await dialog.getByRole("button", { name: "Abgeben" }).click();
+}
 
 async function openLegend(page: Page) {
   await page.getByRole("button", { name: "Tastenkürzel" }).click();

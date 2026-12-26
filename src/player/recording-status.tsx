@@ -1,14 +1,18 @@
 import { formatTime, spokenTime } from "@/format-time";
 import { t } from "@/i18n";
+import { MicOffIcon } from "lucide-react";
 import { FilledMicIcon } from "./icons";
 
 /** Shows that the microphone is live. `levels` run from 0 to 1, oldest first. */
 export function RecordingStatus({
   levels,
   elapsed,
+  silent = false,
 }: {
   levels: readonly number[];
   elapsed: number;
+  /** The microphone is on but doesn't send anything. */
+  silent?: boolean;
 }) {
   return (
     // As wide as the three keys it replaces, also in a narrow console.
@@ -25,7 +29,7 @@ export function RecordingStatus({
               // oxlint-disable-next-line react/no-array-index-key
               key={index}
               className="w-1 rounded-xs bg-primary"
-              style={{ height: 4 + level * 24 }}
+              style={{ height: 4 + (silent ? 0 : level * 24) }}
             />
           ))}
           <span className="ml-0.5 h-9 w-1 rounded-xs bg-record" />
@@ -39,8 +43,17 @@ export function RecordingStatus({
         </time>
       </div>
       <span className="flex items-center gap-1.5">
-        <FilledMicIcon aria-hidden="true" className="size-5 text-record" />
-        {t("player.recording")}
+        {silent ? (
+          <>
+            <MicOffIcon aria-hidden="true" className="size-5 text-primary" />
+            {t("player.notHearing")}
+          </>
+        ) : (
+          <>
+            <FilledMicIcon aria-hidden="true" className="size-5 text-record" />
+            {t("player.recording")}
+          </>
+        )}
       </span>
     </div>
   );

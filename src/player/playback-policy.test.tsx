@@ -94,6 +94,7 @@ test.each([true, false])("blocks recording requests even when cancelable is %s",
   if (!host) throw new Error("Missing Vidstack player");
   const received = vi.fn<(event: Event) => void>();
   const requests = [
+    "media-play-request",
     "media-seek-request",
     "media-seeking-request",
     "media-pause-request",
@@ -103,7 +104,7 @@ test.each([true, false])("blocks recording requests even when cancelable is %s",
   rerender(player(recording));
   for (const type of requests) {
     const event =
-      type === "media-pause-request"
+      type === "media-pause-request" || type === "media-play-request"
         ? new Event(type, { cancelable })
         : new CustomEvent(type, { cancelable, detail: 10 });
     host.dispatchEvent(event);

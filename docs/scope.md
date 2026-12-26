@@ -23,7 +23,7 @@ The [80 sections](../src/assets/mond-chapters.json) include the opening scene at
 ## Planned additions
 
 - `/` offers immediate access to the player plus links to the two teacher tasks.
-- **Zuhören, Selbst lesen, Anhören.** Let children review one private attempt, retry or discard it. Offer an avatar and optional nickname at submission. Remember the choice for this session and provide a clear way to change student.
+- **Zuhören, Selbst lesen, Anhören.** Let children review one private attempt, retry or discard it. Ask for an animal and a name at submission, both required. Remember them for this session and ask “Bist du Leni?” before the next submission, so another child can answer no.
 - Replay the student's voice alongside the corresponding muted video passage. Keep every explicit submission independent, even when two cover the same passage. Never collect discarded takes or practice counts.
 
 An assessment describes a selected performance. Teachers cannot infer how much practice or help it took, or how the child would read an unfamiliar passage. A formal diagnostic workflow would need input from educators.
@@ -32,6 +32,6 @@ An assessment describes a selected performance. Teachers cannot infer how much p
 
 Target desktop Chrome and Safari in German. The shared browser demonstrates both roles. Anyone with access to that profile can open the teacher view. Use demonstration data only. Browser storage can be cleared or evicted.
 
-**Only if time remains:** practising a single section with automatic stopping or a countdown. Preserve the meaning and position of “Zurück” and “Vor”.
+**Only if time remains:** practising a single section with automatic stopping. Preserve the meaning and position of “Zurück” and “Vor”.
 
 **Deferred beyond the assignment:** offline startup, service workers, asset precaching, background sync, accounts, folders, search or sharing for stories, mobile and tablet layouts, further languages, separate narration and timed text tracks. An uploaded video with a mixed soundtrack only allows changing the entire soundtrack. Text embedded in the image cannot be hidden.

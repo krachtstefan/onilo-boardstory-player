@@ -2,6 +2,7 @@ import { cn } from "cn";
 import {
   type LucideProps,
   MicIcon,
+  SendHorizontalIcon,
   SkipBackIcon,
   SkipForwardIcon,
   VolumeXIcon,
@@ -11,6 +12,10 @@ import {
 
 export function FilledMicIcon({ className, ...props }: LucideProps) {
   return <MicIcon className={cn("[&_rect]:fill-current", className)} {...props} />;
+}
+
+export function FilledSendIcon({ className, ...props }: LucideProps) {
+  return <SendHorizontalIcon className={cn("fill-current stroke-none", className)} {...props} />;
 }
 
 export function MutedIcon() {

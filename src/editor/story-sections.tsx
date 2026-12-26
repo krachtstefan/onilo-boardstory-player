@@ -3,7 +3,7 @@ import { t } from "@/i18n";
 import type { Sections } from "@/section-editing";
 import { readSectionFile } from "@/section-import";
 import { type LibraryStory, editSections } from "@/story-library";
-import { ConfirmDialog } from "@/teacher/confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useId, useRef, useState } from "react";
 import { FileInput } from "./file-input";
 import { useDuration } from "./player-context";
@@ -111,20 +111,26 @@ export function StorySections({
       />
       <ConfirmDialog
         open={pending !== undefined}
-        onClose={() => setPending(undefined)}
+        onCancel={() => setPending(undefined)}
         title={t("editor.importQuestion")}
         description={t("editor.importWarning")}
         action={t("editor.importAction")}
-        onConfirm={() => pending && replace(pending, true)}
+        onConfirm={() => {
+          setPending(undefined);
+          if (pending) void replace(pending, true);
+        }}
         finalFocus={menuButton}
       />
       <ConfirmDialog
         open={isAsking}
-        onClose={() => setIsAsking(false)}
+        onCancel={() => setIsAsking(false)}
         title={t("editor.removeAllQuestion")}
         description={t("editor.removeAllWarning")}
         action={t("editor.removeAllAction")}
-        onConfirm={removeAll}
+        onConfirm={() => {
+          setIsAsking(false);
+          void removeAll();
+        }}
         // By the time the dialog has faded out, the heading usually has the focus.
         finalFocus={() => document.activeElement !== heading.current && menuButton.current}
       />

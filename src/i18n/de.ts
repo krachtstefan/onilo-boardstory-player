@@ -27,6 +27,13 @@ export const de = {
     section: "Abschnitt {{number}}",
     sectionOfTotal: "Abschnitt {{number}} von {{total}}",
   },
+  /** Teachers read these. Each is stored with a submission. */
+  passage: {
+    wholeStory: "Ganze Geschichte",
+    titledSection: "Abschnitt {{number}}: {{title}}",
+    sections: "Abschnitte {{from}}–{{to}}",
+    times: "{{from}}–{{to}}",
+  },
   time: {
     minutes_one: "{{count}} Minute",
     minutes_other: "{{count}} Minuten",
@@ -68,14 +75,86 @@ export const de = {
     locked: "gesperrt",
     recording: "Du nimmst auf",
     recordingTime: "Aufnahmezeit {{time}}",
-    recordingFailed: "Die Aufnahme konnte nicht starten. Versuche es noch einmal.",
+    notHearing: "Ich höre dich nicht",
+    cancel: "Abbrechen",
+    stop: "Aufnahme stoppen",
+    listen: "Aufnahme anhören",
+    takeTimeline: "Zeitleiste deiner Aufnahme",
+    /** Read to screen readers after a take. */
+    takeReady: "Die Aufnahme ist fertig. Du kannst sie jetzt anhören.",
+    tooShort: "Die Aufnahme war zu kurz.",
+    previousKept: "Deine letzte Aufnahme ist noch da.",
+    /** Prepares the child for the browser's question. */
+    askTitle: "Darf Onilo dich hören?",
+    askText: "Gleich fragt dein Browser nach dem Mikrofon. Erlaube es, dann geht es los.",
+    askNext: "Weiter",
+    /** Why a take couldn't start, and what to do. */
+    problem: {
+      blocked: {
+        title: "Das Mikrofon ist gesperrt.",
+        text: "Erlaube es oben neben der Adresse. Lass dir dabei helfen, wenn du magst.",
+      },
+      missing: {
+        title: "Ich finde kein Mikrofon.",
+        text: "Schließe ein Mikrofon an und versuche es nochmal.",
+      },
+      busy: {
+        title: "Das Mikrofon geht gerade nicht.",
+        text: "Vielleicht benutzt es ein anderes Programm. Schließe es und versuche es nochmal.",
+      },
+      failed: {
+        title: "Die Aufnahme hat nicht geklappt.",
+        text: "Versuche es noch einmal.",
+      },
+    },
+    interrupted: {
+      stalled: "Die Aufnahme ist zu Ende, weil die Geschichte nicht weiterlädt.",
+      disconnected: "Die Aufnahme ist zu Ende, weil das Mikrofon nicht mehr verbunden ist.",
+      paused: "Die Aufnahme ist zu Ende, weil der Browser die Geschichte angehalten hat.",
+      hidden: "Die Aufnahme ist zu Ende, weil du die Seite verlassen hast.",
+    },
+    partKept: "Du kannst den Teil bis dahin anhören.",
+    notHeard: "Wir konnten dich nicht hören. Prüfe das Mikrofon und lies nochmal vor.",
+    headphones: "Mit Kopfhörern hört man nur deine Stimme.",
+    deleteQuestion: "Aufnahme löschen?",
+    deleteWarning: "Dann ist sie weg.",
+    leaveQuestion: "Deine Aufnahme ist noch nicht abgegeben.",
+    leaveWarning: "Wenn du jetzt gehst, ist sie weg.",
+    leave: "Löschen und gehen",
+    stay: "Hier bleiben",
     delete: "Löschen",
     retry: "Nochmal",
     retryName: "Nochmal vorlesen",
     submit: "Abgeben",
   },
+  /** Submitting a take. */
+  submission: {
+    who: "Wer bist du?",
+    chooseAnimal: "Wähle ein Tier",
+    animals: {
+      bird: "Vogel",
+      cat: "Katze",
+      fish: "Fisch",
+      rabbit: "Hase",
+      squirrel: "Eichhörnchen",
+      turtle: "Schildkröte",
+    },
+    animalMissing: "Wähle zuerst ein Tier.",
+    name: "Dein Name",
+    /** Not only a name, which could look as if the field was already filled in. */
+    nameExample: "zum Beispiel Leni",
+    nameMissing: "Schreibe hier deinen Namen.",
+    known: "Bist du {{name}}?",
+    yes: "Ja, abgeben",
+    no: "Nein, jemand anderes",
+    notSaved:
+      "Das Abgeben hat nicht geklappt. Deine Aufnahme ist noch da. Versuche es nochmal oder hole dir Hilfe.",
+    done: "Deine Aufnahme ist abgegeben.",
+    notifications: "Benachrichtigungen",
+  },
   dialog: {
     cancel: "Abbrechen",
+    close: "Dialog schließen",
   },
   editor: {
     intro:
@@ -100,7 +179,7 @@ export const de = {
     deleteName: "Boardstory löschen",
     deleteQuestion: "Boardstory löschen?",
     deleteWarning:
-      "„{{title}}“ wird mit Video und Abschnitten aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.",
+      "„{{title}}“ wird mit allen Abschnitten gelöscht. Das lässt sich nicht rückgängig machen. Abgegebene Aufnahmen bleiben erhalten.",
     reset: "Zurücksetzen",
     resetName: "Beispiel zurücksetzen",
     resetQuestion: "Beispiel zurücksetzen?",
@@ -208,7 +287,6 @@ export const de = {
     private: "Bewertung und Notiz werden den Kindern im Player nicht angezeigt.",
     deleteRecording: "Aufnahme löschen",
     save: "Bewertung speichern",
-    close: "Dialog schließen",
   },
   /** The teacher's player. Only the one for a submission uses `timeline` and the `skip` keys. */
   playback: {

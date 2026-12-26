@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { type ComponentProps, useRef, useState } from "react";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 /** A button that asks before it does something that can't be undone. */
 export function ConfirmButton({
@@ -23,11 +23,14 @@ export function ConfirmButton({
       <Button {...button} ref={ref} aria-haspopup="dialog" onClick={() => setAsking(true)} />
       <ConfirmDialog
         open={asking}
-        onClose={() => setAsking(false)}
+        onCancel={() => setAsking(false)}
         title={question}
         description={warning}
         action={action}
-        onConfirm={onConfirm}
+        onConfirm={() => {
+          setAsking(false);
+          onConfirm();
+        }}
         finalFocus={ref}
       />
     </>

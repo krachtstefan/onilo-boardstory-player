@@ -1,87 +1,105 @@
-import { t } from "@/i18n";
 import type { MediaPlayerInstance } from "@vidstack/react";
-import { useEffect, useEffectEvent, useRef } from "react";
-import type { Attempt, Listening, Recording, Review } from "./attempt";
-
-type RecordingPlayer = Pick<
-  MediaPlayerInstance,
-  "muted" | "volume" | "currentTime" | "play" | "pause" | "addEventListener" | "removeEventListener"
->;
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import type { PlaybackSpeed } from "@/playback-speed";
+import { idle, transition } from "./attempt";
+import { videoOf } from "./exact-time";
+import { willAsk } from "./microphone";
+import { createMeter } from "./microphone-meter";
+import { type RunningTake, startTake } from "./take";
+import { pauseAndSeek } from "./use-passage-playback";
 
 /** Seconds before the end of the story in which there is nothing left to read. */
 const NEAR_END = 1;
 
-/** Where a new take starts. At the end of the story that is the beginning, as with "Abspielen". */
-export function takeStart(time: number, duration: number) {
-  return time >= duration - NEAR_END ? 0 : time;
-}
+/**
+ * A student's attempt from the first press to the submission. The reducer decides what happens, and
+ * the effects here only do what its phase asks for. Keep this above the player, so a take survives
+ * when the video has to load again.
+ */
+export function useRecording(player: MediaPlayerInstance | null) {
+  const [{ attempt, announcement }, send] = useReducer(transition, {
+    attempt: idle,
+    announcement: "",
+  });
+  const [meter] = useState(createMeter);
+  const running = useRef<RunningTake>(null);
+  const video = () => player && videoOf(player);
 
-/** Plays the story for a take while `recording` is set. Returns the function that finishes it. */
-export function useRecording(
-  player: RecordingPlayer | null,
-  recording: Recording | null,
-  change: (next: Attempt) => void,
-  onNote: (message: string) => void,
-) {
-  // Until the seek to the start has landed, the player still reports the position before the take.
-  const landed = useRef(false);
+  const requesting = attempt.phase === "requesting" ? attempt : null;
+  const checking = requesting?.step === "checking" ? requesting.id : null;
+  useEffect(() => {
+    if (!checking) return undefined;
+    let active = true;
+    void willAsk().then((asks) => active && send({ type: asks ? "asking" : "allowed" }));
+    return () => {
+      active = false;
+    };
+  }, [checking]);
 
-  function finish() {
-    if (!recording) return;
-    const { start, speed, fallback } = recording;
-    const end = player && landed.current ? player.currentTime : start;
-    if (end <= start) {
-      change(fallback);
-      return;
+  const isRunning =
+    requesting?.step === "opening" ||
+    attempt.phase === "recording" ||
+    attempt.phase === "finalizing";
+  const session = isRunning && "id" in attempt ? attempt.id : null;
+  const begin = useEffectEvent(() => {
+    const element = video();
+    if (!element || !("start" in attempt)) {
+      send({ type: "failed", problem: "failed" });
+      return null;
     }
-    change({ phase: "review", passage: { start, end, speed } });
-  }
-
-  const onEnded = useEffectEvent(finish);
-  const onFailure = useEffectEvent((fallback: Listening | Review) => {
-    change(fallback);
-    onNote(t("player.recordingFailed"));
+    meter.clear();
+    const { id, start, speed } = attempt;
+    return startTake({
+      id,
+      start,
+      speed,
+      video: element,
+      send,
+      onLevel: (level) => meter.add(level),
+    });
   });
   useEffect(() => {
-    if (!player || !recording) return undefined;
-    landed.current = player.currentTime === recording.start;
-    return playForTake(
-      player,
-      recording.start,
-      () => {
-        landed.current = true;
-      },
-      () => onEnded(),
-      () => onFailure(recording.fallback),
-    );
-  }, [player, recording]);
+    if (!session) return undefined;
+    const take = begin();
+    running.current = take;
+    // Every way out of a take ends here: cancelled, finished, failed or gone to another page.
+    return () => {
+      running.current = null;
+      take?.release();
+    };
+  }, [session]);
 
-  return finish;
-}
+  // Only for a new attempt, not when the player is replaced later.
+  const goTo = useEffectEvent((time: number) => player && pauseAndSeek(player, time));
+  useEffect(() => {
+    if (attempt.phase !== "idle" || attempt.returnTo === null) return undefined;
+    return goTo(attempt.returnTo) ?? undefined;
+  }, [attempt]);
 
-/** Own the player's sound for the lifetime of a take, including an unsuccessful retry. */
-function playForTake(
-  player: RecordingPlayer,
-  start: number,
-  seeked: () => void,
-  ended: () => void,
-  failed: () => void,
-) {
-  const { muted, volume } = player;
-  let active = true;
-  player.addEventListener("seeked", seeked);
-  player.addEventListener("ended", ended);
-  player.currentTime = start;
-  player.muted = true;
-  void player.play().catch(() => {
-    if (active) failed();
-  });
-  return () => {
-    active = false;
-    player.removeEventListener("seeked", seeked);
-    player.removeEventListener("ended", ended);
-    void player.pause();
-    player.volume = volume;
-    player.muted = muted;
+  return {
+    attempt,
+    announcement,
+    send,
+    meter,
+    /** Starts at the current position. At the end of the story that is the beginning. */
+    start(speed: PlaybackSpeed) {
+      const element = video();
+      if (!element) {
+        send({ type: "failed", problem: "failed" });
+        return;
+      }
+      element.pause();
+      const { currentTime: from, duration } = element;
+      const start = from >= duration - NEAR_END ? 0 : from;
+      send({ type: "start", id: crypto.randomUUID(), from, start, speed });
+    },
+    /** The same passage and speed again. */
+    retry() {
+      video()?.pause();
+      send({ type: "retry", id: crypto.randomUUID() });
+    },
+    stop: () => running.current?.stop(),
   };
 }
+
+export type Recording = ReturnType<typeof useRecording>;

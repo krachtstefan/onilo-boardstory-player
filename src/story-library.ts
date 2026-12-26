@@ -1,11 +1,9 @@
-import { Dexie, liveQuery } from "dexie";
+import { liveQuery } from "dexie";
+import { type Settings, db, settings, stills, stories, submissions, videos } from "./database";
 import { exampleStory } from "./example-story";
 import type { Sections } from "./section-editing";
 
-/*
- * The Boardstories in this browser: the example and everything teachers have uploaded. Videos and
- * stills have their own tables, so a list or an edit never reads them.
- */
+/* The Boardstories in this browser: the example and everything teachers have uploaded. */
 
 export const maxTitleLength = 100;
 
@@ -18,35 +16,6 @@ export type Library = {
   stories: readonly LibraryStory[];
   active: LibraryStory;
 };
-
-/** There is one row. Without `activeStoryId` the example is active. */
-type Settings = {
-  id: "settings";
-  activeStoryId?: string;
-  /** The example's own title and sections, each only stored once a teacher has changed it. */
-  exampleTitle?: string;
-  exampleSections?: Sections;
-  exampleResetId?: string;
-};
-
-const db = new Dexie("onilo-boardstories");
-db.version(1).stores({ stories: "id, createdAt", videos: "id", stills: "id", settings: "id" });
-// Version 1's edits belong to the previous video. Keep the teacher's active upload.
-db.version(2).upgrade((transaction) =>
-  transaction
-    .table<Settings>("settings")
-    .toCollection()
-    .modify((saved) => {
-      delete saved.exampleTitle;
-      delete saved.exampleSections;
-      delete saved.exampleResetId;
-    }),
-);
-const stories = db.table<LibraryStory & { createdAt: number }, string>("stories");
-// The ids below are those of the stories.
-const videos = db.table<{ id: string; video: Blob }, string>("videos");
-const stills = db.table<{ id: string; still: Blob }, string>("stills");
-const settings = db.table<Settings, string>("settings");
 
 export const exampleId = "example";
 
@@ -188,16 +157,20 @@ export async function renameStory({ id, resetId }: StoryRef, title: string) {
   });
 }
 
-/** Takes a story off the list. If it was active, the example takes its place. */
+/**
+ * Takes a story off the list. If it was active, the example takes its place. The video stays while
+ * a submission refers to it, because teachers hear the student's voice alongside it.
+ */
 export function deleteStory(id: string) {
-  return db.transaction("rw", stories, videos, stills, settings, async () => {
-    const [{ activeStoryId, ...rest }] = await Promise.all([
+  return db.transaction("rw", stories, videos, stills, settings, submissions, async () => {
+    const [{ activeStoryId, ...rest }, submitted] = await Promise.all([
       readSettings(),
+      submissions.where("storyId").equals(id).count(),
       stories.delete(id),
       stills.delete(id),
-      // #7 keeps the video while a submission refers to it.
-      videos.delete(id),
     ]);
+    // #8 removes the video with the last submission.
+    if (submitted === 0) await videos.delete(id);
     if (activeStoryId === id) await settings.put(rest);
   });
 }

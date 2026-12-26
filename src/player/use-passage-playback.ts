@@ -6,7 +6,7 @@ import {
 } from "@vidstack/react";
 import { useEffect } from "react";
 import { type Passage, elapsedAt, passageDuration, storyTimeAt } from "@/passage";
-import { type Clock, exactTime } from "./exact-time";
+import { type Clock, exactTime, videoOf } from "./exact-time";
 
 /** A seek can land just before its target, and playback can stop just before the end. */
 const TOLERANCE = 0.1;
@@ -29,7 +29,9 @@ export function pauseBefore(player: MediaPlayerInstance, seek: () => void) {
 /** Stops playback and moves to `time`. Returns a function that cancels a seek still waiting. */
 export function pauseAndSeek(player: MediaPlayerInstance, time: number) {
   return pauseBefore(player, () => {
-    player.currentTime = time;
+    // Vidstack drops a seek to where it believes the video is, and that can be a moment old.
+    const target = videoOf(player) ?? player;
+    target.currentTime = time;
   });
 }
 

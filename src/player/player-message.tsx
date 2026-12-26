@@ -1,7 +1,6 @@
-import { raised } from "@/components/ui/raised";
+import { RaisedButton } from "@/components/ui/raised-button";
 import { t } from "@/i18n";
 import { useMediaState } from "@vidstack/react";
-import { cn } from "cn";
 import { LoaderCircleIcon, RotateCcwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -20,16 +19,10 @@ export function PlayerMessage({
       {status === "failed" ? (
         <>
           <p role="alert">{t("player.loadFailed")}</p>
-          <button
-            type="button"
-            className="group/raised focus-visible:outline-none"
-            onClick={onRetry}
-          >
-            <span className={cn(raised({ tone: "primary" }), "gap-2 px-4 type-control")}>
-              <RotateCcwIcon aria-hidden="true" />
-              {t("player.tryAgain")}
-            </span>
-          </button>
+          <RaisedButton tone="primary" onClick={onRetry}>
+            <RotateCcwIcon aria-hidden="true" />
+            {t("player.tryAgain")}
+          </RaisedButton>
         </>
       ) : (
         <output>{t("player.loading")}</output>

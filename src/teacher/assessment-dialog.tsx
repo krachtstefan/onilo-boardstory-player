@@ -16,7 +16,7 @@ import { passageDuration } from "@/passage";
 import { Trash2Icon, XIcon } from "lucide-react";
 import { type ComponentProps, useId, useRef, useState } from "react";
 import { Trans } from "react-i18next";
-import { StudentAvatar } from "./student-avatar";
+import { StudentAvatar } from "@/components/student-avatar";
 import { SubmissionPlayer } from "./submission-player";
 import {
   type Assessment,
@@ -107,7 +107,7 @@ function DialogForm({
           </Fact>
         </dl>
         <DialogClose
-          aria-label={t("assessment.close")}
+          aria-label={t("dialog.close")}
           render={
             <Button variant="ghost" size="icon">
               <XIcon />

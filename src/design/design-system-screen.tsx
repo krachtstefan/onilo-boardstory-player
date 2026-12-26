@@ -29,12 +29,15 @@ import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RaisedButton } from "@/components/ui/raised-button";
 import { Textarea } from "@/components/ui/textarea";
 import { Toaster, createToastManager } from "@/components/ui/toast";
 import { exampleStory } from "@/example-story";
 import { t } from "@/i18n";
 import { MutedIcon, NextIcon } from "@/player/icons";
+import { HeadphoneHint } from "@/player/headphone-hint";
 import { MainAction } from "@/player/main-action";
+import { MainCallout } from "@/player/main-callout";
 import { PlaybackSettings } from "@/player/playback-settings";
 import type { PlaybackSpeed } from "@/playback-speed";
 import { PlayerKey } from "@/player/player-key";
@@ -42,13 +45,15 @@ import { RecordingStatus } from "@/player/recording-status";
 import { ReviewKeys } from "@/player/review-keys";
 import { TransportKeys } from "@/player/transport-keys";
 import { RecordingTimeline } from "@/player/recording-timeline";
+import type { Student } from "@/player/student-memory";
+import { SubmitDialog } from "@/player/submit-dialog";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
 import { StoryProgress, StoryTimeline } from "@/player/story-timeline";
 import { VolumeSlider } from "@/player/volume-slider";
 import { positionAt } from "@/sections";
 import { AssessmentBadge } from "@/teacher/assessment-badge";
 import { KeyButton } from "@/teacher/key-button";
-import { StudentAvatar, animals } from "@/teacher/student-avatar";
+import { StudentAvatar, animals } from "@/components/student-avatar";
 import { assessmentLevels } from "@/teacher/submissions";
 import { useMediaState } from "@vidstack/react";
 import {
@@ -78,6 +83,7 @@ export function DesignSystemScreen() {
       </header>
       <PlayerKeyStates />
       <PlayerParts />
+      <RecordingParts />
       <TeacherButtons />
       <FormFields />
       <TeacherParts />
@@ -90,6 +96,8 @@ const nothing = () => undefined;
 
 const mainActions = [
   { action: "record", label: "Vorlesen und aufnehmen" },
+  { action: "cancel", label: "Abbrechen" },
+  { action: "wait", label: "Abbrechen" },
   { action: "stop", label: "Aufnahme stoppen" },
   { action: "play", label: "Aufnahme anhören" },
   { action: "pause", label: "Pause" },
@@ -150,8 +158,137 @@ function PlayerKeyStates() {
               <MainAction action={action} label={label} onClick={nothing} />
             </Sample>
           ))}
+          <Sample label="wait, mit Countdown">
+            <MainAction action="wait" count={3} label="Abbrechen" onClick={nothing} />
+          </Sample>
         </Samples>
       </Section>
+    </>
+  );
+}
+
+const textButtonTones = [
+  { tone: "default", label: "Abbrechen" },
+  { tone: "primary", label: "Weiter" },
+  { tone: "submit", label: "Abgeben" },
+  { tone: "destructive", label: "Löschen" },
+] as const;
+
+/** What children see around a recording. */
+function RecordingParts() {
+  return (
+    <Section title="Hinweise und Abgeben" source="player/, components/ui/" surface="player">
+      <div className="flex flex-col gap-8">
+        <Samples>
+          {textButtonTones.map(({ tone, label }) => (
+            <Sample key={tone} label={`RaisedButton, ${tone}`}>
+              <RaisedButton tone={tone}>{label}</RaisedButton>
+            </Sample>
+          ))}
+          <Sample label="RaisedButton, gesperrt">
+            <RaisedButton tone="submit" disabled>
+              Abgeben
+            </RaisedButton>
+          </Sample>
+        </Samples>
+        <Samples>
+          <Sample label="MainCallout, mit Frage">
+            <ExampleCallout
+              label="Frage zeigen"
+              title={t("player.askTitle")}
+              text={t("player.askText")}
+              actionLabel={t("player.askNext")}
+            />
+          </Sample>
+          <Sample label="MainCallout, nur Text">
+            <ExampleCallout label="Hinweis zeigen" text={t("player.notHeard")} />
+          </Sample>
+          <Sample label="HeadphoneHint" className="pt-16">
+            <div className="relative ml-20 w-fit">
+              <HeadphoneHint visible />
+              <PlayerKey icon={<MutedIcon />} label="Ton aus" />
+            </div>
+          </Sample>
+        </Samples>
+        <Samples>
+          <Sample label="SubmitDialog, erstes Mal">
+            <ExampleSubmitDialog label="Wer bist du?" known={null} />
+          </Sample>
+          <Sample label="SubmitDialog, danach">
+            <ExampleSubmitDialog label="Bist du Leni?" known={{ animal: "rabbit", name: "Leni" }} />
+          </Sample>
+          <Sample label="SubmitDialog, nicht gespeichert">
+            <ExampleSubmitDialog
+              failed
+              label="Fehler beim Speichern"
+              known={{ animal: "rabbit", name: "Leni" }}
+            />
+          </Sample>
+        </Samples>
+      </div>
+    </Section>
+  );
+}
+
+function ExampleCallout({
+  label,
+  title,
+  text,
+  actionLabel,
+}: {
+  label: string;
+  title?: string;
+  text: string;
+  actionLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(false);
+  return (
+    <div ref={box}>
+      <RaisedButton ref={button} onClick={() => setOpen(!open)}>
+        {label}
+      </RaisedButton>
+      {open && (
+        <MainCallout
+          title={title}
+          text={text}
+          action={actionLabel ? { label: actionLabel, onClick: close } : undefined}
+          onClose={close}
+          anchor={button}
+          container={box}
+        />
+      )}
+    </div>
+  );
+}
+
+function ExampleSubmitDialog({
+  label,
+  known,
+  failed = false,
+}: {
+  label: string;
+  known: Student | null;
+  failed?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <RaisedButton ref={button} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {label}
+      </RaisedButton>
+      <SubmitDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        known={known}
+        saving={false}
+        failed={failed}
+        onSubmit={() => setOpen(false)}
+        finalFocus={button}
+      />
     </>
   );
 }
@@ -224,6 +361,9 @@ function MediaParts({
           </Sample>
           <Sample label="RecordingStatus">
             <RecordingStatus levels={microphoneLevels} elapsed={22} />
+          </Sample>
+          <Sample label="RecordingStatus, stilles Mikrofon">
+            <RecordingStatus silent levels={microphoneLevels} elapsed={22} />
           </Sample>
           <Sample label="PlaybackSettings">
             <PlaybackSettings
