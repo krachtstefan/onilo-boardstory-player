@@ -22,6 +22,13 @@ export const watchVoice = (page: Page) =>
     };
   });
 
+/** What the last voice the page has loaded is doing. Needs `watchVoice`. */
+export const voice = (page: Page) =>
+  page.evaluate(() => {
+    const { currentTime, paused, volume, muted, playbackRate } = window.testVoice ?? {};
+    return { currentTime, paused, volume, muted, playbackRate };
+  });
+
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 

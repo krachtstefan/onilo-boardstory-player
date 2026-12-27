@@ -65,11 +65,15 @@ export async function bufferStory(page: Page) {
 /** 5.4 seconds with sound: red until 0.4, green until 2, blue until 4, then yellow. */
 const storyFile = readFileSync(new URL("./fixtures/story.mp4", import.meta.url));
 
+/** As long as the other one, also with sound, but magenta from start to end. */
+export const magentaFile = readFileSync(new URL("./fixtures/magenta.mp4", import.meta.url));
+
 /** Uploads a small video in the editor. */
-export const uploadStory = (page: Page, name = "Der Drache im Schulgarten.mp4") =>
-  page
-    .getByLabel("Video hochladen")
-    .setInputFiles({ name, mimeType: "video/mp4", buffer: storyFile });
+export const uploadStory = (
+  page: Page,
+  name = "Der Drache im Schulgarten.mp4",
+  buffer = storyFile,
+) => page.getByLabel("Video hochladen").setInputFiles({ name, mimeType: "video/mp4", buffer });
 
 /** Stops uploads at their first step, reading the file, until the returned function is called. */
 export async function holdUploads(page: Page) {
