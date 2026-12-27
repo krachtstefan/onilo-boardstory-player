@@ -3,7 +3,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { t } from "@/i18n";
 import { introId } from "@/teacher/teacher-layout";
 import { LoaderCircleIcon, UploadIcon } from "lucide-react";
-import { type ReactNode, useId, useRef } from "react";
+import { useId, useRef } from "react";
 import { FileInput } from "./file-input";
 import { type Upload, startUpload } from "./upload";
 
@@ -27,9 +27,9 @@ export function VideoUpload({ upload }: { upload: Upload }) {
           <UploadIcon />
         )}
         {/* Both texts lie in one cell, so the button is always as wide as the longer one. */}
-        <span className="grid text-left *:col-start-1 *:row-start-1">
-          <ButtonText shown={!running}>{t("editor.upload")}</ButtonText>
-          <ButtonText shown={running}>{t("editor.uploading")}</ButtonText>
+        <span className="grid text-left *:col-start-1 *:row-start-1 *:aria-hidden:invisible">
+          <span aria-hidden={running || undefined}>{t("editor.upload")}</span>
+          <span aria-hidden={!running || undefined}>{t("editor.uploading")}</span>
         </span>
       </Button>
       <FileInput
@@ -44,14 +44,5 @@ export function VideoUpload({ upload }: { upload: Upload }) {
         {upload.status === "failed" && t(`editor.uploadProblem.${upload.problem}`)}
       </FieldError>
     </>
-  );
-}
-
-/** While it isn't shown, it takes its space but isn't part of the button's name. */
-function ButtonText({ shown, children }: { shown: boolean; children: ReactNode }) {
-  return (
-    <span aria-hidden={!shown} className={shown ? undefined : "invisible"}>
-      {children}
-    </span>
   );
 }

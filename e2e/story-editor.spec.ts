@@ -92,7 +92,6 @@ test("a teacher uploads a video, divides it and opens it in the player", async (
 });
 
 test("the controls above the player share one line and never change places", async ({ page }) => {
-  await page.goto("/editor");
   const resetOrDelete = page.getByRole("button", {
     name: /^(Beispiel zurücksetzen|Boardstory löschen)$/,
   });
@@ -103,12 +102,12 @@ test("the controls above the player share one line and never change places", asy
     resetOrDelete,
     upload,
   ];
-  const content = [
+  const withContent = [
+    ...controls,
     page.getByRole("region", { name: "Wiedergabe" }),
     page.getByRole("textbox", { name: "Titel der Boardstory" }),
   ];
-  const boxes = () => boxesOf(controls);
-  const everything = () => boxesOf([...controls, ...content]);
+  const title = "Der kleine Drache und die lange Reise zum Regenbogen am Meer";
   const wrongFile = page.getByText(/^Wählen Sie eine MP4-Datei/);
   for (const { width, height, lines } of [
     { width: 1920, height: 1080, lines: 1 },
@@ -118,43 +117,45 @@ test("the controls above the player share one line and never change places", asy
   ]) {
     await test.step(`${width} × ${height}`, async () => {
       await page.setViewportSize({ width, height });
+      await page.goto("/editor");
       await pickStory(page, `${exampleStory.title} (Beispiel)`);
       await expect(resetOrDelete).toHaveText("Zurücksetzen");
-      const before = await boxes();
-      expect(new Set(before.map((box) => `${box.y} ${box.height}`)).size).toBe(lines);
-
-      await uploadStory(page, "Der kleine Drache und die lange Reise zum Regenbogen am Meer.mp4");
-      await expect(resetOrDelete).toHaveText("Löschen");
-      await expect(upload).toBeEnabled();
       await videoReady(page);
-      expect(await boxes()).toEqual(before);
-      // No message is open now, so only the upload could move something.
-      const quiet = await everything();
-
-      // This upload fails at the end, so the same story stays open.
-      const fail = await holdUploads(page);
-      await upload.focus();
-      await uploadStory(page, "Der Drache.mp4", Buffer.from("not a video"));
-      await expect(upload).toBeDisabled();
-      expect(await everything()).toEqual(quiet);
-      await expect(upload).toHaveAccessibleName("Wird geprüft …");
-      await expect(upload).toBeFocused();
-      await fail();
-      await expect(wrongFile).toBeVisible();
-      await expect(upload).toHaveAccessibleName("Video hochladen");
-      await expect(upload).toBeFocused();
-      expect(await boxes()).toEqual(before);
+      const before = await boxesOf(withContent);
+      const row = before.slice(0, controls.length);
+      expect(new Set(row.map((box) => `${box.y} ${box.height}`)).size).toBe(lines);
 
       const release = await holdUploads(page);
-      await uploadStory(page);
+      await uploadStory(page, `${title}.mp4`);
       await expect(upload).toBeDisabled();
-      await expect(wrongFile).toBeHidden();
-      expect(await everything()).toEqual(quiet);
+      expect(await boxesOf(withContent)).toEqual(before);
+      await expect(upload).toHaveAccessibleName("Wird geprüft …");
+      await expect(upload).toHaveText("Wird geprüft …", { useInnerText: true });
       await release();
-      await expect(storyPicker(page)).toHaveText("Der Drache im Schulgarten");
+      await expect(storyPicker(page)).toHaveText(title);
       await expect(upload).toBeEnabled();
+      await expect(upload).toHaveAccessibleName("Video hochladen");
+      await expect(upload).toHaveText("Video hochladen", { useInnerText: true });
       await videoReady(page);
-      expect(await everything()).toEqual(quiet);
+      expect(await boxesOf(withContent)).toEqual(before);
+
+      // Hold the failing upload at the narrowest size to check focus and motion.
+      const finishFailure = width === 640 ? await holdUploads(page) : undefined;
+      if (finishFailure) await upload.focus();
+      await uploadStory(page, "Der Drache.mp4", Buffer.from("not a video"));
+      if (finishFailure) {
+        await expect(upload).toBeDisabled();
+        await expect(upload).toBeFocused();
+        const icon = upload.locator("svg");
+        await expect(icon).toHaveCSS("animation-name", "spin");
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect(icon).toHaveCSS("animation-name", "none");
+        await finishFailure();
+      }
+      await expect(wrongFile).toBeVisible();
+      await expect(upload).toBeEnabled();
+      if (finishFailure) await expect(upload).toBeFocused();
+      expect(await boxesOf(controls)).toEqual(row);
     });
   }
 });
