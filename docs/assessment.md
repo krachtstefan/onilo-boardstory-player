@@ -163,7 +163,7 @@ At 640 × 400, the space left at 200% zoom in a 1280 × 800 window, the whole di
 
 **In Chrome, by script.** [Playwright](../e2e/recordings.spec.ts) submits in `/player`, then finds, plays, assesses and reopens the reading. It checks the 40-second example, that the voice stays within 0.2 seconds of the picture, Back, Forward and reload, focus, the volume, both missing media and the failed writes. It deletes an uploaded story and plays the reading that is left. The [accessibility suite](../e2e/accessibility.spec.ts) runs axe on the list and every state above at four window sizes.
 
-**In Playwright's WebKit, by script.** The same tests pass in a normal profile, with a small change to the test microphone. In one run the recording in `/player` started at the wrong place in the story. It didn't happen again in nine more runs, and [#22](https://github.com/krachtstefan/onilo-boardstory-player/issues/22) looks into why. That is Safari's engine, not Safari.
+**In Playwright's WebKit, by script.** The same tests pass in a normal profile, with a small change to the test microphone. In one run the recording in `/player` started at the wrong place in the story. It didn't happen again in nine more runs, and [#22](https://github.com/krachtstefan/onilo-boardstory-player/issues/22) couldn't reproduce it either. That is Safari's engine, not Safari.
 
 **Simulated.** The voices are a hum. The full disk, the missing voice and the blocked video are made by the tests, as in the steps above.
 
