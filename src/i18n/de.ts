@@ -17,7 +17,7 @@ export const de = {
     recordings: "Aufnahmen",
   },
   home: {
-    headline: "Hör zu und lies selbst vor!",
+    headline: "Heute liest du vor!",
     watch: "Geschichte ansehen",
     teachers: "Für Lehrkräfte",
     editorTask: "Video auswählen und in Abschnitte teilen",

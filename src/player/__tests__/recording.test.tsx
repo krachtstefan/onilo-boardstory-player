@@ -513,7 +513,7 @@ describe("submitting", () => {
   });
 });
 
-const home = () => screen.findByRole("heading", { level: 1, name: "Hör zu und lies selbst vor!" });
+const home = () => screen.findByRole("heading", { level: 1, name: "Heute liest du vor!" });
 
 // Memory history has neither Back nor a reload to block, so e2e/recording.spec.ts covers those.
 describe("leaving", () => {

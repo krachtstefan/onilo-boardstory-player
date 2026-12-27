@@ -129,7 +129,7 @@ const colors = {
 const typeStyles = [
   {
     style: "type-headline text-primary",
-    text: "Hör zu und lies selbst vor!",
+    text: "Heute liest du vor!",
     use: "Überschrift der Startseite",
   },
   {

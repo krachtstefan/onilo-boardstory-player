@@ -1,4 +1,4 @@
-/** Bar heights from the mockups, as shares of the full height. */
+/** Turns bar heights into shares of the full height. */
 const share = (heights: number[], max: number) => heights.map((height) => height / max);
 
 /** A whole recording, for the review and teacher timelines. */

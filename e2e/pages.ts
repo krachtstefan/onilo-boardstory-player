@@ -131,7 +131,7 @@ export const sectionFile = (sections: unknown[]) => ({
 });
 
 export const pages: PageCase[] = [
-  { name: "home", path: "/", ready: heading("Hör zu und lies selbst vor!") },
+  { name: "home", path: "/", ready: heading("Heute liest du vor!") },
   { name: "editor", path: "/editor", ready: videoReady },
   {
     name: "recordings",
@@ -149,5 +149,5 @@ export const pages: PageCase[] = [
     path: "/gibt-es-nicht",
     ready: heading("Diese Seite gibt es nicht."),
   },
-  { name: "listening", path: "/design", ready: videoReady },
+  { name: "design system", path: "/design", ready: heading("Designsystem") },
 ];

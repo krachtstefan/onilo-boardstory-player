@@ -1,10 +1,10 @@
 # Player and teacher design
 
-These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3). “Aufnehmen” and “Anhören” now work in `/player`, “Aufnahmen” and “Bewertung” in `/recordings`. “Zuhören” still runs at `/design` too. Use “Entwurf” in the bottom left to switch to “Designsystem”, which shows the shared components in their different states.
+These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3). “Aufnehmen” and “Anhören” now work in `/player`, “Aufnahmen” and “Bewertung” in `/recordings`. [`/design`](https://boardstory.stefan.wtf/design) is the design system and shows the shared components in their different states.
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |
-| ![Listening: video, timeline with a section preview, and the settings under “Mehr”](screenshots/listening.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/recording/review.jpg) |
+| ![Listening: video, timeline and the settings under “Mehr”](screenshots/player/settings.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/recording/review.jpg) |
 
 | Aufnahmen | Bewertung |
 | --- | --- |
@@ -153,13 +153,7 @@ Built and checked against the [acceptance checks](accessibility.md):
 
 Vidstack's shortcuts work only in the editor and while listening with “Mehr” closed. The digits, J and L act on the whole story, which is wrong for a recording or a review, so all of them are off there and in the assessment dialog. The dialog's own keys are the arrows, the space bar, M and F. They do what its buttons do and stay inside the recording. At its end, the space bar starts it over.
 
-## What works in `/design`
-
-Playback, seeking, volume, mute, fullscreen, both speeds, “Zurück” and “Vor” with the three-second rule, the timeline preview and the chapter titles work with the real example video. Recording and review left `/design` with #7, the table and the assessment dialog with #8. “Vorlesen und aufnehmen” under “Zuhören” only points to the player.
-
-The design view uses the original [cue points](../src/assets/mond-chapters.json) even when a teacher has edited the example.
-
-A story without sections has no screen here. “Zurück” and “Vor” are disabled and explain why in a tooltip, the marks and the heading disappear. “Designsystem” shows the keys and the timeline in this state.
+## Decisions for later tickets
 
 ### Decided for #7
 

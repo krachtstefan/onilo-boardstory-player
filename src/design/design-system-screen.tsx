@@ -69,10 +69,10 @@ import { microphoneLevels, voiceLevels } from "./fixtures";
 import { Foundations } from "./foundations";
 import { Sample, Samples, Section } from "./sample";
 
-/** Every shared part in every state. Goes away with the design route. */
+/** Every shared part in every state. */
 export function DesignSystemScreen() {
   return (
-    <main className="mx-auto flex max-w-300 flex-col gap-5 px-4 py-6 min-[1201px]:pl-36">
+    <main className="mx-auto flex max-w-300 flex-col gap-5 px-4 py-6">
       <header>
         <OniloLogo />
         <h1 className="mt-4 type-heading text-primary">Designsystem</h1>

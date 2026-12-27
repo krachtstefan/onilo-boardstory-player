@@ -35,7 +35,7 @@ test("a long title stays inside the timeline preview", async ({ page }) => {
   expect((await preview.boundingBox())?.height).toBeLessThanOrEqual(66);
 });
 
-for (const path of ["/editor", "/design?screen=listening", "/player"]) {
+for (const path of ["/editor", "/player"]) {
   test(`${path}: a click beside a mark jumps to the exact start of its section`, async ({
     page,
   }) => {
