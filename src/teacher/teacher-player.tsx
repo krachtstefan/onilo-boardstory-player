@@ -97,8 +97,6 @@ export function TeacherControls({
   children?: ReactNode;
 }) {
   const narrow = children ? iconOnlyBesideAction : iconOnly;
-  // Without another button, the steps have room for their labels. Their icons don't say “5 Sek.”.
-  const narrowStep = children ? iconOnlyBesideAction : undefined;
   return (
     <section
       aria-label={t("playback.label")}
@@ -120,13 +118,8 @@ export function TeacherControls({
           {paused ? <PlayIcon className="fill-current" /> : <PauseIcon className="fill-current" />}
           <span className={narrow.label}>{paused ? t("playback.play") : t("playback.pause")}</span>
         </KeyButton>
-        <StepButton {...stepBack} disabled={disabled} shortcut="ArrowLeft" narrow={narrowStep} />
-        <StepButton
-          {...stepForward}
-          disabled={disabled}
-          shortcut="ArrowRight"
-          narrow={narrowStep}
-        />
+        <StepButton {...stepBack} disabled={disabled} shortcut="ArrowLeft" narrow={narrow} />
+        <StepButton {...stepForward} disabled={disabled} shortcut="ArrowRight" narrow={narrow} />
         {children}
         <div className="ml-auto flex items-center gap-1">
           <ShortcutLegend shortcuts={shortcuts} />
@@ -148,7 +141,7 @@ function StepButton({
   disabled,
 }: Step & {
   shortcut: "ArrowLeft" | "ArrowRight";
-  narrow: typeof iconOnly | undefined;
+  narrow: typeof iconOnly;
   disabled: boolean;
 }) {
   return (
@@ -161,7 +154,7 @@ function StepButton({
       className={cn(
         "gap-1.5 px-2",
         shortcut === "ArrowLeft" ? "min-w-34" : "min-w-28",
-        narrow?.button,
+        narrow.button,
       )}
       aria-label={label}
       onClick={onStep}
@@ -170,7 +163,7 @@ function StepButton({
       otherKey={otherKey}
     >
       <Icon />
-      <span className={narrow?.label}>{label}</span>
+      <span className={narrow.label}>{label}</span>
     </KeyButton>
   );
 }

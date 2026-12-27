@@ -28,7 +28,7 @@ const editor = {
   /** Rows of controls in windows of these widths. */
   rows: { 1920: 1, 1653: 1, 1652: 1, 1440: 1, 1366: 1, 1240: 1, 1024: 2, 640: 1 },
   /** The narrowest window in which these buttons have their labels. */
-  labelledFrom: { play: 1653, steps: 1653 },
+  labelledFrom: 1653,
 };
 const dialog = {
   name: "assessment dialog",
@@ -46,8 +46,8 @@ const dialog = {
     "M: Ton aus oder an",
     "F: Vollbild an oder aus",
   ],
-  rows: { 1920: 1, 1653: 1, 1652: 1, 1440: 1, 1366: 1, 1240: 1, 1024: 1, 640: 2 },
-  labelledFrom: { play: 1240, steps: 0 },
+  rows: { 1920: 1, 1653: 1, 1652: 1, 1440: 1, 1366: 1, 1240: 1, 1024: 1, 640: 1 },
+  labelledFrom: 1240,
 };
 const players = [editor, dialog];
 
@@ -154,10 +154,10 @@ for (const player of players) {
         expect(await rows(left)).toBe(1);
         expect(await rows(right)).toBe(1);
         expect(await rows([...left, ...right])).toBe(player.rows[width]);
-        const { play, steps } = labelledFrom;
-        await expect(left[0].getByText("Abspielen")).toBeVisible({ visible: width >= play });
-        await expect(left[1].getByText(player.back)).toBeVisible({ visible: width >= steps });
-        await expect(left[2].getByText(player.forward)).toBeVisible({ visible: width >= steps });
+        const visible = width >= labelledFrom;
+        await expect(left[0].getByText("Abspielen")).toBeVisible({ visible });
+        await expect(left[1].getByText(player.back)).toBeVisible({ visible });
+        await expect(left[2].getByText(player.forward)).toBeVisible({ visible });
       });
     }
   });
@@ -398,8 +398,9 @@ test("at the same width, every shared control has the same place, size and look 
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  // The last one is what the editor's card has in a window of this size.
-  for (const width of [500, 660, 975]) {
+  // In a card below about 560px, only the editor needs a second row. The last one is what its card
+  // has in a window of this size.
+  for (const width of [600, 660, 975]) {
     await test.step(`${width} pixels`, async () => {
       const inEditor = await sharedControls(page, editor, width);
       expect(inEditor.looks.filter(({ icon }) => icon)).toHaveLength(4);
