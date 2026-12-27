@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { elapsedAt, passageDuration, storyTimeAt } from "./passage";
+import { elapsedAt, passageDuration, storyTimeAt } from "../passage";
 
 test("a recording made at 0.75× lasts longer than its stretch of the story", () => {
   expect(passageDuration({ start: 60, end: 90, speed: 1 })).toBe(30);

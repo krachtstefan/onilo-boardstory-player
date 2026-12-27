@@ -169,4 +169,6 @@ At 640 × 400, the space left at 200% zoom in a 1280 × 800 window, the whole di
 
 **By hand.** I submitted readings with a real voice in desktop Chrome and in Safari, listened to them and went through the error states with the steps above.
 
-**Still open.** Using a screen reader. Private Safari windows store no recordings, so there is nothing to assess in one.
+**With VoiceOver.** In desktop Safari 27.0.1, I opened a reading, played it, chose a level, wrote a note and saved with the keyboard. Level and note were still there after a reload. VoiceOver didn't read “Bewertung gespeichert” ([#28](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)). To reach links such as “Aufnahmen” with the keyboard, Safari needs Option+Tab unless its settings say otherwise. The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step.
+
+**Still open.** In Safari, picture and voice were up to half a second apart in some replays ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)). Private Safari windows store no recordings, so there is nothing to assess in one.

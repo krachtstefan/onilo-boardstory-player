@@ -22,6 +22,13 @@ export const watchVoice = (page: Page) =>
     };
   });
 
+/** What the last voice the page has loaded is doing. Needs `watchVoice`. */
+export const voice = (page: Page) =>
+  page.evaluate(() => {
+    const { currentTime, paused, volume, muted, playbackRate } = window.testVoice ?? {};
+    return { currentTime, paused, volume, muted, playbackRate };
+  });
+
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 
@@ -34,7 +41,11 @@ export async function record(page: Page, start: number, seconds = 1.5) {
   await button(page, "Vorlesen und aufnehmen").click();
   await expect(page.getByRole("timer")).toBeVisible();
   await expect
-    .poll(() => storyTime(page), { timeout: (seconds + 5) * 1000 })
+    .poll(() => storyTime(page), {
+      timeout: (seconds + 5) * 1000,
+      // Playwright would soon look only once a second, and a short story could end before that.
+      intervals: [100],
+    })
     .toBeGreaterThan(start + seconds);
 }
 

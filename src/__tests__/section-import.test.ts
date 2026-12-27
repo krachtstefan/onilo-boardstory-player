@@ -1,14 +1,14 @@
 import { expect, test } from "vite-plus/test";
 import sample from "@/assets/abschnitte-beispiel.json?raw";
-import { readSectionFile } from "./section-import";
+import { readSectionFile } from "../section-import";
 
 const file = (content: unknown) =>
   new Blob([typeof content === "string" ? content : JSON.stringify(content)]);
 
-/** What an import into a 40-second story stores, without the ids. */
+/** Everything an import into a 40-second story stores, except the generated ids. */
 async function imported(content: unknown) {
   const sections = await readSectionFile(file(content), 40);
-  return sections?.map(({ start, title }) => (title === undefined ? { start } : { start, title }));
+  return sections?.map(({ id: _id, ...section }) => section);
 }
 
 test("reads the sample file teachers can download", async () => {

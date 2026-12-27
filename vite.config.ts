@@ -36,7 +36,8 @@ export default defineConfig({
   cacheDir: process.env["VITE_CACHE_DIR"] ?? "node_modules/.vite",
   plugins: lazyPlugins(() => [
     tailwindcss(),
-    tanstackStart({ spa: { enabled: true } }),
+    // Tests next to the routes aren't pages.
+    tanstackStart({ spa: { enabled: true }, router: { routeFileIgnorePattern: "__tests__" } }),
     viteReact(),
   ]),
 });

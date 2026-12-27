@@ -1,8 +1,8 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { positionAt } from "@/sections";
-import { StoryPlayer } from "./story-player";
-import { StoryProgress, StoryTimeline } from "./story-timeline";
+import { StoryPlayer } from "../story-player";
+import { StoryProgress, StoryTimeline } from "../story-timeline";
 
 beforeEach(() => {
   // jsdom has no layout. Keep Vidstack's visibility-based loading idle.

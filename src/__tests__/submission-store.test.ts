@@ -3,12 +3,12 @@
 import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vite-plus/test";
-import type { StoredSubmission } from "./submission-store";
-import { fillDisk, refuseDeletes, refuseReads } from "./test/break-store";
-import { databaseName } from "./test/lose-videos";
+import type { StoredSubmission } from "../submission-store";
+import { fillDisk, refuseDeletes, refuseReads } from "@/test/break-store";
+import { databaseName } from "@/test/lose-videos";
 
-type Library = typeof import("./story-library");
-type Store = typeof import("./submission-store");
+type Library = typeof import("../story-library");
+type Store = typeof import("../submission-store");
 
 let library: Library;
 let store: Store;
@@ -16,8 +16,8 @@ let store: Store;
 beforeEach(async () => {
   await Dexie.delete(databaseName);
   vi.resetModules();
-  library = await import("./story-library");
-  store = await import("./submission-store");
+  library = await import("../story-library");
+  store = await import("../submission-store");
 });
 
 afterEach(() => vi.restoreAllMocks());

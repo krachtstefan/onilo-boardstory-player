@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test } from "vite-plus/test";
-import { useListeningSettings } from "./use-listening-settings";
+import { useListeningSettings } from "../use-listening-settings";
 
 afterEach(() => {
   cleanup();

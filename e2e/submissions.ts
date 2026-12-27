@@ -108,6 +108,15 @@ export async function reviewReady(page: Page, name: string) {
   await videoReady(page);
 }
 
+export const openButton = (page: Page, name: string) =>
+  page.getByRole("button", { name: new RegExp(`^Öffnen: Aufnahme von ${name},`) });
+
+/** Opens a reading from the list and waits until it could play. */
+export async function openFromList(page: Page, name: string) {
+  await openButton(page, name).click();
+  await reviewReady(page, name);
+}
+
 /** Opens Leni's assessed reading by its address. */
 export async function openLeni(page: Page) {
   await seed(page, [leni], "/recordings?submission=leni");

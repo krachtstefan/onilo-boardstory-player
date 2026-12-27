@@ -2,16 +2,16 @@ import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { recordings, submissions } from "./database";
-import { countDown } from "./player/countdown";
-import * as store from "./submission-store";
-import { fakeMedia } from "./test/fake-media";
-import { fakeMicrophone } from "./test/fake-microphone";
-import { fillDisk } from "./test/break-store";
-import { objectUrls } from "./test/object-urls";
-import { stubLayout, visit } from "./test/visit";
+import { recordings, submissions } from "@/database";
+import { countDown } from "../countdown";
+import * as store from "@/submission-store";
+import { fakeMedia } from "@/test/fake-media";
+import { fakeMicrophone } from "@/test/fake-microphone";
+import { fillDisk } from "@/test/break-store";
+import { objectUrls } from "@/test/object-urls";
+import { stubLayout, visit } from "@/test/visit";
 
-vi.mock("./player/countdown", { spy: true });
+vi.mock("../countdown", { spy: true });
 
 let media: ReturnType<typeof fakeMedia>;
 let microphone: ReturnType<typeof fakeMicrophone>;

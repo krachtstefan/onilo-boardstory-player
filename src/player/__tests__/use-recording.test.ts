@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test } from "vite-plus/test";
-import { useRecording } from "./use-recording";
+import { useRecording } from "../use-recording";
 
 afterEach(cleanup);
 

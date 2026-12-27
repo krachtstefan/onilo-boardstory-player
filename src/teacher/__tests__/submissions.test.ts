@@ -5,7 +5,7 @@ import {
   filterSubmissions,
   noFilters,
   submittedStories,
-} from "./submissions";
+} from "../submissions";
 
 const submission = (
   id: string,

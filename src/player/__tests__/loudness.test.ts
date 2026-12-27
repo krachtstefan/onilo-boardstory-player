@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { barsOf, measure, watchSilence } from "./loudness";
+import { barsOf, measure, watchSilence } from "../loudness";
 
 const tone = (peak: number) =>
   Float32Array.from({ length: 480 }, (_, index) => peak * Math.sin((index * Math.PI) / 24));

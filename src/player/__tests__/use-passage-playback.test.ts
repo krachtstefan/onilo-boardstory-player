@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { expect, test, vi } from "vite-plus/test";
-import { passageControls, usePassageBounds } from "./use-passage-playback";
+import { passageControls, usePassageBounds } from "../use-passage-playback";
 
 const player = vi.hoisted(() => ({
   paused: true,

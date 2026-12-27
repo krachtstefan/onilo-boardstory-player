@@ -13,14 +13,14 @@ import {
   storyPicker,
   type,
   upload,
-} from "./test/editor";
-import { deleteStory, exampleId, openStory } from "./story-library";
-import { exampleStory } from "./example-story";
-import { fillDisk } from "./test/break-store";
-import { whileHeld } from "./test/hold-store";
-import { databaseName, loseVideos } from "./test/lose-videos";
-import { objectUrls } from "./test/object-urls";
-import { visit } from "./test/visit";
+} from "@/test/editor";
+import { deleteStory, exampleId, openStory } from "@/story-library";
+import { exampleStory } from "@/example-story";
+import { fillDisk } from "@/test/break-store";
+import { whileHeld } from "@/test/hold-store";
+import { databaseName, loseVideos } from "@/test/lose-videos";
+import { objectUrls } from "@/test/object-urls";
+import { visit } from "@/test/visit";
 
 const exampleTitle = exampleStory.title;
 

@@ -11,11 +11,19 @@ import {
   video,
   videoReady,
 } from "./pages";
-import { button, record, recordAndStop, storyTime, submitAs, watchVoice } from "./recording";
-import { breakStore, emil, leni, loseVoice, reviewOf, reviewReady, seed } from "./submissions";
+import { button, record, recordAndStop, storyTime, submitAs, voice, watchVoice } from "./recording";
+import {
+  breakStore,
+  emil,
+  leni,
+  loseVoice,
+  openButton,
+  openFromList,
+  reviewOf,
+  reviewReady,
+  seed,
+} from "./submissions";
 
-const openButton = (page: Page, name: string) =>
-  page.getByRole("button", { name: new RegExp(`^Öffnen: Aufnahme von ${name},`) });
 const timeline = (page: Page) => page.getByRole("slider", { name: "Zeitleiste der Aufnahme" });
 const unavailable = (page: Page) =>
   page.getByText("Diese Aufnahme ist in diesem Browser nicht verfügbar.");
@@ -24,22 +32,11 @@ const addressOf = (page: Page) => {
   return pathname + search;
 };
 
-const voice = (page: Page) =>
-  page.evaluate(() => {
-    const { currentTime, paused, volume, muted, playbackRate } = window.testVoice ?? {};
-    return { currentTime, paused, volume, muted, playbackRate };
-  });
-
 /** Plays until the voice is clearly under way. */
 async function hear(page: Page) {
   await button(page, "Abspielen").click();
   await expect.poll(async () => (await voice(page)).currentTime).toBeGreaterThan(0.5);
   expect((await voice(page)).paused).toBe(false);
-}
-
-async function openFromList(page: Page, name: string) {
-  await openButton(page, name).click();
-  await reviewReady(page, name);
 }
 
 test("a reading submitted in the player is found, heard and assessed", async ({ page }) => {

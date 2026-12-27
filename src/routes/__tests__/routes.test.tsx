@@ -1,9 +1,9 @@
 import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { addStory, deleteStory, loadActiveStory, renameStory, resetExample } from "./story-library";
-import { objectUrls } from "./test/object-urls";
-import { stubLayout, visit } from "./test/visit";
+import { addStory, deleteStory, loadActiveStory, renameStory, resetExample } from "@/story-library";
+import { objectUrls } from "@/test/object-urls";
+import { stubLayout, visit } from "@/test/visit";
 
 beforeEach(() => {
   stubLayout({ visible: false });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { fakeMedia } from "../test/fake-media";
-import { playAlong } from "./voice";
+import { fakeMedia } from "@/test/fake-media";
+import { playAlong } from "../voice";
 
 let media: ReturnType<typeof fakeMedia>;
 let video: HTMLVideoElement;
