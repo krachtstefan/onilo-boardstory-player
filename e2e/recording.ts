@@ -1,6 +1,6 @@
 import { type Page, expect } from "@playwright/test";
 import type { StoredSubmission } from "../src/submission-store";
-import { databaseName } from "../src/test/lose-videos";
+import { transactions } from "./database";
 import { moveTo, video } from "./pages";
 
 declare global {
@@ -53,24 +53,20 @@ export async function submitAs(page: Page, animal: string, name: string) {
 }
 
 /** Every submission in this browser, with the length and sound of its decoded audio. */
-export const submitted = (page: Page) =>
-  page.evaluate(async (name) => {
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(name);
-      request.addEventListener("success", () => resolve(request.result));
-      request.addEventListener("error", () => reject(request.error));
+export async function submitted(page: Page) {
+  const transact = await transactions(page);
+  return transact.evaluate(async (run) => {
+    const stored = await run(["submissions", "recordings"], "readonly", (transaction) => {
+      const submissions: IDBRequest<StoredSubmission[]> = transaction
+        .objectStore("submissions")
+        .getAll();
+      const recordings: IDBRequest<{ id: string; audio: Blob }[]> = transaction
+        .objectStore("recordings")
+        .getAll();
+      return { submissions, recordings };
     });
-    const all = <Row>(table: string) =>
-      new Promise<Row[]>((resolve, reject) => {
-        const request = database.transaction(table).objectStore(table).getAll();
-        request.addEventListener("success", () => resolve(request.result));
-        request.addEventListener("error", () => reject(request.error));
-      });
-    const [submissions, recordings] = await Promise.all([
-      all<StoredSubmission>("submissions"),
-      all<{ id: string; audio: Blob }>("recordings"),
-    ]);
-    database.close();
+    const submissions = stored.submissions.result;
+    const recordings = stored.recordings.result;
     const context = new AudioContext();
     try {
       const withAudio = submissions.map(async (submission) => {
@@ -84,4 +80,5 @@ export const submitted = (page: Page) =>
     } finally {
       await context.close();
     }
-  }, databaseName);
+  });
+}

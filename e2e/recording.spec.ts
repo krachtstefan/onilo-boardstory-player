@@ -1,7 +1,7 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { exampleStory } from "../src/example-story";
-import { databaseName } from "../src/test/lose-videos";
+import { transactions } from "./database";
 import { provideMicrophone } from "./microphone";
 import {
   animationsDone,
@@ -409,23 +409,17 @@ test("a child can submit after the teacher deletes the upload in another tab", a
   await editor.getByRole("dialog").getByRole("button", { name: "Löschen" }).click();
   await expect(button(editor, "Beispiel zurücksetzen")).toBeVisible();
 
+  const transact = await transactions(editor);
   const storedVideos = () =>
-    editor.evaluate(async (name) => {
-      const rows = await new Promise<{ video: Blob }[]>((resolve, reject) => {
-        const open = indexedDB.open(name);
-        open.addEventListener("error", () => reject(open.error));
-        open.addEventListener("success", () => {
-          const db = open.result;
-          const request = db.transaction("videos").objectStore("videos").getAll();
-          request.addEventListener("success", () => resolve(request.result));
-          request.addEventListener("error", () => reject(request.error));
-          db.close();
-        });
+    transact.evaluate(async (run) => {
+      const rows = await run(["videos"], "readonly", (transaction) => {
+        const all: IDBRequest<{ video: Blob }[]> = transaction.objectStore("videos").getAll();
+        return all;
       });
       return Promise.all(
-        rows.map(async (row) => Array.from(new Uint8Array(await row.video.arrayBuffer()))),
+        rows.result.map(async (row) => Array.from(new Uint8Array(await row.video.arrayBuffer()))),
       );
-    }, databaseName);
+    });
   expect(await storedVideos()).toEqual([]);
   await button(page, "Abgeben").click();
   await submitAs(page, "Hase", "Leni");

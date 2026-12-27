@@ -1,7 +1,7 @@
 import { type Page, expect } from "@playwright/test";
 import { passageDuration } from "../src/passage";
 import type { StoredSubmission } from "../src/submission-store";
-import { databaseName } from "../src/test/lose-videos";
+import { transactions } from "./database";
 import { video, videoReady } from "./video";
 
 /** A submission a test puts into the database, with a hum as long as its passage as the voice. */
@@ -83,30 +83,19 @@ export async function seed(page: Page, submissions: readonly Demo[], path = "/re
   await page.goto("/recordings");
   // The app creates its database on the first visit.
   await expect(page.getByRole("main").getByText(/^Noch keine|Aufnahmen? · /)).toBeVisible();
-  await page.evaluate(
-    async ({ name, demos }) => {
-      const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open(name);
-        request.addEventListener("success", () => resolve(request.result));
-        request.addEventListener("error", () => reject(request.error));
-      });
-      const voices = await Promise.all(
-        demos.map(async ({ submission: { id }, voice }) => ({
-          id,
-          audio: await (await fetch(voice)).blob(),
-        })),
-      );
-      const transaction = database.transaction(["submissions", "recordings"], "readwrite");
+  const transact = await transactions(page);
+  await transact.evaluate(async (run, demos) => {
+    const voices = await Promise.all(
+      demos.map(async ({ submission: { id }, voice }) => ({
+        id,
+        audio: await (await fetch(voice)).blob(),
+      })),
+    );
+    await run(["submissions", "recordings"], "readwrite", (transaction) => {
       for (const { submission } of demos) transaction.objectStore("submissions").put(submission);
       for (const voice of voices) transaction.objectStore("recordings").put(voice);
-      await new Promise((resolve, reject) => {
-        transaction.addEventListener("complete", resolve);
-        transaction.addEventListener("error", () => reject(transaction.error));
-      });
-      database.close();
-    },
-    { name: databaseName, demos: submissions.map(stored) },
-  );
+    });
+  }, submissions.map(stored));
   await page.goto(path);
 }
 
@@ -138,15 +127,11 @@ export const breakStore = (page: Page, method: "put" | "delete") =>
   }, method);
 
 /** Removes every voice from the database. */
-export const loseVoice = (page: Page) =>
-  page.evaluate(async (name) => {
-    const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(name);
-      request.addEventListener("success", () => resolve(request.result));
-      request.addEventListener("error", () => reject(request.error));
-    });
-    const transaction = database.transaction("recordings", "readwrite");
-    transaction.objectStore("recordings").clear();
-    await new Promise((resolve) => transaction.addEventListener("complete", resolve));
-    database.close();
-  }, databaseName);
+export async function loseVoice(page: Page) {
+  const transact = await transactions(page);
+  await transact.evaluate((run) =>
+    run(["recordings"], "readwrite", (transaction) => {
+      transaction.objectStore("recordings").clear();
+    }),
+  );
+}
