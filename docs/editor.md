@@ -8,7 +8,7 @@ There is no save button. A title or a time is saved when you press Enter or leav
 
 Press “Video hochladen” and choose an MP4 file of up to 500 MB. The text that children read has to be visible in the video already. The file stays on your computer.
 
-The new story opens with its file name as the title. The title is selected, so you can type a better one right away. It is also the story that children now see in the player.
+The new story opens with its file name as the title. The title is selected, so you can type a better one right away. It can have up to 100 characters. It is also the story that children now see in the player.
 
 ![The new story without sections. The title is selected, and the list offers an import and a sample file](screenshots/editor/uploaded.jpg)
 
@@ -63,7 +63,7 @@ Someone may already have the times in a file. The menu next to “Abschnitte” 
 
 ![The open menu: Abschnitte aus Datei importieren, Beispieldatei herunterladen and, in red, Alle Abschnitte entfernen](screenshots/editor/menu.jpg)
 
-The file is JSON. Each entry has a start in seconds and can have a title:
+The file is JSON and can have up to 1 MB. Each entry has a start in seconds and can have a title:
 
 ```json
 [
