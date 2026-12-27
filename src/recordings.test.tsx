@@ -339,6 +339,157 @@ describe("listening", () => {
   });
 });
 
+/** Opens Emil's reading, 40 seconds of voice for the story from 1:00 to 1:30. */
+async function openPlayer() {
+  await submit("emil");
+  await visit("/recordings");
+  const opened = await open();
+  const picture = video();
+  if (!picture) throw new Error("Missing video");
+  await waitFor(() => expect(picture.currentTime).toBe(60));
+  const voice = media.voice();
+  const pressed = async (label: string) => {
+    opened.press(label);
+    await waitFor(() => opened.button(label === "Pause" ? "Abspielen" : "Pause"));
+  };
+  return { ...opened, picture, voice, pressed };
+}
+const legend = async (press: (label: string) => void) => {
+  press("Tastenkürzel");
+  return (await screen.findByRole("dialog", { name: "Tastenkürzel" })).textContent;
+};
+
+/** The names of what is told to pause before the dialog goes away, which would stop it anyway. */
+function watchPauses(dialog: HTMLElement, players: Record<string, HTMLMediaElement>) {
+  const paused = new Set<string>();
+  for (const [name, player] of Object.entries(players)) {
+    vi.spyOn(player, "pause").mockImplementation(() => {
+      if (dialog.isConnected) paused.add(name);
+    });
+  }
+  return paused;
+}
+
+describe("playing", () => {
+  test("the click itself starts the voice, once, so that Safari lets it play later", async () => {
+    const { picture, voice, press, pressed } = await openPlayer();
+    const started: string[] = [];
+    picture.addEventListener("play", () => started.push("picture"));
+    voice.addEventListener("play", () => started.push("voice"));
+    press("Abspielen");
+    expect(started[0]).toBe("voice");
+    await waitFor(() => expect(started).toEqual(["voice", "picture", "voice"]));
+    await pressed("Pause");
+    started.length = 0;
+    await pressed("Abspielen");
+    expect(started).toEqual(["picture", "voice"]);
+  });
+
+  test("quick steps add up before the player reports them", async () => {
+    const { element, picture, press } = await openPlayer();
+    for (const _ of Array(3).keys()) press("5 Sek. vor");
+    expect(picture.currentTime).toBe(71.25);
+    press("5 Sek. zurück");
+    expect(picture.currentTime).toBe(67.5);
+    fireEvent.keyDown(element.querySelector("section button") ?? element, {
+      key: "ArrowRight",
+      shiftKey: true,
+    });
+    expect(picture.currentTime).toBe(78.75);
+  });
+
+  test("a video that breaks off leaves the voice alone, at the same place", async () => {
+    const { dialog, picture, voice, press, pressed, button, times } = await openPlayer();
+    press("Ton ausschalten");
+    expect(voice.muted).toBe(true);
+    button("Abspielen").focus();
+    await pressed("Abspielen");
+    media.playTo(picture, 69);
+    media.playTo(voice, 12);
+    act(() => media.breakOff(picture));
+    await dialog.findByText("Das Video ist nicht verfügbar.");
+    await waitFor(() => expect(document.activeElement).toBe(button("Abspielen")));
+    expect([voice.paused, voice.muted, times()[0]]).toEqual([true, true, "0:12"]);
+    expect(dialog.queryByRole("button", { name: "Vollbild" })).toBeNull();
+    expect(await legend(press)).not.toContain("Vollbild");
+    await pressed("Abspielen");
+    expect(voice.paused).toBe(false);
+    press("Ton einschalten");
+    expect(voice.muted).toBe(false);
+    press("5 Sek. vor");
+    press("5 Sek. vor");
+    expect(voice.currentTime).toBe(22);
+    media.playTo(voice, 40);
+    await waitFor(() => expect(button("Abspielen")).toBeTruthy());
+    expect([voice.paused, times()[0]]).toEqual([true, "0:40"]);
+  });
+
+  test("a voice that breaks off stops the video and can be loaded again", async () => {
+    const { dialog, picture, voice, button, press, pressed, playable } = await openPlayer();
+    await pressed("Abspielen");
+    media.playTo(picture, 69);
+    act(() => media.breakOff(voice));
+    expect([picture.paused, voice.paused]).toEqual([true, true]);
+    expect(dialog.getByText("Die Sprachaufnahme konnte nicht geladen werden.")).toBeTruthy();
+    await waitFor(() => expect(button("Abspielen").getAttribute("aria-disabled")).toBe("true"));
+    expect(button("Vollbild")).toBeTruthy();
+    button("Erneut versuchen").focus();
+    press("Erneut versuchen");
+    expect(document.activeElement).toBe(button("Abspielen"));
+    await playable();
+    expect(media.voice()).not.toBe(voice);
+    await waitFor(() => expect(media.voice().currentTime).toBeCloseTo(12));
+    expect(await legend(press)).toContain("Vollbild");
+  });
+
+  test("closing stops the voice and the video while the dialog is still there", async () => {
+    const { element, picture, voice, press, pressed, closed } = await openPlayer();
+    await pressed("Abspielen");
+    const pauses = watchPauses(element, { picture, voice });
+    press("Abbrechen");
+    await closed();
+    expect(pauses).toEqual(new Set(["picture", "voice"]));
+  });
+
+  test("closing stops the voice alone while the dialog is still there", async () => {
+    await submit("emil", { storyId: "lost" }, new Blob(["video"]));
+    await videos.delete("lost");
+    await visit("/recordings");
+    const { element, press, button, closed } = await open();
+    await screen.findByText("Das Video ist nicht verfügbar.");
+    press("Abspielen");
+    await waitFor(() => expect(button("Pause")).toBeTruthy());
+    const pauses = watchPauses(element, { voice: media.voice() });
+    press("Abbrechen");
+    await closed();
+    expect(pauses).toEqual(new Set(["voice"]));
+  });
+
+  test("without voice and video, only the voice is reported, and there is no fullscreen", async () => {
+    await submit("emil", { storyId: "lost" }, new Blob(["video"]));
+    await videos.delete("lost");
+    await recordings.delete("emil");
+    await visit("/recordings?submission=emil");
+    const { dialog, press } = await review();
+    await screen.findByText("Die Sprachaufnahme konnte nicht geladen werden.");
+    expect(dialog.queryByText("Das Video ist nicht verfügbar.")).toBeNull();
+    await waitFor(() => expect(dialog.queryByRole("button", { name: "Vollbild" })).toBeNull());
+    expect(await legend(press)).not.toContain("Vollbild");
+  });
+
+  test("while the video loads, the player says so and stays locked", async () => {
+    const release = media.holdBack();
+    await submit("emil");
+    await visit("/recordings?submission=emil");
+    const { dialog, button, playable } = await review();
+    expect(dialog.getByText("Das Video wird geladen …")).toBeTruthy();
+    expect(button("Abspielen").getAttribute("aria-disabled")).toBe("true");
+    release();
+    await playable();
+    expect(dialog.queryByText("Das Video wird geladen …")).toBeNull();
+  });
+});
+
 describe("assessing", () => {
   test("a submission can't play or be assessed until its voice has loaded", async () => {
     await submit("emil", { assessment: { level: "good", note: "Liest ruhig." } });
