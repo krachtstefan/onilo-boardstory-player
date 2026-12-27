@@ -533,7 +533,7 @@ const states: PageCase[] = [
       await videoReady(page);
       await holdUploads(page);
       await uploadStory(page);
-      await expect(page.getByText(/^Das Video wird geprüft/)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Wird geprüft …" })).toBeDisabled();
     },
   },
   {

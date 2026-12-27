@@ -42,6 +42,8 @@ const savedTitle = async () => (await savedLibrary()).active.title;
 const mp4 = (name = "Der Drache.mp4", content = "\0\0\0\x18ftypmp42") =>
   new File([content], name, { type: "video/mp4" });
 
+const uploadButton = (name: string) => screen.findByRole("button", { name });
+
 describe("stories", () => {
   test("the example is listed and active on the first visit", async () => {
     await visit("/editor");
@@ -317,13 +319,13 @@ describe("uploading", () => {
 
   test("a new story opens with its file name selected as title", async () => {
     choose(mp4("Der Drache im Schulgarten.MP4"));
-    await screen.findByText("Das Video wird geprüft und gespeichert …");
+    await uploadButton("Wird geprüft …");
     const field = await titled("Der Drache im Schulgarten");
     // The story opens as soon as it is stored, just before the upload reports its result.
     await waitFor(() => expect(document.activeElement).toBe(field));
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, field.value.length]);
     expect(await openStoryTitle()).toBe("Der Drache im Schulgarten");
-    await waitFor(() => expect(screen.queryByText(/wird geprüft/)).toBeNull());
+    await uploadButton("Video hochladen");
     // Only the editor's own player still holds a video.
     await waitFor(() => expect(objectUrls.open()).toHaveLength(1));
 
@@ -400,10 +402,7 @@ describe("uploading", () => {
   test("a second video has to wait for the first", async () => {
     const release = media.holdBack();
     choose(mp4("Erstes.mp4"));
-    const button = await screen.findByRole("button", {
-      name: "Video hochladen",
-      description: /Das Video wird geprüft und gespeichert …/,
-    });
+    const button = await uploadButton("Wird geprüft …");
     expect(button.getAttribute("aria-disabled")).toBe("true");
     choose(mp4("Zweites.mp4"));
     release();
@@ -412,6 +411,19 @@ describe("uploading", () => {
     expect((await savedLibrary()).stories).toHaveLength(2);
     choose(mp4("Zweites.mp4"));
     await titled("Zweites");
+  });
+
+  test("screen readers hear that an upload has started", async () => {
+    const release = media.holdBack();
+    // A status that only appears together with its text would stay silent.
+    const statuses = screen.getAllByRole("status");
+    const heard = () => statuses.map(({ textContent }) => textContent).join("");
+    expect(heard()).toBe("");
+    choose(mp4());
+    await waitFor(() => expect(heard()).toBe("Das Video wird geprüft und gespeichert …"));
+    release();
+    await titled("Der Drache");
+    await waitFor(() => expect(heard()).toBe(""));
   });
 
   test("the new story opens even if the teacher switched and deleted stories meanwhile", async () => {
@@ -460,7 +472,6 @@ describe("uploading", () => {
 });
 
 describe("leaving the editor during an upload", () => {
-  const uploading = "Das Video wird geprüft und gespeichert …";
   let go: (path: string, heading: string) => Promise<HTMLElement>;
   let release: () => void;
 
@@ -482,11 +493,10 @@ describe("leaving the editor during an upload", () => {
 
   test("coming back shows that it's still running, and a second one has to wait", async () => {
     choose(mp4("Erstes.mp4"));
-    await screen.findByText(uploading);
+    await uploadButton("Wird geprüft …");
     await leave();
     await comeBack();
-    expect(await screen.findByText(uploading)).toBeTruthy();
-    const button = screen.getByRole("button", { name: "Video hochladen" });
+    const button = await uploadButton("Wird geprüft …");
     expect(button.getAttribute("aria-disabled")).toBe("true");
     choose(mp4("Zweites.mp4"));
     release();
@@ -504,7 +514,7 @@ describe("leaving the editor during an upload", () => {
     const field = await titled("Der Drache");
     await waitFor(() => expect(document.activeElement).toBe(field));
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, "Der Drache".length]);
-    expect(screen.queryByText(uploading)).toBeNull();
+    expect(await uploadButton("Video hochladen")).toBeTruthy();
 
     await leave();
     const heading = await comeBack();

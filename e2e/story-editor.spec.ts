@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 import { exampleStory } from "../src/example-story";
 import {
   animationsDone,
@@ -20,6 +20,17 @@ const sectionTime = (page: Page, number: number) =>
   page.getByRole("textbox", { name: `Beginn von Abschnitt ${number}`, exact: true });
 const sectionTitle = (page: Page, number: number) =>
   page.getByRole("textbox", { name: `Titel von Abschnitt ${number}`, exact: true });
+
+/** Measured from the top of the page, because a small window scrolls to a field that gets the focus. */
+const boxesOf = (locators: Locator[]) =>
+  Promise.all(
+    locators.map((locator) =>
+      locator.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x: x + window.scrollX, y: y + window.scrollY, width, height };
+      }),
+    ),
+  );
 
 test("a teacher uploads a video, divides it and opens it in the player", async ({ page }) => {
   await page.goto("/editor");
@@ -85,38 +96,65 @@ test("the controls above the player share one line and never change places", asy
   const resetOrDelete = page.getByRole("button", {
     name: /^(Beispiel zurücksetzen|Boardstory löschen)$/,
   });
+  const upload = page.getByRole("button", { name: /^(Video hochladen|Wird geprüft …)$/ });
   const controls = [
     storyPicker(page),
     page.getByRole("link", { name: "Im Player ansehen" }),
     resetOrDelete,
-    page.getByRole("button", { name: "Video hochladen" }),
+    upload,
   ];
-  const boxes = () => Promise.all(controls.map((control) => control.boundingBox()));
-  for (const [width, height] of [
-    [1920, 1080],
-    [1280, 800],
-  ] as const) {
+  const content = [
+    page.getByRole("region", { name: "Wiedergabe" }),
+    page.getByRole("textbox", { name: "Titel der Boardstory" }),
+  ];
+  const boxes = () => boxesOf(controls);
+  const everything = () => boxesOf([...controls, ...content]);
+  const wrongFile = page.getByText(/^Wählen Sie eine MP4-Datei/);
+  for (const { width, height, lines } of [
+    { width: 1920, height: 1080, lines: 1 },
+    { width: 1280, height: 800, lines: 1 },
+    // Too narrow for one line.
+    { width: 640, height: 400, lines: 2 },
+  ]) {
     await test.step(`${width} × ${height}`, async () => {
       await page.setViewportSize({ width, height });
       await pickStory(page, `${exampleStory.title} (Beispiel)`);
       await expect(resetOrDelete).toHaveText("Zurücksetzen");
       const before = await boxes();
-      expect(new Set(before.map((box) => box && `${box.y} ${box.height}`)).size).toBe(1);
+      expect(new Set(before.map((box) => `${box.y} ${box.height}`)).size).toBe(lines);
 
       await uploadStory(page, "Der kleine Drache und die lange Reise zum Regenbogen am Meer.mp4");
       await expect(resetOrDelete).toHaveText("Löschen");
+      await expect(upload).toBeEnabled();
+      await videoReady(page);
       expect(await boxes()).toEqual(before);
+      // No message is open now, so only the upload could move something.
+      const quiet = await everything();
 
-      await uploadStory(page, "Der Drache.mov");
-      await expect(page.getByText(/^Wählen Sie eine MP4-Datei/)).toBeVisible();
+      // This upload fails at the end, so the same story stays open.
+      const fail = await holdUploads(page);
+      await upload.focus();
+      await uploadStory(page, "Der Drache.mp4", Buffer.from("not a video"));
+      await expect(upload).toBeDisabled();
+      expect(await everything()).toEqual(quiet);
+      await expect(upload).toHaveAccessibleName("Wird geprüft …");
+      await expect(upload).toBeFocused();
+      await fail();
+      await expect(wrongFile).toBeVisible();
+      await expect(upload).toHaveAccessibleName("Video hochladen");
+      await expect(upload).toBeFocused();
       expect(await boxes()).toEqual(before);
 
       const release = await holdUploads(page);
       await uploadStory(page);
-      await expect(page.getByText(/^Das Video wird geprüft/)).toBeVisible();
-      expect(await boxes()).toEqual(before);
+      await expect(upload).toBeDisabled();
+      await expect(wrongFile).toBeHidden();
+      expect(await everything()).toEqual(quiet);
       await release();
-      await expect(page.getByText(/^Das Video wird geprüft/)).toBeHidden();
+      await expect(storyPicker(page)).toHaveText("Der Drache im Schulgarten");
+      await expect(upload).toBeEnabled();
+      await videoReady(page);
+      expect(await everything()).toEqual(quiet);
     });
   }
 });
@@ -205,8 +243,7 @@ test("an upload goes on while the teacher is on another page", async ({ page }) 
   const editor = page.getByRole("link", { name: "Boardstory vorbereiten" });
   await recordings.click();
   await editor.click();
-  await expect(page.getByText(/^Das Video wird geprüft/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Video hochladen" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Wird geprüft …" })).toBeDisabled();
   await recordings.click();
   await release();
   await editor.click();

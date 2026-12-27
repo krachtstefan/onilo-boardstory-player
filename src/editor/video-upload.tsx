@@ -3,7 +3,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { t } from "@/i18n";
 import { introId } from "@/teacher/teacher-layout";
 import { LoaderCircleIcon, UploadIcon } from "lucide-react";
-import { useId, useRef } from "react";
+import { type ReactNode, useId, useRef } from "react";
 import { FileInput } from "./file-input";
 import { type Upload, startUpload } from "./upload";
 
@@ -19,10 +19,18 @@ export function VideoUpload({ upload }: { upload: Upload }) {
         onClick={() => input.current?.click()}
         disabled={running}
         focusableWhenDisabled
-        aria-describedby={`${introId} ${id}-progress ${id}-problem`}
+        aria-describedby={`${introId} ${id}-problem`}
       >
-        <UploadIcon />
-        {t("editor.upload")}
+        {running ? (
+          <LoaderCircleIcon className="animate-spin motion-reduce:animate-none" />
+        ) : (
+          <UploadIcon />
+        )}
+        {/* Both texts lie in one cell, so the button is always as wide as the longer one. */}
+        <span className="grid text-left *:col-start-1 *:row-start-1">
+          <ButtonText shown={!running}>{t("editor.upload")}</ButtonText>
+          <ButtonText shown={running}>{t("editor.uploading")}</ButtonText>
+        </span>
       </Button>
       <FileInput
         ref={input}
@@ -30,23 +38,20 @@ export function VideoUpload({ upload }: { upload: Upload }) {
         accept="video/mp4,.mp4"
         onFile={startUpload}
       />
-      <output
-        id={`${id}-progress`}
-        className="order-last flex basis-full items-center justify-end gap-1.5 type-small-strong text-primary empty:hidden"
-      >
-        {running && (
-          <>
-            <LoaderCircleIcon
-              aria-hidden="true"
-              className="size-4 animate-spin motion-reduce:animate-none"
-            />
-            {t("editor.uploading")}
-          </>
-        )}
-      </output>
+      {/* Always there, or screen readers would miss the text. They may ignore a button's new name. */}
+      <output className="sr-only">{running && t("editor.uploadStarted")}</output>
       <FieldError id={`${id}-problem`} className="order-last mt-0 basis-full justify-end">
         {upload.status === "failed" && t(`editor.uploadProblem.${upload.problem}`)}
       </FieldError>
     </>
+  );
+}
+
+/** While it isn't shown, it takes its space but isn't part of the button's name. */
+function ButtonText({ shown, children }: { shown: boolean; children: ReactNode }) {
+  return (
+    <span aria-hidden={!shown} className={shown ? undefined : "invisible"}>
+      {children}
+    </span>
   );
 }

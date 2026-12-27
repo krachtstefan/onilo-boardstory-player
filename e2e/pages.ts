@@ -66,10 +66,11 @@ export async function bufferStory(page: Page) {
 const storyFile = readFileSync(new URL("./fixtures/story.mp4", import.meta.url));
 
 /** Uploads a small video in the editor. */
-export const uploadStory = (page: Page, name = "Der Drache im Schulgarten.mp4") =>
-  page
-    .getByLabel("Video hochladen")
-    .setInputFiles({ name, mimeType: "video/mp4", buffer: storyFile });
+export const uploadStory = (
+  page: Page,
+  name = "Der Drache im Schulgarten.mp4",
+  buffer = storyFile,
+) => page.getByLabel("Video hochladen").setInputFiles({ name, mimeType: "video/mp4", buffer });
 
 /** Stops uploads at their first step, reading the file, until the returned function is called. */
 export async function holdUploads(page: Page) {
@@ -90,7 +91,7 @@ export async function openNewStory(page: Page) {
   await uploadStory(page);
   await expect(page.getByText("Noch keine Abschnitte.")).toBeVisible();
   // The story opens just before the upload reports its result.
-  await expect(page.getByText(/^Das Video wird geprüft/)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Video hochladen" })).toBeEnabled();
   await videoReady(page);
 }
 
