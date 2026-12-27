@@ -159,10 +159,8 @@ Reloading the page or closing the tab shows the browser's own warning. Without a
 
 ## Verification
 
-I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. Reading very quietly, listening without headphones, pulling out the microphone and “Langsamer” worked too. These checks are still open:
+I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. The browser's question and the explanation before it, “Ich höre dich nicht” with the input volume at zero, reading very quietly, listening without headphones, pulling out the microphone and “Langsamer” worked too. These checks are still open:
 
-- The browser's question, and the player's explanation before it
-- Whether a muted microphone brings up “Ich höre dich nicht”
 - Switching tabs and pressing the media keys while recording
 - A wireless headset that starts more slowly than AirPods
 
