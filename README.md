@@ -231,6 +231,7 @@ I left out accounts, a phone layout and sharing stories on purpose.
 - [Replace the video player software before its support ends in 2028](https://github.com/krachtstefan/onilo-boardstory-player/issues/35)
 - [Keep voice and picture together when replaying a recording in Safari](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)
 - [Let the screen reader confirm that a recording or assessment was saved](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)
+- [Ask the browser to keep children's recordings when the disk is full](https://github.com/krachtstefan/onilo-boardstory-player/issues/44)
 - [Finish testing with more headsets and a screen reader](https://github.com/krachtstefan/onilo-boardstory-player/issues/39)
 - [Add stronger protection against malicious code](https://github.com/krachtstefan/onilo-boardstory-player/issues/40)
 - [Make the automatic tests finish faster](https://github.com/krachtstefan/onilo-boardstory-player/issues/26)
