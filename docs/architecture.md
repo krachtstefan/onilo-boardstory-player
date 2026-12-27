@@ -1,36 +1,64 @@
-# Browser architecture
+# Architecture
 
-On a direct visit, serve the SPA shell for each application route. Preserve static asset requests. TanStack Router loads the matched view on the client. Verify deep links and refreshes on Vercel, then check a cold `/player` visit for editor-only JavaScript.
+The app runs entirely in the browser. There is no server for data and no login. Vercel only delivers the files. Videos, sections, recordings and assessments stay in the browser that created them, in IndexedDB ([why](adr/0001-local-first-persistence.md)).
 
 ```mermaid
 flowchart TD
-    Editor["Editor"] -->|Prepared video and cue points| Data["Async storage operations"]
-    Data -->|Active story or example| Player["Vidstack player"]
+    Editor["Editor<br/>/editor"] -->|Video and sections| Data["Storage modules"]
+    Data -->|Active story or example| Player["Player<br/>/player"]
     Mic["Microphone"] --> Recorder["MediaRecorder"]
-    Player -->|Playback position| Attempt["Recording reducer and effects"]
+    Player -->|Playback position| Attempt["Recording and submitting"]
     Recorder -->|Audio| Attempt
-    Attempt -->|Submit| Data
-    Dashboard["Teacher dashboard"] <-->|Review and assess| Data
-    Data <--> DB[("Dexie / IndexedDB")]
+    Attempt -->|Submission| Data
+    Data <-->|Submissions and assessments| Dashboard["Teacher's list<br/>/recordings"]
+    Data <--> DB[("IndexedDB")]
 ```
 
-Vidstack owns playback state. React owns local interactions and the current student's session identity. A reducer controls recording transitions; effects own device access and cleanup. Dexie queries update the dashboard. Introduce storage with each feature. See the [persistence decision](adr/0001-local-first-persistence.md).
+## Who owns what
 
-## Preparing and storing a story
+- **Routes.** Every address gets the same HTML file, and TanStack Router then loads the code for that page. A first visit to `/player` doesn't load the editor's form packages. A test checks that.
+- **Playback.** Vidstack owns the playback state. The controls are our own ([why](adr/0002-own-controls-on-vidstack.md)).
+- **Recording.** One reducer, [`attempt.ts`](../src/player/attempt.ts), decides every step. [`take.ts`](../src/player/take.ts) runs the microphone and the recorder and tells the reducer what happened.
+- **Storage.** [`story-library.ts`](../src/story-library.ts) and [`submission-store.ts`](../src/submission-store.ts) are the only modules that read and write the database.
+- **Text.** All German text is in [`de.ts`](../src/i18n/de.ts), except on the design system page.
 
-- Check size and allowed type before playback, then probe decoding and duration. Accept MP4 files up to 500 MB. Reject malformed or unsupported media without replacing the active story. Treat names and notes as text.
-- Store story metadata, ordered cue points and a media reference. An unedited video has no sections. The first distinct interior cue point divides it into two sections with an implicit start at zero. Keep starts at least 0.5 seconds apart and inside the video. A corrected time has to stay between its neighbors, so the order never changes while editing. Removing the last interior point removes the section list. Label untitled sections by position.
-- Import sections from a JSON array of `start` in seconds and an optional `title`. Sort the entries and add a start at zero if it's missing. Reject the whole file with one message if anything else is wrong.
-- Save each valid change immediately. The player reads the active story when it opens, so an edit in another tab doesn't interrupt a child. For the example, store the title and the sections only once a teacher has changed them, and keep streaming its video. An example without sections stays empty.
-- Resetting the example clears both overrides and writes a new reset ID in the same transaction. Each editor starts fresh fields when the ID changes. A write from an older field checks the ID in its transaction and leaves the originals alone. Existing settings have no ID until the first reset.
-- Store submissions with an ID, story reference, story title, the student's animal and name, creation time, start and end positions in story time, playback speed, audio reference, recorded format, loudness levels for the timeline and optional assessment. Store the finished passage label too, so it stays the same if sections change later. Playback only uses the times.
-- Keep media blobs in separate stores keyed by ID. Load only the requested media and revoke object URLs when replaced or released. Switching the active story deletes nothing. Deleting a story removes it from the list with its sections and still, and makes the example active if needed. Keep the uploaded video while a submission refers to it. If the active story can't be loaded, the starting page and the player fall back to the example.
-- `/recordings` reads only the submissions, never a voice or a video, and updates when another tab changes them. `?submission=<id>` names the open one. Opening it loads its voice and its video separately, so the voice still plays if the video is gone. Without a voice nothing can be assessed.
-- Store an assessment only if its submission still exists. Delete a submission and its voice in one transaction. An uploaded video goes with its last submission once its story has left the library.
+## Storage
+
+| Table | Content |
+| --- | --- |
+| `stories` | Title and sections of each uploaded story |
+| `videos`, `stills` | The uploaded video and its picture for the starting page |
+| `settings` | Which story is active, and the changes to the example |
+| `submissions` | Child, story title, passage and its label, speed, loudness and assessment |
+| `recordings` | The voice of each submission |
+
+Videos and voices have their own tables, so a list never loads them. The editor and `/recordings` update by themselves when another tab changes something.
+
+### Stories
+
+- **Upload.** The editor accepts MP4 files of up to 500 MB. It checks the file and lets the browser decode a picture from the video. If one check fails, nothing is stored and the open story stays open.
+- **Sections.** A story has no sections until a teacher adds the first one. That makes two, because the first section always starts at zero. If a removal leaves only that first one, the list is empty again. Edits apply to the stored sections, so two open tabs can't overwrite each other.
+- **Import.** A file replaces all sections or changes nothing. Its entries can be in any order, and a missing start at zero is added.
+- **Active story.** The story last opened in the editor is the one children see. The player reads it once when it opens, so a change in another tab doesn't interrupt a child. If the story can't be loaded, the example opens.
+- **Example.** Its video comes with the app. Only a changed title or changed sections are stored, and a reset removes them. A reset also gets a new ID, so an older edit from another tab can't bring the old text back.
+
+### Submissions
+
+- **Saving.** A submission and its voice are saved together or not at all. If saving fails, the player keeps the recording.
+- **What it keeps.** It has its own copy of the title and the passage label, and its video stays available ([why](adr/0005-submissions-keep-their-context.md)).
+- **Opening.** `/recordings?submission=<id>` opens one submission. Voice and video load separately. Without the video, a teacher can still listen and assess. Without the voice, the assessment is locked.
+- **Deleting.** The submission, its voice and its assessment go together. An uploaded video goes too if its story is no longer in the list and no other submission needs it.
+
+### Passage labels
+
+A passage can start and end anywhere. For its label, each end is matched to the nearest section start, or to the start or end of the story, if that is at most 0.5 seconds away. The first name that fits is used:
+
+1. “Ganze Geschichte”
+2. One section, such as “Abschnitt 3” or “Abschnitt 16: Licht aus!”
+3. Several sections, such as “Abschnitte 2–4”
+4. If one end has no match, the times, such as “0:33–0:41”
 
 ## Recording lifecycle
-
-Students choose 1× by default or 0.75× while listening. Capture the effective speed with each attempt, lock it during recording and reuse it on retry. Section boundaries stay in story time. The recording timer and review timeline show real elapsed time. For a passage from 60 to 90 seconds at 0.75×, review lasts 40 seconds. Seeking to 20 seconds in the recording moves the video to 75 seconds (`start + elapsed × speed`). The microphone track always plays at 1×. Apply the saved video speed in both student and teacher review, even if the current player setting has changed.
 
 ```mermaid
 stateDiagram-v2
@@ -50,11 +78,27 @@ stateDiagram-v2
     Saving --> Idle: Commit succeeded
 ```
 
-1. Request permission only on user action in a secure context. If the browser is going to ask, explain that first and request the microphone on “Weiter”. Give the student as long as needed to answer. Once the microphone opens, allow five seconds in total for warm-up, seeking to the chosen position and starting playback and recording. Wait for sound, then count down from three before playing the story. The countdown doesn't use up the five seconds. If the microphone sends nothing in five seconds, report it as busy. Otherwise, stay in `Requesting` until the recorder has started and the picture moves. Buffering never extends the deadline. On timeout, release the microphone and report a failed start. Choose a supported recording format at runtime. Mute the original soundtrack by default and allow volume changes. Suggest headphones the first time a student turns the sound on during a take.
-   If the story is more than 0.1 seconds of reading time ahead when the recorder starts, or more than 0.3 seconds when its first sound arrives, discard that start and rewind once. The retry uses the remaining startup time and doesn't repeat the countdown. It may be 0.3 seconds late, so a slow computer can still record. If it is later than that, fail the start.
-2. Keep the passage continuous. Block ordinary pause, seeking and section jumps during capture, including shortcuts and media keys. Keep Stop available. While the video buffers, pause the audio too. Watch the video's position for that, because Chrome can report a video as playing while it stands still. After five seconds of buffering, on device loss, when the browser pauses the video or when the student switches tabs, end the take, keep what was recorded and say why it ended. If the microphone sends no signal for five seconds, say so in the recording status. Ask before leaving an unsaved attempt: TanStack Router's `useBlocker` opens our dialog for navigation inside the app and turns on the browser's warning for a reload or a closed tab.
-3. Capture the ending video position and wait for the final audio data. Stop microphone tracks and restore prior volume and mute settings on every exit. Release temporary media when the attempt ends. Retry from the original start. Keep the previous take until the new one is at least one second long.
-4. During review, seek to the saved start, wait for readiness and play the microphone track with muted video. Never seek the voice for a small difference: Chrome starts sound about 0.2 seconds late on a wireless headset, and again after every seek. Play the silent video 20% slower or faster until both are together. Only seek the voice when it is more than half a second off. Volume and “Ton aus” control the student's voice here. Stop both at the passage boundary. Check alignment on real hardware. Use the same playback behavior for the teacher.
-5. Commit the submission and audio together. If another tab already deleted the uploaded video, restore it from the open player's Blob in the same transaction. Leave the story off the list. The example uses its shipped video. On quota or write failure, retain the attempt for retry and never report success. Offer deliberate deletion of saved data. Avoid persisting practice attempts.
+A passage is stored in story time, together with the speed. During a recording, the timeline shows the position in the story, and the timer shows how long the child has been reading. In review, the timeline counts the time of the recording from zero. Reading from 1:00 to 1:30 at 0.75× takes 40 seconds, and 20 seconds into the recording the story is at 1:15 (`start + elapsed × speed`).
 
-For passage labels, a start or end counts as on a cue point, or on the start or end of the story, if it is at most 0.5 seconds away. The nearest one wins. Prefer **Ganze Geschichte**, then a single section such as **Abschnitt 3** with its optional title, then a range such as **Abschnitte 2–4**. Use elapsed timestamps for any other passage.
+### Starting
+
+1. If the browser is going to ask for the microphone, the player explains that first. The child has as long as needed to answer.
+2. Once the microphone is open, everything has to be ready within five seconds. The player waits for sound and moves the story to its start. If the microphone sends nothing, it counts as busy.
+3. A countdown runs from three. It doesn't count towards the five seconds.
+4. Story and recorder start together. “Du nimmst auf” appears only once both run.
+5. If the story is already too far ahead by then, the first words would be missing. The player goes back and tries once more. The limit is 0.1 seconds when the recorder starts and 0.3 seconds when its first sound arrives. The second try may be 0.3 seconds late.
+
+### While recording
+
+- The player blocks pause, jumps and changes of speed, also from shortcuts and media keys. Stop always works.
+- The story's own sound is off at first, so it doesn't end up in the recording.
+- While the video loads, the recorder pauses too. [`take.ts`](../src/player/take.ts) watches the position of the video for that, because Chrome can report a video as playing while it stands still.
+- Five seconds of loading, a lost microphone, a pause by the browser or another tab end the recording. What was recorded so far is kept, and a message says why it ended.
+- Five seconds without any signal from the microphone show “Ich höre dich nicht”.
+
+### After recording
+
+- Every way out turns the microphone off and restores the volume.
+- A recording under one second is dropped. After “Nochmal”, the previous recording stays until the new one is long enough.
+- In review, the voice plays next to the silent video. The picture follows the voice ([why](adr/0004-voice-separate-from-video.md)). The teacher's player works the same way.
+- A recording that isn't submitted is only kept in memory. Before it would be lost, the player asks. For a reload or a closed tab, the browser shows its own warning.

@@ -10,6 +10,10 @@ Use one triage label per implementation ticket.
 | `ready-for-human` | The scope is clear and a person needs to implement it. |
 | `wontfix` | The team decided against the work. Explain why and close the issue. |
 
-Start planned tickets at `needs-info`. Run `/grill-with-docs` with the maintainer for each ticket and capture the decisions in its acceptance criteria. Keep `needs-info` while waiting for external clarification. Once the scope is settled, replace it with the appropriate ready label.
+Start planned tickets at `needs-info`. Run `/grill-with-docs` with the maintainer for each ticket and capture the decisions in its acceptance criteria. Keep `needs-info` while waiting for external clarification.
+
+If the ticket includes design, create visual concepts in Paraframe through its MCP server during planning. Agree on one with the maintainer, then finalize the acceptance criteria.
+
+Once the scope is settled, replace `needs-info` with the appropriate ready label.
 
 Before autonomous implementation, require both `ready-for-agent` and zero open [GitHub blockers](issue-tracker.md).
