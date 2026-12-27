@@ -1,23 +1,46 @@
-# Accessibility acceptance checks
+# Accessibility
 
-Target WCAG 2.2 AA for the interface. Check the actual experience of children aged 6 to 10 and teachers throughout development. Record limitations, including any missing media alternatives. Automated checks alone cannot establish conformance.
+WCAG 2.2 AA is the target for the interface. The automatic check with axe finds no violations, but it can't prove that the app meets it. This page lists what is built in, what was checked and what is missing.
 
-## Before the first interface PR
+## What is built in
 
-- Enable [Oxlint's jsx-a11y plugin](https://oxc.rs/docs/guide/usage/linter/plugins.html) explicitly in CI. Use the [accessibility skill](https://github.com/addyosmani/web-quality-skills/tree/main/skills/accessibility) to guide reviews.
-- Test foreground and background pairs from the [Onilo guide](reference/Designgrundlagen_Onilo.pdf). Aim for at least 4.5:1 for normal text and 3:1 for large text and essential control boundaries and states.
-- Design primary targets at least 48 by 48 CSS pixels. Use short German labels alongside familiar icons. Keep the video prominent and reserve consistent space for controls.
+### Keyboard and focus
 
-## Each feature
+- All controls can be used with the keyboard, also the timeline and the volume. The guides for [listening](listening.md#controls), [assessing](assessment.md#keyboard) and [the editor](editor.md#keyboard) list the keys.
+- The focus always has a dark ring.
+- The focus moves with the task. After a recording it is on the round button. Closing a dialog brings it back to where it was. A link moves it to the heading of the new page, and Back returns it to the link.
+- Most disabled buttons can still be focused, so the focus isn't lost when “Vor” reaches the last section.
 
-- Navigate with Tab and Shift+Tab. Check visible, unobscured focus, logical order, activation, dismissal and focus return. Provide keyboard and click alternatives to dragging.
-- Give each control a name, role and state. Announce recording start, stop, permission errors and save results without announcing every playback tick. Pair color with text or another explicit cue.
-- Keep “Zurück” and “Vor” in the accessible names. Explain disabled controls when the author supplied no sections. Check that dense markers remain usable at zoom and that previews identify untitled sections without relying on thumbnails. During capture, keep Stop reachable and make unavailable navigation clear.
-- Check that students can select “Normal” or “Langsamer” with the keyboard and hear the selected Wiedergabetempo with a screen reader. While the speed is locked during recording and review, show it under “Mehr” and include it in that button's accessible name.
-- Check layout at 200% zoom and with reduced motion. Verify that error messages explain a recovery action. Keep labels and accessible names consistent in the German catalogue.
+### Screen readers
 
-## Integrated review
+- Every control has a German name. “Zurück” and “Vor” also say where they lead, for example “Vor zu Abschnitt 8”. The timeline reads the section, its title and the time.
+- The countdown, the start and the end of a recording and playback errors are announced. So are changes in the editor. The running time isn't.
+- The locked speed during a recording is part of the name of “Mehr”.
 
-`pnpm test:a11y` builds the app and runs axe on all routes and design screens, using the same static files and rewrite as Vercel. CI repeats it on every PR. It covers recording, review, the submit dialog and microphone errors in `/player`, and the list, the assessment dialog, its questions and its errors in `/recordings`. axe can't judge whether a name makes sense or how a page works with a keyboard or screen reader. Manually complete the keyboard journey and test names, sliders, focus and status announcements with a desktop screen reader. Check readability against light and dark scenes. Document browser, assistive technology, findings and remaining gaps in the verification issue.
+### Seeing and pressing
 
-Reading text embedded in a video is unavailable to screen readers and may omit dialogue or sound cues. Check the example separately for captions and other alternatives. Document the limits of user-supplied media.
+- Children's controls are at least 48 pixels wide and high. The buttons for teachers are 40 pixels high, and an invisible edge brings the area to click to 48. The info button above the section titles is smaller, with 32 pixels.
+- Text and important borders have enough [contrast](design.md#tokens). Color never carries meaning alone.
+- At 200% zoom in a 1280 × 800 window, nothing scrolls sideways except the teachers' table inside its own area. The player shows the whole picture and all controls.
+- If the system asks for less motion, dialogs and menus appear without fading, loading signs stand still, and the bars of the microphone change once a second.
+
+## Checked automatically
+
+- **Lint.** Oxlint's rules for accessible JSX run with `pnpm check`.
+- **axe.** `pnpm test:a11y` runs axe on every page and the main states, such as dialogs, errors, recording and review. Each one is checked at 1440 × 900, 1366 × 768, 1024 × 768 and 640 × 400. The last size is what 200% zoom leaves of a 1280 × 800 window.
+- **Keyboard and focus.** The same command tests the keys, the order of the focus and the zoomed layout.
+
+GitHub runs all of this for every pull request. axe can't judge whether a name makes sense or how a page feels with a screen reader.
+
+## Checked by hand
+
+- **VoiceOver and keyboard in Safari 27.0.1.** I recovered from a playback error, recorded, submitted and assessed a reading. The countdown, “Du nimmst auf”, “Die Aufnahme ist fertig”, the error and the missing name were read aloud. The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step.
+- **200% zoom.** I tried the player and the teacher pages at this size in the browser when they were first designed. Since then, the automatic tests at 640 × 400 cover it.
+
+By default, Safari skips links when you press Tab. Option+Tab reaches them.
+
+## What is missing
+
+- **Saving isn't confirmed aloud.** VoiceOver doesn't read “Deine Aufnahme ist abgegeben” or “Bewertung gespeichert” ([#28](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)).
+- **Stories have no subtitles and no text version.** The text is part of the picture, so a screen reader can't read it. Children who can't hear miss the voices and sounds ([#37](https://github.com/krachtstefan/onilo-boardstory-player/issues/37)).
+- **The editor hasn't been tested with a screen reader** ([#39](https://github.com/krachtstefan/onilo-boardstory-player/issues/39)).
