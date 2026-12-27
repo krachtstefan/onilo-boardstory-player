@@ -7,7 +7,7 @@ flowchart TD
     Editor["Editor<br/>/editor"] -->|Video and sections| Data["Storage modules"]
     Data -->|Active story or example| Player["Player<br/>/player"]
     Mic["Microphone"] --> Recorder["MediaRecorder"]
-    Player -->|Playback position| Attempt["Recording reducer"]
+    Player -->|Playback position| Attempt["Recording and submitting"]
     Recorder -->|Audio| Attempt
     Attempt -->|Submission| Data
     Data <-->|Submissions and assessments| Dashboard["Teacher's list<br/>/recordings"]
@@ -51,12 +51,12 @@ Videos and voices have their own tables, so a list never loads them. The editor 
 
 ### Passage labels
 
-A passage can start and end anywhere. Its label uses sections when both ends are at most 0.5 seconds away from a section start or from an end of the story:
+A passage can start and end anywhere. For its label, each end is matched to the nearest section start, or to the start or end of the story, if that is at most 0.5 seconds away. The first name that fits is used:
 
 1. “Ganze Geschichte”
 2. One section, such as “Abschnitt 3” or “Abschnitt 16: Licht aus!”
 3. Several sections, such as “Abschnitte 2–4”
-4. Otherwise the times, such as “0:33–0:41”
+4. If one end has no match, the times, such as “0:33–0:41”
 
 ## Recording lifecycle
 
@@ -78,7 +78,7 @@ stateDiagram-v2
     Saving --> Idle: Commit succeeded
 ```
 
-A passage is stored in story time, together with the speed. The timers and the timeline show the real time of the recording. Reading from 1:00 to 1:30 at 0.75× takes 40 seconds, and 20 seconds into the recording the story is at 1:15 (`start + elapsed × speed`).
+A passage is stored in story time, together with the speed. During a recording, the timeline shows the position in the story, and the timer shows how long the child has been reading. In review, the timeline counts the time of the recording from zero. Reading from 1:00 to 1:30 at 0.75× takes 40 seconds, and 20 seconds into the recording the story is at 1:15 (`start + elapsed × speed`).
 
 ### Starting
 

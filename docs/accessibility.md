@@ -34,10 +34,10 @@ GitHub runs all of this for every pull request. axe can't judge whether a name m
 
 ## Checked by hand
 
-- **VoiceOver and keyboard in Safari 27.0.1.** I recovered from a playback error, recorded, submitted and assessed a reading. The countdown, “Du nimmst auf”, “Die Aufnahme ist fertig”, the error and the missing name were read aloud. The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step.
+- **VoiceOver in Safari 27.0.1.** I recovered from a playback error, recorded, submitted and assessed a reading. The countdown, “Du nimmst auf”, “Die Aufnahme ist fertig”, the error and the missing name were read aloud. The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step. I used the keyboard, but the mouse for links and for some buttons in the submit dialog.
 - **200% zoom.** I tried the player and the teacher pages at this size in the browser when they were first designed. Since then, the automatic tests at 640 × 400 cover it.
 
-By default, Safari skips links when you press Tab. Option+Tab reaches them.
+By default, Safari skips links when you press Tab. In a separate check without VoiceOver, Option+Tab reached “Aufnahmen” on the starting page.
 
 ## What is missing
 

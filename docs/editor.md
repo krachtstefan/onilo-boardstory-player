@@ -1,8 +1,8 @@
 # Preparing a story in `/editor`
 
-On the [starting page](screenshots/player/home.jpg), press “Boardstory vorbereiten”. The editor opens with the example story. In the screenshots, I uploaded the example's video again as “Leseübung Klasse 2b.mp4”. You can do the same with [this file](../public/assets/der-mond-macht-pause.mp4).
+On the [starting page](screenshots/player/home.jpg), press “Boardstory vorbereiten”. The first time, the editor opens the example story. Later it opens the story you used last. In the screenshots, I uploaded the example's video again as “Leseübung Klasse 2b.mp4”. You can do the same with [this file](../public/assets/der-mond-macht-pause.mp4).
 
-There is no save button. Every valid change is stored at once, in this browser only.
+There is no save button. A title or a time is saved when you press Enter or leave the field, everything else at once. It is all stored in this browser only.
 
 ## Upload a video
 
@@ -49,7 +49,7 @@ These keys work while the focus is anywhere in the player. The question mark nex
 
 | Key | What it does |
 | --- | --- |
-| ← → | One frame back or ahead |
+| ← → | 0.04 seconds back or ahead, one picture in a video with 25 pictures per second |
 | Shift+← Shift+→ | One second back or ahead |
 | Space | Play or pause. On another button it presses that one |
 | N | New section |

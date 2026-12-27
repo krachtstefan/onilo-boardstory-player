@@ -90,7 +90,7 @@ Block the video's address in the developer tools, then open the player. Allow it
 
 **In Chrome and Playwright's WebKit 27.2.** I stepped through the story and checked click to pause, jumps by chapter in fullscreen, the preview by keyboard and the layout at 640 × 400.
 
-**Desktop Safari 27.0.1.** The example opened paused with sound. “Vor” and the chapter titles were right. The slower speed kept the pitch of the voice. After reopening, the story was back at zero, and speed and mute were as before.
+**Desktop Safari 27.0.1.** The example opened paused with sound. “Vor” and the chapter titles were right. I checked the slower speed only without sound. After reopening, the story was back at zero, and speed and mute were as before.
 
 **With VoiceOver in Safari.** The error of a blocked video was read aloud by itself. One press of Tab led to “Nochmal versuchen”, and afterwards the focus was on “Abspielen”. The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) are in #9.
 

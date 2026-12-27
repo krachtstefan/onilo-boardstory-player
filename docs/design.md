@@ -35,7 +35,7 @@ The first version changed in four ways:
 
 ## Visual direction
 
-The video is the biggest thing on the screen and is never cropped. Everything a child can press sits in one panel below it. The video, the timeline and the round button stay in place while a child listens, records and reviews. Only the keys on the left change.
+The video is the biggest thing on the screen and is never cropped. The panel with the controls is always below it. The video, the timeline and the round button stay in place while a child listens, records and reviews. The round button starts a recording, stops it and plays it back. In review, the timeline shows the recording.
 
 Children get large raised keys with an icon and a word. The hard edge under each key makes it look pressable without relying on color. The key sinks when it is pressed.
 
@@ -57,8 +57,8 @@ Teachers get the same colors and font in a flatter, denser layout. They compare 
 
 ### For teachers
 
-- **The editor and the assessment share one player.** The controls look and work the same in both places. A step is one frame in the editor and five seconds in the assessment. The editor adds “Neuer Abschnitt”.
-- **The editor has no save button.** Every valid change is saved at once. Invalid text stays in its field, with the error below it.
+- **The editor and the assessment share one player.** The controls look and work the same in both places. A step is 0.04 seconds in the editor and five seconds in the assessment. The editor adds “Neuer Abschnitt”.
+- **The editor has no save button.** Changes are saved while the teacher works. Invalid text stays in its field, with the error below it.
 - **Adding a section doesn't interrupt the video**, so a teacher can divide a story while watching it.
 - **What affects all sections is in a menu.** Teachers import or remove all sections far less often than they edit one.
 - **Deleting a story, a reading or all sections is red and asks first.** So does resetting the example. Removing one section doesn't ask.

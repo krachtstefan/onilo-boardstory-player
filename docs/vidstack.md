@@ -4,7 +4,7 @@ These notes are for a team that is thinking about Vidstack for its own player. T
 
 ## Maintenance status
 
-**Don't start a new project with it.** Since 6 October 2026, Vidstack [only gets security fixes](https://github.com/vidstack/player/issues/1868), and only until January 2028. Other bugs won't be fixed there, so the workarounds below stay necessary. The team now works on Video.js 10 and has a [migration guide](https://videojs.org/docs/framework/react/guides/migrate-from-vidstack).
+**For a new project, look at Video.js 10 first.** Since 6 October 2026, Vidstack [only gets security fixes](https://github.com/vidstack/player/issues/1868), and only until January 2028. Other bugs won't be fixed there, so the workarounds below stay necessary. The team now works on Video.js 10 and has a [migration guide](https://videojs.org/docs/framework/react/guides/migrate-from-vidstack).
 
 Our app works well with Vidstack today. [Why we use it](adr/0002-own-controls-on-vidstack.md) is in a decision record, and [#35](https://github.com/krachtstefan/onilo-boardstory-player/issues/35) tracks the switch.
 
@@ -28,9 +28,9 @@ Our app works well with Vidstack today. [Why we use it](adr/0002-own-controls-on
 
 ## Seeking and position
 
-- **A seek never reaches the exact start or end.** Vidstack stays 0.1 seconds away from both. It also reports quick seeks up to 150 ms late. To move by one frame, [`frames.ts`](../src/player/frames.ts) uses the video element directly. [`exact-time.ts`](../src/player/exact-time.ts) reads the position from it.
+- **A seek can't get close to the start or end.** Going exactly to either end works. A target less than 0.1 seconds from one of them is moved to 0.1 seconds. Vidstack also reports quick seeks up to 150 ms late. To move by a single picture (0.04 seconds), [`frames.ts`](../src/player/frames.ts) uses the video element directly. [`exact-time.ts`](../src/player/exact-time.ts) reads the position from it.
 - **After the end, the position stays at the end.** A seek back doesn't change it until playback starts. `story-player.tsx` corrects this.
-- **A seek into the last second counts as the end.** Vidstack then reports the full length as the position and can start playback by itself. `story-player.tsx` restores the position, and `playback-policy.ts` blocks the start.
+- **A seek near the end can count as the end.** This happens when the target and the length of the video have the same number of whole seconds. Vidstack then reports the full length as the position and can start playback by itself. `story-player.tsx` restores the position, and `playback-policy.ts` blocks the start.
 - **A seek can be ignored** if Vidstack thinks the video is already there. [`use-passage-playback.ts`](../src/player/use-passage-playback.ts) sets the position on the video element.
 - **A pause can get lost** while a seek is loading. The paused video then counts as playing. `pauseBefore` in the same file waits for the pause and then seeks.
 - **Playing only a part reloads the video.** `clipStartTime` and `clipEndTime` belong to the source, so a change loads it again. They also count in story time, which is wrong for a recording at 0.75×. We keep the whole video and convert the times in `use-passage-playback.ts`.
@@ -61,6 +61,6 @@ This comes from its documentation and from the rough check in #35. Our app hasn'
 | --- | --- |
 | Probably solved | Home and End work on sliders. Held keys don't repeat play, sound or fullscreen. Controls can always stay visible. Setting a volume above zero turns the sound on. A video loads as soon as the player has it. Labels come in many languages, including German, but it isn't clear if that includes slider values |
 | Needs to be rebuilt | Requests can't be stopped, so the recording lock needs its own central place. Media keys need our own handlers. The timeline seeks by itself after a click, so our marks need the generic slider. One arrow press can reach the slider and our shortcut |
-| Missing, but no loss for us | Playing only a part of a video, and a preview picture on the timeline. We already built both ourselves |
+| Missing, but no loss for us | Playing only a part of a video. Preview pictures taken directly from the video, because Video.js 10 needs a prepared file with pictures. We already built both ourselves |
 
 For the other findings, the documentation gives no answer. They need a test after the switch.

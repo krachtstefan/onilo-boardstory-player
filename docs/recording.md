@@ -95,7 +95,7 @@ There are four reasons, each with its own message:
 | The story stopped loading for five seconds | Set the network to “Offline” in the developer tools. Chrome first plays what it has already loaded |
 | The browser paused the story | I haven't seen it happen in a real browser |
 
-While the story loads, the recording waits too. So the voice still fits the picture afterwards.
+While the story loads, the recording waits too. If Chrome doesn't report that the story stands still, the player notices it about 0.2 seconds later. Voice and picture can then be that far apart.
 
 ## Review
 
@@ -103,7 +103,7 @@ The timeline now belongs to the recording. It starts at 0:00 and shows how loud 
 
 ![The recording at 0:03 of 0:12, with Löschen, Nochmal and Abgeben](screenshots/recording/review.jpg)
 
-“Nochmal” records the same passage again at the same speed. The old recording stays until the new one is at least one second long. “Löschen” asks first.
+“Nochmal” starts again at the same place and the same speed. The child can stop at a different point. The old recording stays until the new one is at least one second long. “Löschen” asks first.
 
 ![Aufnahme löschen? Dann ist sie weg.](screenshots/recording/delete.jpg)
 
@@ -159,7 +159,7 @@ For a reload or a closed tab, the browser shows its own warning. Without a recor
 
 **Voice and picture.** I also recorded near the end of a video of 15 minutes and 473 MB. By ear, voice and picture were together in both browsers. Measured, they were at most 0.02 seconds apart in Chrome after the first second. In Safari it was up to half a second, and one replay may have been silent ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)).
 
-**With VoiceOver and the keyboard.** I recorded, listened and submitted in Safari 27.0.1. VoiceOver read the countdown, “Du nimmst auf”, “Die Aufnahme ist fertig” and the message about a missing name. It didn't read “Deine Aufnahme ist abgegeben” ([#28](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)). The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step.
+**With VoiceOver.** I recorded, listened and submitted in Safari 27.0.1. VoiceOver read the countdown, “Du nimmst auf”, “Die Aufnahme ist fertig” and the message about a missing name. It didn't read “Deine Aufnahme ist abgegeben” ([#28](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)). The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step, and [Accessibility](accessibility.md#checked-by-hand) says where I used the mouse.
 
 **By script.** [Playwright](../e2e/recording.spec.ts) records, listens and submits in Chrome with the microphone described above. The recorder, the audio file and the playback are real. I also ran these tests in Playwright's WebKit 27.2, with a small change to the microphone. That is Safari's engine, but not Safari.
 
