@@ -20,7 +20,7 @@ export function StoryEditor({ library }: { library: Library }) {
     setAnnouncement(({ count }) => ({ message, count: count + 1 }));
   return (
     <>
-      {/* One row of controls. Messages take the lines below it, so no control has to move. */}
+      {/* One row of controls. Errors take the lines below it, so no control has to move. */}
       <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-divider pb-4">
         <StoryPicker library={library} videoMissing={videoMissing} onAnnounce={announce} />
         <VideoUpload upload={upload} />
