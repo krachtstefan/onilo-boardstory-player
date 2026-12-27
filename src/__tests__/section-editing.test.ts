@@ -137,10 +137,10 @@ describe("correcting a time", () => {
     expect(timeRange(tight, 2, 40)).toEqual({ from: 10.51, to: 10.51 });
   });
 
-  test("accepts every hundredth inside the shown range", () => {
+  test("accepts every hundredth that is half a second from both neighbors", () => {
     const fine = story({ start: 0 }, { start: 7.0333 }, { start: 8 }, { start: 9.0667 });
-    const { from, to } = timeRange(fine, 2, 40);
-    for (let hundredth = Math.round(from * 100); hundredth <= to * 100; hundredth += 1) {
+    // 7.0333 + 0.5 and 9.0667 - 0.5, rounded inwards.
+    for (let hundredth = 754; hundredth <= 856; hundredth += 1) {
       const start = hundredth / 100;
       expect(starts(moveSection(fine, "c", start, 40))[2]).toBe(start);
     }
