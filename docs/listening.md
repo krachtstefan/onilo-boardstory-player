@@ -90,4 +90,6 @@ I also stepped through the story in WebKit 27.2. In Chrome and WebKit, I checked
 
 On the local build, desktop Safari 27.0.1 opened the example paused with sound on. I checked “Vor” at 2.37 seconds and the chapter headings at 33, 66.54, 102.40 and 137.54 seconds. Muted playback advanced at 0.75× with pitch preservation enabled. Reopening kept the speed and mute setting and returned to zero.
 
+With VoiceOver in Safari 27.0.1, a blocked video's error was read out by itself after a reload. One press of Tab led to “Nochmal versuchen”. After the retry the story loaded and the focus moved to “Abspielen”. The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) are on #9.
+
 The local server and the Vercel preview returned `206 Partial Content` and `video/mp4` for a byte range. On the preview in Chrome, “Vor” landed on 2.37 seconds, a click on the last chapter mark landed on 137.54, and playback continued from there.

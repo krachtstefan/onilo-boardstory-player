@@ -159,7 +159,13 @@ Reloading the page or closing the tab shows the browser's own warning. Without a
 
 ## Verification
 
-I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. The browser's question and the explanation before it, “Ich höre dich nicht” with the input volume at zero, reading very quietly, listening without headphones, pulling out the microphone and “Langsamer” worked too. These checks are still open:
+I recorded and listened with AirPods Pro in desktop Chrome and Safari. In Chrome the voice was about 0.2 seconds late and jumped once a second. Now the silent picture slows down for a moment until both are together. The browser's question and the explanation before it, “Ich höre dich nicht” with the input volume at zero, reading very quietly, listening without headphones, pulling out the microphone and “Langsamer” worked too.
+
+With a 473 MB video of 15 minutes, I recorded near the end in both browsers. Voice and picture sounded together in review. Measured, they stayed within 0.02 seconds in Chrome after the first second. In Safari they were up to half a second apart, and one replay may have been silent ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)).
+
+I also recorded, listened and submitted in Safari 27.0.1 with VoiceOver and the keyboard. VoiceOver read the countdown, “Du nimmst auf”, “Die Aufnahme ist fertig” and the message about a missing name. It didn't read “Deine Aufnahme ist abgegeben” ([#28](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)). The [results](https://github.com/krachtstefan/onilo-boardstory-player/issues/9#issuecomment-8116124597) list every step.
+
+These checks are still open:
 
 - Switching tabs and pressing the media keys while recording
 - A wireless headset that starts more slowly than AirPods

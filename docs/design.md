@@ -243,4 +243,6 @@ The editor was checked in desktop Chrome at 1920 × 1080, 1440 × 900, 1366 × 7
 
 Recording and submitting were compared with the mockups in desktop Chrome at 1280 × 800 and 640 × 400, with [a microphone made by the tests](recording.md#verification).
 
-Still open: a screen reader, hardware media keys and a real microphone.
+Real microphones and VoiceOver in Safari were tried later in `/player` and `/recordings`. The notes on [recording](recording.md#verification) and [assessing](assessment.md#verification) say what worked.
+
+Still open: a screen reader in the editor, and hardware media keys.
