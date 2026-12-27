@@ -17,13 +17,15 @@ This is my answer to Onilo's [technical assignment](docs/assignment.pdf).
 1. Open the [app](https://boardstory.stefan.wtf) and press “Geschichte ansehen”.
 2. Press “Vor”. The first speech bubble appears.
 3. Press “Abspielen” to watch and “Pause” to stop.
+4. The timeline shows the current time on the left and the length of the story on the right. Click it to jump.
+5. “Ton aus” mutes the story. The volume is under “Mehr”.
 
 [More about listening](docs/listening.md)
 
 ### 2. Record
 
 1. Press “Vorlesen und aufnehmen”. The first time, press “Weiter” and allow the microphone.
-2. After 3, 2, 1, read the text aloud. The story plays without sound.
+2. After 3, 2, 1, read the text aloud for a few seconds. The story plays without sound.
 3. Press “Aufnahme stoppen”, then “Aufnahme anhören” to hear yourself.
 4. Press “Abgeben”, choose an animal, type an invented name and press “Abgeben” again.
 
@@ -44,7 +46,7 @@ This is my answer to Onilo's [technical assignment](docs/assignment.pdf).
 ### 4. Prepare
 
 1. Press “Boardstory vorbereiten” in the menu.
-2. Press “Video hochladen” and choose an MP4 file. If you don't have one, download [the example](public/assets/der-mond-macht-pause.mp4).
+2. Press “Video hochladen” and choose an MP4 file. If you don't have one, [download the example](https://github.com/krachtstefan/onilo-boardstory-player/raw/refs/heads/main/public/assets/der-mond-macht-pause.mp4) first.
 3. Play the video and press “Neuer Abschnitt” where new text appears.
 4. Press “Im Player ansehen”. Children now see this story. To get the example back, choose it in the list at the top of the editor.
 
@@ -60,7 +62,7 @@ This is my answer to Onilo's [technical assignment](docs/assignment.pdf).
 | Clean Code | [Who owns what](docs/architecture.md#who-owns-what), [automatic checks](#guardrails-for-agents-and-people) |
 | Testing / Unit-Tests | [Setup and tests](#setup-and-tests) |
 | Dokumentation (README) | This page and its [guides](#more-documentation) |
-| Git-Nutzung (use of Git) | One [commit](https://github.com/krachtstefan/onilo-boardstory-player/commits/main) per [pull request](https://github.com/krachtstefan/onilo-boardstory-player/pulls?q=is%3Apr+is%3Amerged), and each pull request says how it was checked |
+| Git-Nutzung (use of Git) | Each [pull request](https://github.com/krachtstefan/onilo-boardstory-player/pulls?q=is%3Apr+is%3Amerged) became one [commit](https://github.com/krachtstefan/onilo-boardstory-player/commits/main) and says how it was checked |
 | Aufwandsschätzung (estimate) | [Estimate and actual hours](#estimate-and-actual-hours) |
 | Architektur & Diagramm | [Architecture](#architecture), with links to the diagrams from before the implementation |
 | Performance | [Performance](#performance) |
@@ -88,7 +90,9 @@ flowchart LR
 
 **Video format: MP4 with H.264 and AAC.** It plays in Chrome and Safari without conversion or a streaming library. The quality doesn't adapt to slow connections. That would need HLS.
 
-**State management: no global store.** Vidstack holds the playback, a React reducer holds the steps of a recording, and Dexie holds the saved data. That leaves nothing for a global store.
+**State management: no global store.** Vidstack holds the playback, a React reducer holds the steps of a recording, and Dexie holds the saved data. That leaves nothing for a global store. The reducer lists every step in one place, so interruptions and failed attempts are easy to test.
+
+**Recording: the browser's MediaRecorder.** It records the voice without a server or another library. Only the voice is stored, not a copy of the video ([decision](docs/adr/0004-voice-separate-from-video.md)).
 
 **Styling: Tailwind CSS and shadcn/ui.** Tailwind keeps Onilo's colors and our sizes in [one place](src/styles.css). The shadcn/ui components can be changed freely, which the large keys needed.
 
@@ -100,7 +104,7 @@ flowchart LR
 
 **Forms and validation: TanStack Form and Zod.** The editor saves each title and time on its own. TanStack Form keeps invalid text together with its error. Zod checks fields and imported files.
 
-**Texts: i18next.** The German texts are in [one file](src/i18n/de.ts), and a misspelled key fails the type check.
+**Texts: i18next.** The German texts of the children's and teachers' pages are in [one file](src/i18n/de.ts), and a misspelled key fails the type check.
 
 **Tooling: pnpm, Vite+, Oxlint, Oxfmt and Knip.** Vite+ runs the development server, the build, the tests and most [checks](#guardrails-for-agents-and-people) with one tool. Pinned versions make every setup the same.
 
@@ -109,6 +113,8 @@ flowchart LR
 Both keys jump to the start of a section, not by a fixed number of seconds. Teachers start a section where new text appears. So a child can repeat a speech bubble with one press and doesn't have to search for it.
 
 From three seconds into a section, “Zurück” restarts it. Before that, it goes to the previous one. In a story without sections, both keys are disabled and the timeline still works ([decision](docs/adr/0003-jump-by-section.md)).
+
+A section with a title starts a chapter, and a chapter can have many sections. Shift+← and Shift+→ jump by chapter ([all keys](docs/listening.md#controls)).
 
 ## Design
 
@@ -130,7 +136,7 @@ axe checks every page on every pull request. I also recorded and assessed a read
 
 ## Setup and tests
 
-Install [Node 24](https://nodejs.org). It comes with Corepack, which gets the right version of pnpm.
+Install [Node 24](https://nodejs.org), version 24.15 or newer. It comes with Corepack, which gets the right version of pnpm. If you use Volta, read [Node and pnpm](docs/development.md#node-and-pnpm) first.
 
 ```sh
 corepack enable
@@ -194,7 +200,7 @@ There is no strict policy for scripts yet ([#40](https://github.com/krachtstefan
 - The example video arrives in parts, so a jump doesn't load everything before it.
 - Browsers can keep code, fonts and images for a year, because a changed file gets a new name.
 
-With a video of 15 minutes and 473 MB, uploading, jumping and recording worked in Chrome and Safari. In Safari, voice and picture can be up to half a second apart in a replay ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)).
+I uploaded a video of 15 minutes and 473 MB, jumped near its end and recorded there, in Chrome and Safari. When Safari replays a recording, voice and picture can be up to half a second apart. One replay may have been silent, but I couldn't repeat that ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)).
 
 ## Limits
 
@@ -263,7 +269,7 @@ Mistakes should show up without me looking for them.
 | axe | Finds accessibility mistakes on every page |
 | [AGENTS.md](AGENTS.md) | Tells agents where tests go and what makes a good one |
 
-Nothing reaches `main` without a pull request and passing checks. That includes my own changes. Automated checks don't prove accessibility.
+The rules on GitHub let nothing reach `main` without a pull request and passing checks. That includes my own changes. Automated checks don't prove accessibility.
 
 ## Side experiment
 
@@ -276,7 +282,7 @@ I made the example story *Der Mond macht Pause* for fun, outside the three days.
 | *Der Mond macht Pause*, with voices, music and sound effects | Made with a paid ElevenLabs Starter plan, no attribution needed. The [music](https://elevenlabs.io/music-terms) is only for individuals and not for film or TV, so Onilo would need different music to use the film themselves |
 | Pictures of SDG 13 in the [design process](docs/screenshots/design-process.png) | [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13), Onilo, illustration by Blue Carrot, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Onilo also allowed any SDG Boardstory as example material, for this prototype only |
 | Font | [Nunito](https://github.com/googlefonts/nunito), SIL Open Font License 1.1 |
-| Icons | [Lucide](https://lucide.dev), ISC License |
+| Icons | [Lucide](https://lucide.dev), ISC License. Some of them come from Feather, MIT License ([both licenses](https://github.com/lucide-icons/lucide/blob/main/LICENSE)) |
 | Logo | Belongs to Onilo |
 
 ## More documentation

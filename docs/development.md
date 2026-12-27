@@ -4,7 +4,7 @@ The [README](../README.md#setup-and-tests) has the setup and the commands. This 
 
 ## Node and pnpm
 
-`package.json` pins both. [Volta](https://volta.sh) picks the right Node by itself, but leave `VOLTA_FEATURE_PNPM` off. With it, Volta 2.0.2 [can't start pnpm 12](https://github.com/volta-cli/volta/issues/2114). Install pnpm in another way instead, for example with Homebrew.
+`package.json` pins both. The test tools need at least Node 24.15. [Volta](https://volta.sh) picks the right Node by itself, but leave `VOLTA_FEATURE_PNPM` off. With it, Volta 2.0.2 [can't start pnpm 12](https://github.com/volta-cli/volta/issues/2114). Install pnpm in another way instead, for example with Homebrew.
 
 ## Tests
 

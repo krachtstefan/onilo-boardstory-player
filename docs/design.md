@@ -114,4 +114,4 @@ The contrast is measured against WCAG 2.2 AA:
 
 Orange next to yellow on the timeline only reaches 1.97:1, so a dark line separates them. The edges of keys and panels are decoration and carry no meaning.
 
-The guide names the font Marine Rounded but gives no license for it. The app uses [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font License 1.1) and ships it. The icons are from Lucide.
+The guide names the font Marine Rounded but gives no license for it. The app ships Nunito instead. [Media rights](../README.md#media-rights) lists the licenses of the font and the icons.

@@ -32,7 +32,7 @@ The preview loads the video a second time. If you block that request, the card s
 
 ### Adjust volume and speed
 
-Open “Mehr” and choose “Langsamer” to play at 0.75×. The arrow keys switch between the two speeds. Escape closes the panel. Speed, volume and “Ton aus” stay the same until the tab is closed, also in another story.
+“Ton aus” mutes the story. Open “Mehr” to change the volume with the slider, or choose “Langsamer” to play at 0.75×. The arrow keys switch between the two speeds. Escape closes the panel. Speed, volume and “Ton aus” stay the same until the tab is closed, also in another story.
 
 ![The panel above Mehr shows the volume slider and the selected speed Langsamer](screenshots/player/settings.jpg)
 
