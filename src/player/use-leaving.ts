@@ -1,19 +1,30 @@
-import { useBlocker } from "@tanstack/react-router";
+import { type ShouldBlockFn, useBlocker, useRouter } from "@tanstack/react-router";
 import { useEffect, useEffectEvent } from "react";
 import type { Recording } from "./use-recording";
 
-const always = () => true;
+const isTraversal = (action: string) =>
+  action === "BACK" || action === "FORWARD" || action === "GO";
+
+const leavesPlayer: ShouldBlockFn = ({ action, current, next }) =>
+  !isTraversal(action) || current.pathname !== next.pathname;
 
 /**
  * Keeps a child from losing a take by leaving the page. A running take stops first. If there is
- * something to lose then, `asks` is true until `leave` or `stay`. For a reload or a closed tab, the
- * same blocker shows the browser's own warning.
+ * something to lose then, `asks` is true until `leave`, `stay` or a return to the player. For a
+ * reload or a closed tab, the same blocker shows the browser's own warning.
  */
 export function useLeaving({ attempt, send, stop }: Pick<Recording, "attempt" | "send" | "stop">) {
   const { phase } = attempt;
   const hasNothing = phase === "idle" || (phase === "requesting" && !attempt.previous);
-  const { status, proceed, reset } = useBlocker({
-    shouldBlockFn: always,
+  const { history } = useRouter();
+  const {
+    status,
+    action: blockedAction,
+    current,
+    proceed,
+    reset,
+  } = useBlocker({
+    shouldBlockFn: leavesPlayer,
     withResolver: true,
     disabled: hasNothing,
   });
@@ -27,6 +38,13 @@ export function useLeaving({ attempt, send, stop }: Pick<Recording, "attempt" | 
   useEffect(() => {
     if (isLeaving) settle(phase);
   }, [isLeaving, phase]);
+  useEffect(() => {
+    if (status !== "blocked" || !isTraversal(blockedAction)) return undefined;
+    return history.subscribe(({ action, location }) => {
+      // The browser is back at the player. Finish the pending step without rewinding history.
+      if (isTraversal(action.type) && location.pathname === current.pathname) proceed();
+    });
+  }, [blockedAction, current, history, proceed, status]);
   return {
     asks: isLeaving && phase === "reviewing",
     leave: () => proceed?.(),
