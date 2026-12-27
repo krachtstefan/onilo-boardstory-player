@@ -138,6 +138,8 @@ function StudentConsole({
   const deleteKey = useRef<HTMLButtonElement>(null);
   const submitKey = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<"delete" | "submit" | null>(null);
+  // The question before leaving replaces an open dialog, which stays closed if the child stays.
+  if (leaving.asks && dialog) setDialog(null);
   const [known, setKnown] = useState<Student | null>(null);
   const [toast] = useState(createToastManager);
   const take = takeOf(attempt);
@@ -336,7 +338,7 @@ function StudentConsole({
         container={player?.el}
         finalFocus={() => submitKey.current ?? mainAction.current}
         known={known}
-        open={dialog === "submit" && take !== null && !leaving.asks}
+        open={dialog === "submit" && take !== null}
         onClose={() => {
           setDialog(null);
           dismiss();
@@ -349,7 +351,7 @@ function StudentConsole({
         raised
         container={player?.el}
         finalFocus={() => deleteKey.current ?? mainAction.current}
-        open={dialog === "delete" && take !== null && !leaving.asks}
+        open={dialog === "delete" && take !== null}
         onCancel={() => setDialog(null)}
         title={t("player.deleteQuestion")}
         description={t("player.deleteWarning")}
@@ -364,10 +366,7 @@ function StudentConsole({
         container={player?.el}
         finalFocus={() => submitKey.current ?? mainAction.current}
         open={leaving.asks}
-        onCancel={() => {
-          setDialog(null);
-          leaving.stay();
-        }}
+        onCancel={leaving.stay}
         title={t("player.leaveQuestion")}
         description={t("player.leaveWarning")}
         action={t("player.leave")}

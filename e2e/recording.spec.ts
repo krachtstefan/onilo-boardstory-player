@@ -462,6 +462,61 @@ test("Back asks before a take is lost, and staying keeps an uploaded video runni
   await heading("Boardstory vorbereiten")(page);
 });
 
+test("Back and Forward keep a take that can still be played and submitted", async ({ page }) => {
+  await provideMicrophone(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: exampleStory.title }).click();
+  await videoReady(page);
+  await recordAndStop(page, 60);
+  const question = page.getByRole("dialog", { name: "Deine Aufnahme ist noch nicht abgegeben." });
+  const warnings: string[] = [];
+  page.on("dialog", async (dialog) => {
+    warnings.push(dialog.type());
+    await dialog.dismiss();
+  });
+
+  for (let step = 0; step < 3; step++) {
+    await page.goBack();
+    await expect(question).toBeVisible();
+    await page.goForward();
+    await expect(question).toBeHidden();
+    await expect(page).toHaveURL(/\/player$/);
+  }
+
+  await page.goBack();
+  await question.getByRole("button", { name: "Hier bleiben" }).click();
+  await expect(question).toBeHidden();
+  await expect(page).toHaveURL(/\/player$/);
+  await button(page, "Aufnahme anhören").click();
+  await expect.poll(() => storyTime(page)).toBeGreaterThan(61);
+  await button(page, "Abgeben").click();
+  await submitAs(page, "Hase", "Leni");
+  await expect(page.getByText("Deine Aufnahme ist abgegeben.")).toBeVisible();
+  expect(warnings).toEqual([]);
+});
+
+test("Back and Forward close the submit dialog and return the focus to its key", async ({
+  page,
+}) => {
+  await provideMicrophone(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: exampleStory.title }).click();
+  await videoReady(page);
+  await recordAndStop(page, 60);
+  const question = page.getByRole("dialog", { name: "Deine Aufnahme ist noch nicht abgegeben." });
+  const submitDialog = page.getByRole("dialog", { name: "Wer bist du?" });
+  await button(page, "Abgeben").click();
+  await expect(submitDialog).toBeVisible();
+  await page.goBack();
+  await expect(question).toBeVisible();
+  await expect(submitDialog).toBeHidden();
+  await page.goForward();
+  await expect(question).toBeHidden();
+  await animationsDone(page);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button(page, "Abgeben")).toBeFocused();
+});
+
 test("“Startseite” during a take stops it and asks", async ({ page }) => {
   await openPlayer(page);
   await record(page, 60);
