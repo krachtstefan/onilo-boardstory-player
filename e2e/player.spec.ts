@@ -464,7 +464,7 @@ test("the player opens paused on the first frame and jumps to Ach!", async ({ pa
   await button(page, /^Zurück/).click();
   await expect(video(page)).toHaveJSProperty("currentTime", 0);
   await page.getByRole("link", { name: "Startseite" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hör zu und lies selbst vor!");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heute liest du vor!");
 });
 
 test("an arrow held through a released Shift stays with the preview", async ({ page }) => {

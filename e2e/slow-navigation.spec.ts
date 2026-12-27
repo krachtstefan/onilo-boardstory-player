@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("the current page stays on screen until a slow page has loaded", async ({ page }) => {
   await page.goto("/");
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("Hör zu und lies selbst vor!");
+  await expect(heading).toHaveText("Heute liest du vor!");
 
   // From here on, the network holds back all further code.
   let release!: () => void;
@@ -19,7 +19,7 @@ test("the current page stays on screen until a slow page has loaded", async ({ p
   await requested;
   // By default, the router waits one second before it may replace the page with a loading state.
   await page.waitForTimeout(2_000);
-  await expect(heading).toHaveText("Hör zu und lies selbst vor!");
+  await expect(heading).toHaveText("Heute liest du vor!");
 
   release();
   await expect(heading).toHaveText("Boardstory vorbereiten");

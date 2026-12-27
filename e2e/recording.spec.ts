@@ -526,7 +526,7 @@ test("“Startseite” during a take stops it and asks", async ({ page }) => {
   await expect(video(page)).toHaveJSProperty("paused", true);
   expect(await page.evaluate(() => window.testMicrophone.live())).toBe(0);
   await question.getByRole("button", { name: "Löschen und gehen" }).click();
-  await heading("Hör zu und lies selbst vor!")(page);
+  await heading("Heute liest du vor!")(page);
 });
 
 test("a reload only warns while there is a take to lose", async ({ page }) => {

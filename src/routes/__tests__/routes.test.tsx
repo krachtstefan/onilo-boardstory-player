@@ -19,7 +19,7 @@ const blob = (content: string) => new Blob([content]);
 
 test("the story card is one link that opens the player", async () => {
   const { heading } = await visit("/");
-  expect(heading.textContent).toBe("Hör zu und lies selbst vor!");
+  expect(heading.textContent).toBe("Heute liest du vor!");
 
   const card = screen.getByRole("link", {
     name: "Der Mond macht Pause Geschichte ansehen",
@@ -73,7 +73,7 @@ test("an unknown address leads back to the start page", async () => {
   expect(heading.textContent).toBe("Diese Seite gibt es nicht.");
 
   fireEvent.click(screen.getByRole("link", { name: "Startseite" }));
-  await screen.findByRole("heading", { level: 1, name: "Hör zu und lies selbst vor!" });
+  await screen.findByRole("heading", { level: 1, name: "Heute liest du vor!" });
   await waitFor(() => expect(document.title).toBe("Onilo Boardstory Player"));
 });
 

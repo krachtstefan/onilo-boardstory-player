@@ -288,24 +288,6 @@ const states: PageCase[] = [
     },
   },
   {
-    name: "listening with “Mehr” open",
-    path: "/design?screen=listening",
-    ready: async (page) => {
-      await videoReady(page);
-      await page.getByRole("button", { name: /^Mehr/ }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
-    },
-  },
-  {
-    name: "listening after a playback error",
-    path: "/",
-    ready: async (page) => {
-      await page.route(exampleStory.videoUrl, (route) => route.abort());
-      await page.goto("/design?screen=listening");
-      await expect(page.getByRole("button", { name: "Nochmal versuchen" })).toBeVisible();
-    },
-  },
-  {
     name: "recordings with an open and an assessed one",
     path: "/recordings",
     ready: async (page) => {
@@ -417,13 +399,8 @@ const states: PageCase[] = [
     },
   },
   {
-    name: "design system",
-    path: "/design?screen=design-system",
-    ready: heading("Designsystem"),
-  },
-  {
     name: "design system with the example dialog open",
-    path: "/design?screen=design-system",
+    path: "/design",
     ready: async (page) => {
       await page.getByRole("button", { name: "Dialog öffnen" }).click();
       await expect(page.getByRole("dialog", { name: "Beispiel" })).toBeVisible();
@@ -431,7 +408,7 @@ const states: PageCase[] = [
   },
   {
     name: "design system with the question for the microphone",
-    path: "/design?screen=design-system",
+    path: "/design",
     ready: async (page) => {
       await page.getByRole("button", { name: "Frage zeigen" }).click();
       await expect(page.getByRole("dialog", { name: "Darf Onilo dich hören?" })).toBeVisible();
@@ -439,7 +416,7 @@ const states: PageCase[] = [
   },
   {
     name: "design system with a submission that couldn't be saved",
-    path: "/design?screen=design-system",
+    path: "/design",
     ready: async (page) => {
       await page.getByRole("button", { name: "Fehler beim Speichern" }).click();
       await expect(page.getByRole("dialog", { name: "Bist du Leni?" })).toBeVisible();
@@ -447,7 +424,7 @@ const states: PageCase[] = [
   },
   {
     name: "design system with the example menu open",
-    path: "/design?screen=design-system",
+    path: "/design",
     ready: async (page) => {
       const open = page.getByRole("button", { name: "Menü öffnen" });
       // An open menu leaves a hole for its button in the layer over the page. To find open dialogs,
@@ -460,7 +437,7 @@ const states: PageCase[] = [
   },
   {
     name: "design system with the example toast",
-    path: "/design?screen=design-system",
+    path: "/design",
     ready: async (page) => {
       await page.getByRole("button", { name: "Meldung anzeigen" }).click();
       await expect(
@@ -489,7 +466,7 @@ const states: PageCase[] = [
   },
   {
     name: "design system with the example combobox open",
-    path: "/design?screen=design-system",
+    path: "/design",
     ready: async (page) => {
       await page.getByRole("combobox", { name: "Kind, Ausgefüllt" }).click();
       await expect(page.getByRole("listbox", { name: "Kinder" })).toBeVisible();

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { Sample, Samples, Section } from "./sample";
 
@@ -129,7 +130,7 @@ const colors = {
 const typeStyles = [
   {
     style: "type-headline text-primary",
-    text: "Hör zu und lies selbst vor!",
+    text: t("home.headline"),
     use: "Überschrift der Startseite",
   },
   {
