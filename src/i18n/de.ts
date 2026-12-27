@@ -187,7 +187,10 @@ export const de = {
       "Der ursprüngliche Titel und die ursprünglichen Abschnitte kommen zurück. Ihre Änderungen gehen verloren.",
     exampleReset: "Beispiel zurückgesetzt.",
     upload: "Video hochladen",
-    uploading: "Das Video wird geprüft und gespeichert …",
+    /** On the button above while it is disabled, so as short as possible. */
+    uploading: "Wird geprüft …",
+    /** Read to screen readers when an upload starts. */
+    uploadStarted: "Das Video wird geprüft und gespeichert …",
     uploadProblem: {
       wrongFile: "Wählen Sie eine MP4-Datei mit höchstens 500 MB.",
       unplayable: "Dieses Video lässt sich nicht abspielen. Wählen Sie eine andere MP4-Datei.",

@@ -94,7 +94,7 @@ export async function openNewStory(page: Page) {
   await uploadStory(page);
   await expect(page.getByText("Noch keine Abschnitte.")).toBeVisible();
   // The story opens just before the upload reports its result.
-  await expect(page.getByText(/^Das Video wird geprüft/)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Video hochladen" })).toBeEnabled();
   await videoReady(page);
 }
 
