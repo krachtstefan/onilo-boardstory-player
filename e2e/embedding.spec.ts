@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("no page can show the app in a frame", async ({ page }) => {
-  // The page with the frame has the app's own address, because Chrome blocks other sites from
-  // framing a local server anyway.
+test("even a same-origin page cannot frame the app", async ({ page, baseURL }) => {
+  // A same-origin parent distinguishes frame-ancestors 'none' from 'self'.
   await page.route("/frame", (route) =>
     route.fulfill({ contentType: "text/html", body: `<iframe src="/" title="Onilo"></iframe>` }),
   );
-  const answer = page.waitForEvent("requestfailed");
-  await page.goto("/frame");
-  expect((await answer).failure()?.errorText).toBe("net::ERR_BLOCKED_BY_RESPONSE");
+  const home = new URL("/", baseURL).href;
+  const [navigation] = await Promise.all([
+    page.waitForEvent(
+      "requestfailed",
+      (request) => request.isNavigationRequest() && request.url() === home,
+    ),
+    page.goto("/frame"),
+  ]);
+  expect(navigation.failure()?.errorText).toBe("net::ERR_BLOCKED_BY_RESPONSE");
 });
