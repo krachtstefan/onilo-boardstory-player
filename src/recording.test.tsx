@@ -7,7 +7,7 @@ import { countDown } from "./player/countdown";
 import * as store from "./submission-store";
 import { fakeMedia } from "./test/fake-media";
 import { fakeMicrophone } from "./test/fake-microphone";
-import { fillDisk } from "./test/fill-disk";
+import { fillDisk } from "./test/break-store";
 import { objectUrls } from "./test/object-urls";
 import { stubLayout, visit } from "./test/visit";
 

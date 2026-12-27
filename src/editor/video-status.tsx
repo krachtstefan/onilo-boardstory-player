@@ -18,7 +18,7 @@ export function VideoStatus({ isExample }: { isExample: boolean }) {
         {hasFailed && t(isExample ? "editor.exampleNotLoaded" : "editor.uploadNotLoaded")}
       </FieldError>
       {!hasFailed && !isLoaded && (
-        <p className="type-action text-muted-foreground">{t("editor.videoLoading")}</p>
+        <p className="type-action text-muted-foreground">{t("playback.videoLoading")}</p>
       )}
     </div>
   );

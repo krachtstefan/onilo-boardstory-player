@@ -2,7 +2,6 @@ import { t } from "@/i18n";
 import { StoryPlayer, StoryVideo } from "@/player/story-player";
 import { usePlayerToggles } from "@/player/use-player-toggles";
 import { VolumeSlider } from "@/player/volume-slider";
-import { useMediaState } from "@vidstack/react";
 import { cn } from "cn";
 import {
   type LucideIcon,
@@ -78,10 +77,18 @@ export function TeacherControls({
   stepBack,
   stepForward,
   shortcuts,
+  paused,
+  disabled = false,
+  hasPicture = true,
   children,
 }: {
   timeline: ReactNode;
   playRef?: RefObject<HTMLButtonElement | null>;
+  paused: boolean;
+  /** While there is nothing to play. The buttons keep the focus. */
+  disabled?: boolean;
+  /** Without a picture there is nothing to enlarge. */
+  hasPicture?: boolean;
   onTogglePlay: () => void;
   stepBack: Step;
   stepForward: Step;
@@ -89,10 +96,7 @@ export function TeacherControls({
   shortcuts: readonly Shortcut[];
   children?: ReactNode;
 }) {
-  const paused = useMediaState("paused");
   const narrow = children ? iconOnlyBesideAction : iconOnly;
-  // Without another button, the steps have room for their labels. Their icons don't say “5 Sek.”.
-  const narrowStep = children ? iconOnlyBesideAction : undefined;
   return (
     <section
       aria-label={t("playback.label")}
@@ -105,6 +109,8 @@ export function TeacherControls({
           shortcut="Space"
           otherKey="k"
           size="compact"
+          disabled={disabled}
+          focusableWhenDisabled
           className={cn("min-w-31", narrow.button)}
           aria-label={paused ? t("playback.play") : t("playback.pause")}
           onClick={onTogglePlay}
@@ -112,12 +118,12 @@ export function TeacherControls({
           {paused ? <PlayIcon className="fill-current" /> : <PauseIcon className="fill-current" />}
           <span className={narrow.label}>{paused ? t("playback.play") : t("playback.pause")}</span>
         </KeyButton>
-        <StepButton {...stepBack} shortcut="ArrowLeft" narrow={narrowStep} />
-        <StepButton {...stepForward} shortcut="ArrowRight" narrow={narrowStep} />
+        <StepButton {...stepBack} disabled={disabled} shortcut="ArrowLeft" narrow={narrow} />
+        <StepButton {...stepForward} disabled={disabled} shortcut="ArrowRight" narrow={narrow} />
         {children}
         <div className="ml-auto flex items-center gap-1">
           <ShortcutLegend shortcuts={shortcuts} />
-          <SoundControls />
+          <SoundControls hasPicture={hasPicture} />
         </div>
       </div>
     </section>
@@ -132,16 +138,23 @@ function StepButton({
   shortcut,
   otherKey,
   narrow,
-}: Step & { shortcut: "ArrowLeft" | "ArrowRight"; narrow: typeof iconOnly | undefined }) {
+  disabled,
+}: Step & {
+  shortcut: "ArrowLeft" | "ArrowRight";
+  narrow: typeof iconOnly;
+  disabled: boolean;
+}) {
   return (
     <KeyButton
       variant="outline"
       size="compact"
+      disabled={disabled}
+      focusableWhenDisabled
       // As wide as “5 Sek. zurück” and “5 Sek. vor” need, so the buttons are the same on every page.
       className={cn(
         "gap-1.5 px-2",
         shortcut === "ArrowLeft" ? "min-w-34" : "min-w-28",
-        narrow?.button,
+        narrow.button,
       )}
       aria-label={label}
       onClick={onStep}
@@ -150,13 +163,13 @@ function StepButton({
       otherKey={otherKey}
     >
       <Icon />
-      <span className={narrow?.label}>{label}</span>
+      <span className={narrow.label}>{label}</span>
     </KeyButton>
   );
 }
 
 /** Mute, volume and fullscreen. */
-function SoundControls() {
+function SoundControls({ hasPicture }: { hasPicture: boolean }) {
   const { silent, toggleSound, fullscreen, toggleFullscreen } = usePlayerToggles();
   return (
     <>
@@ -170,15 +183,18 @@ function SoundControls() {
         {silent ? <VolumeXIcon /> : <Volume2Icon />}
       </KeyButton>
       <VolumeSlider compact className="w-19" />
-      <KeyButton
-        shortcut="F"
-        variant="ghost"
-        size="icon"
-        aria-label={fullscreen ? t("playback.exitFullscreen") : t("playback.fullscreen")}
-        onClick={toggleFullscreen}
-      >
-        {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
-      </KeyButton>
+      {/* The picture can get lost in fullscreen, and there has to be a way back. */}
+      {(hasPicture || fullscreen) && (
+        <KeyButton
+          shortcut="F"
+          variant="ghost"
+          size="icon"
+          aria-label={fullscreen ? t("playback.exitFullscreen") : t("playback.fullscreen")}
+          onClick={toggleFullscreen}
+        >
+          {fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
+        </KeyButton>
+      )}
     </>
   );
 }

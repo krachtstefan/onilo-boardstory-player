@@ -56,11 +56,14 @@ function VoiceVolume({ voice, ...look }: Look & { voice: VoiceSound }) {
   return (
     <Slider.Root
       ref={slider}
+      // As on Vidstack's own. The player's shortcuts leave the arrows to it.
+      data-media-volume-slider=""
       aria-label={t("player.volume")}
       min={0}
       max={100}
       step={1}
       keyStep={5}
+      shiftKeyMultiplier={2}
       value={percent}
       onValueChange={change}
       onKeyDown={homeAndEnd(

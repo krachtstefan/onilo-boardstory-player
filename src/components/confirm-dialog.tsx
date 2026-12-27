@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field-error";
 import { RaisedButton } from "@/components/ui/raised-button";
 import { t } from "@/i18n";
 import type { ComponentProps } from "react";
@@ -22,6 +23,8 @@ export function ConfirmDialog({
   finalFocus,
   container,
   raised = false,
+  busy = false,
+  error,
 }: {
   open: boolean;
   onCancel: () => void;
@@ -37,9 +40,13 @@ export function ConfirmDialog({
   container?: ComponentProps<typeof DialogContent>["container"];
   /** The children's big keys instead of the teachers' buttons. */
   raised?: boolean;
+  /** While it goes ahead, the dialog stays open and takes no other answer. */
+  busy?: boolean;
+  /** Why it didn't work. The same button tries again. */
+  error?: string | undefined;
 }) {
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
+    <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
       <DialogContent
         finalFocus={finalFocus}
         container={container}
@@ -47,18 +54,29 @@ export function ConfirmDialog({
       >
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription className="wrap-anywhere">{description}</DialogDescription>
+        <FieldError className="mt-0">{error}</FieldError>
         <div className="mt-1 flex flex-wrap justify-end gap-3">
           {raised ? (
             <>
               <DialogClose render={<RaisedButton>{cancel}</RaisedButton>} />
-              <RaisedButton tone="destructive" onClick={onConfirm}>
+              <RaisedButton
+                tone="destructive"
+                disabled={busy}
+                focusableWhenDisabled
+                onClick={onConfirm}
+              >
                 {action}
               </RaisedButton>
             </>
           ) : (
             <>
               <DialogClose render={<Button variant="outline">{cancel}</Button>} />
-              <Button variant="destructive" onClick={onConfirm}>
+              <Button
+                variant="destructive"
+                disabled={busy}
+                focusableWhenDisabled
+                onClick={onConfirm}
+              >
                 {action}
               </Button>
             </>

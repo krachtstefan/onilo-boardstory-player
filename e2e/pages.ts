@@ -1,6 +1,10 @@
 import { type Page, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { exampleStory } from "../src/example-story";
+import { openLeni } from "./submissions";
+import { video, videoReady } from "./video";
+
+export { video, videoReady } from "./video";
 
 export type PageCase = {
   name: string;
@@ -11,21 +15,12 @@ export type PageCase = {
 export const heading = (name: string) => (page: Page) =>
   expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
 
-/** The timeline's preview has a video too. */
-export const video = (page: Page) => page.locator("video").first();
-
 export async function moveTo(page: Page, seconds: number) {
   await video(page).evaluate((element: HTMLVideoElement, to) => {
     element.currentTime = to;
   }, seconds);
   await videoReady(page);
 }
-
-export const videoReady = (page: Page) =>
-  page.waitForFunction(() => {
-    const element = document.querySelector("video");
-    return element && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !element.seeking;
-  });
 
 export function holdRequest() {
   let release!: () => void;
@@ -134,7 +129,16 @@ export const sectionFile = (sections: unknown[]) => ({
 export const pages: PageCase[] = [
   { name: "home", path: "/", ready: heading("Hör zu und lies selbst vor!") },
   { name: "editor", path: "/editor", ready: videoReady },
-  { name: "recordings", path: "/recordings", ready: heading("Aufnahmen") },
+  {
+    name: "recordings",
+    path: "/recordings",
+    ready: (page) => expect(page.getByText("Noch keine Aufnahmen abgegeben.")).toBeVisible(),
+  },
+  {
+    name: "recordings with an assessed one open",
+    path: "/recordings?submission=leni",
+    ready: (page) => openLeni(page),
+  },
   { name: "player", path: "/player", ready: videoReady },
   {
     name: "unknown address",

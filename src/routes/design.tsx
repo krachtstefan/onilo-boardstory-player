@@ -2,7 +2,6 @@ import { DesignSystemScreen } from "@/design/design-system-screen";
 import { ScreenSwitcher } from "@/design/screen-switcher";
 import { type Screen, screens } from "@/design/screens";
 import { StudentScreen } from "@/design/student-screen";
-import { TeacherScreen, useDemoSubmissions } from "@/design/teacher-screen";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -16,22 +15,12 @@ export const Route = createFileRoute("/design")({
 
 function Design() {
   const { screen } = Route.useSearch();
-  const navigate = Route.useNavigate();
   const [note, setNote] = useState("");
-  const submissions = useDemoSubmissions();
   const [restarts, setRestarts] = useState(0);
   return (
     <>
       {screen === "design-system" ? (
         <DesignSystemScreen />
-      ) : screen === "dashboard" || screen === "assessment" ? (
-        <TeacherScreen
-          {...submissions}
-          dialogOpen={screen === "assessment"}
-          onDialogOpenChange={(open) =>
-            void navigate({ search: { screen: open ? "assessment" : "dashboard" }, replace: true })
-          }
-        />
       ) : (
         // A visit from the switcher starts over.
         <StudentScreen key={restarts} onNote={setNote} />

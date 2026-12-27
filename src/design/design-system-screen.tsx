@@ -54,7 +54,7 @@ import { positionAt } from "@/sections";
 import { AssessmentBadge } from "@/teacher/assessment-badge";
 import { KeyButton } from "@/teacher/key-button";
 import { StudentAvatar, animals } from "@/components/student-avatar";
-import { assessmentLevels } from "@/teacher/submissions";
+import { levelOptions } from "@/teacher/submissions";
 import { useMediaState } from "@vidstack/react";
 import {
   FileUpIcon,
@@ -571,7 +571,7 @@ function FormFields() {
               disabled={disabled}
               className="flex flex-col gap-2"
             >
-              {assessmentLevels.map(({ value, label }) => (
+              {levelOptions.map(({ value, label }) => (
                 <label
                   key={value}
                   className="flex items-center gap-2.5 type-action has-data-disabled:cursor-not-allowed has-data-disabled:text-disabled-foreground"
@@ -595,7 +595,7 @@ function TeacherParts() {
         <Sample label="AssessmentBadge">
           <div className="flex gap-2">
             <AssessmentBadge level={undefined} />
-            {assessmentLevels.map(({ value }) => (
+            {levelOptions.map(({ value }) => (
               <AssessmentBadge key={value} level={value} />
             ))}
           </div>

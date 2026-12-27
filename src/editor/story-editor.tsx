@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { StoryDetails } from "./story-details";
 import { StoryPicker } from "./story-picker";
 import { noUpload, watchUpload } from "./upload";
-import { useStoryVideo } from "./use-story-video";
+import { useStoryVideo } from "@/use-story-video";
 import { VideoUpload } from "./video-upload";
 
 /** Pick or upload a story, then divide it into sections. Every valid change is stored at once. */

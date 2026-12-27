@@ -169,6 +169,17 @@ export function fakeMedia({ ticks = false } = {}) {
     }
   }
 
+  // Unlike `src`, jsdom's constructor only sets the attribute. A browser starts to load.
+  const NativeAudio = window.Audio;
+  let last: (() => HTMLAudioElement) | undefined;
+  window.Audio = class extends NativeAudio {
+    constructor(url?: string) {
+      super(url);
+      last = () => this;
+      if (url) this.load();
+    }
+  };
+
   let drawn = Number.NaN;
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
     // @ts-expect-error Only what the app draws with.
@@ -180,6 +191,16 @@ export function fakeMedia({ ticks = false } = {}) {
 
   return {
     file,
+    /** The last voice the page has loaded. It is never part of the document. */
+    voice() {
+      if (!last) throw new Error("Missing voice");
+      return last();
+    },
+    /** The file breaks off, as a browser reports it for an element with its own `src`. */
+    breakOff(element: HTMLMediaElement) {
+      playbackOf(element).error = { code: 3, message: "Can't be decoded" };
+      send(element, "error");
+    },
     /** Plays on to this moment. At the end of the file, playback ends as it does in a browser. */
     playTo(element: HTMLMediaElement, time: number) {
       const playback = playbackOf(element);
@@ -208,6 +229,7 @@ export function fakeMedia({ ticks = false } = {}) {
       };
     },
     restore() {
+      window.Audio = NativeAudio;
       for (const prototype of prototypes) {
         for (const name of Object.keys(properties)) Reflect.deleteProperty(prototype, name);
       }

@@ -1,6 +1,6 @@
 # Player and teacher design
 
-These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3). “Aufnehmen” and “Anhören” now work in `/player`. The other three run at `/design`. Use “Entwurf” in the bottom left to switch between them. Its last entry, “Designsystem”, shows the shared components in their different states.
+These screenshots show the five screens from [issue #3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3). “Aufnehmen” and “Anhören” now work in `/player`, “Aufnahmen” and “Bewertung” in `/recordings`. “Zuhören” still runs at `/design` too. Use “Entwurf” in the bottom left to switch to “Designsystem”, which shows the shared components in their different states.
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |
@@ -8,9 +8,9 @@ These screenshots show the five screens from [issue #3](https://github.com/krach
 
 | Aufnahmen | Bewertung |
 | --- | --- |
-| ![Teacher table of submissions with search and filters](screenshots/dashboard.jpg) | ![Dialog with the recording on the left and the assessment on the right](screenshots/assessment.jpg) |
+| ![Teacher table of submissions with search and filters](screenshots/assessment/list.jpg) | ![Dialog with the recording on the left and the assessment on the right](screenshots/assessment/assessed.jpg) |
 
-Screenshots taken at 1280 × 800 with *Der Mond macht Pause*. Student names and the other story titles in the table are invented. [Listening](listening.md) and [recording](recording.md) in `/player` use the active story.
+Screenshots taken at 1280 × 800 with *Der Mond macht Pause*. Student names and notes are invented. [Listening](listening.md) and [recording](recording.md) in `/player` use the active story, and [assessing](assessment.md) uses the story the child read.
 
 ## Three directions for listening
 
@@ -68,7 +68,7 @@ Children get large raised keys with an icon and a word. The hard edge under each
 
 `/editor` had no mockup. I took the layout of the assessment dialog, with the player on the left and the section list on the right. Below 1024px the list moves under the video. The screenshot was taken at 1440 × 900.
 
-All controls stay in one row. Their labels need a card about 820px wide, which takes a window of about 1650px. In a narrower card, “Abspielen”, “Bild zurück” and “Bild vor” shrink to their icons. Only “Neuer Abschnitt” keeps its label, because a plus alone wouldn't say what it adds. In a card below about 560px, which is a window between 1024px and about 1230px, the legend, sound and “Vollbild” move to a second row. One row would need the section list below the player there. At 1024 × 768 that puts the first section at 913px, outside the window, and teachers wouldn't see the section they just added. In the assessment dialog the steps always keep their labels, because their icons don't say “5 Sek.”.
+All controls stay in one row. Their labels need a card about 820px wide, which takes a window of about 1650px. In a narrower card, “Abspielen”, “Bild zurück” and “Bild vor” shrink to their icons. Only “Neuer Abschnitt” keeps its label, because a plus alone wouldn't say what it adds. In a card below about 560px, which is a window between 1024px and about 1230px, the legend, sound and “Vollbild” move to a second row. One row would need the section list below the player there. At 1024 × 768 that puts the first section at 913px, outside the window, and teachers wouldn't see the section they just added. The assessment dialog does the same with “5 Sek. zurück” and “5 Sek. vor”, so its controls stay in one row at 640 × 400 too. The labels remain for screen readers, and the legend names the seconds.
 
 - **No save button.** A title or time is stored on Enter or when the field loses focus. Invalid text stays in the field with its error. If a neighboring section moves, the editor checks a rejected time again unless the field has focus. It shows the new limits or saves and announces the time if it now fits. The video stays where the teacher is working.
 - **The editor and the assessment dialog share one player.** Teachers see the same card with the same controls. [`teacher-player.tsx`](../src/teacher/teacher-player.tsx) holds it, and each page passes in its timeline and its two step buttons. A step is five seconds in the dialog and one frame in the editor. The editor adds “Neuer Abschnitt” next to the steps and shows hundredths of a second on the timeline, because that is where the section would start.
@@ -152,17 +152,11 @@ Built and checked against the [acceptance checks](accessibility.md):
 
 Vidstack's shortcuts work only in the editor and while listening with “Mehr” closed. The digits, J and L act on the whole story, which is wrong for a recording or a review, so all of them are off there and in the assessment dialog. The dialog's own keys are the arrows, the space bar, M and F. They do what its buttons do and stay inside the recording. At its end, the space bar starts it over.
 
-## What works and what is simulated in `/design`
+## What works in `/design`
 
-| Works | Simulated until its ticket |
-| --- | --- |
-| Playback, seeking, volume, mute, fullscreen and both speeds, with the real example video | The child's voice in the dialog (#8). You hear the story's narration instead |
-| “Zurück” and “Vor” with the three-second rule, timeline preview, chapter titles | Submissions and students (#8). Rows of other stories play the example video |
-| Search, filters, validation and saving in the dialog, until the page reloads | “Aufnahme löschen” in the dialog does nothing (#8) |
+Playback, seeking, volume, mute, fullscreen, both speeds, “Zurück” and “Vor” with the three-second rule, the timeline preview and the chapter titles work with the real example video. Recording and review left `/design` with #7, the table and the assessment dialog with #8. “Vorlesen und aufnehmen” under “Zuhören” only points to the player.
 
-Recording and review left `/design` with #7. “Vorlesen und aufnehmen” under “Zuhören” only points to the player.
-
-The design views use the original [cue points](../src/assets/mond-chapters.json) even when a teacher has edited the example.
+The design view uses the original [cue points](../src/assets/mond-chapters.json) even when a teacher has edited the example.
 
 A story without sections has no screen here. “Zurück” and “Vor” are disabled and explain why in a tooltip, the marks and the heading disappear. “Designsystem” shows the keys and the timeline in this state.
 
@@ -187,6 +181,20 @@ A story without sections has no screen here. “Zurück” and “Vor” are dis
 - **The recording status says when the microphone is silent.** “Ich höre dich nicht” replaces “Du nimmst auf”. It reacts to a muted microphone, not to a child who pauses.
 - **An interrupted recording isn't lost.** The child can listen to the part before the interruption and submit it.
 - **“Löschen” asks first, “Nochmal” doesn't.** The old recording stays until the new one is at least one second long. The questions before deleting and before leaving have the children's raised buttons, like the submit dialog. Teachers keep their flat ones in the same dialog.
+
+### Decided for #8
+
+[Assessing](assessment.md) shows every state and how to reach it. Only the missing video needed a new design. The rest reuses the confirmation dialog, the error message and the disabled look.
+
+![The dialog says Das Video ist nicht verfügbar. in place of the picture. The waveform and the assessment stay](screenshots/mockups/video-unavailable.jpg)
+
+- **A missing video isn't styled as an error.** The teacher can still listen and assess, so red would worry them for nothing. “Vollbild” goes away because there is no picture to enlarge.
+- **Without the voice the assessment is locked.** The saved level and note stay readable in the disabled look, and a sentence says why. This is the one case in which “Bewertung speichern” is disabled. If both are missing, only the voice is mentioned, because only that stops the teacher.
+- **“Abbrechen” drops changes without asking, everything else asks.** Escape, ×, Back and a click outside can happen by accident. Spaces at the ends of the note don't count as a change.
+- **The question lies over the dialog and dims it.** At first both were equally bright, and the question was hard to tell from the form behind it.
+- **Deleting names the child.** With several rows for the same class, “Aufnahme löschen?” alone would leave room for a mistake.
+- **An unknown address keeps the list usable.** The message only says that this browser doesn't have the recording. It could be deleted or in another browser, and the app can't know which.
+- **Long names, titles and passages wrap** in the table and in the header of the dialog, so the assessment and the speed stay visible.
 
 ## Vidstack 1.15.7
 

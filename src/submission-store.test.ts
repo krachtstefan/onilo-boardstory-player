@@ -2,8 +2,9 @@
 // jsdom's Blob can't be copied into fake-indexeddb.
 import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { fillDisk } from "./test/fill-disk";
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vite-plus/test";
+import type { StoredSubmission } from "./submission-store";
+import { fillDisk, refuseDeletes, refuseReads } from "./test/break-store";
 import { databaseName } from "./test/lose-videos";
 
 type Library = typeof import("./story-library");
@@ -36,7 +37,7 @@ const submission = (id: string, storyId = "example") => ({
   audio: new Blob(["voice"], { type: "audio/webm;codecs=opus" }),
 });
 
-/** Reads the tables as #8 will find them, without the module under test. */
+/** Reads the tables without the module under test. */
 async function stored() {
   const db = await new Dexie(databaseName).open();
   const rows = await db.table("submissions").orderBy("createdAt").toArray();
@@ -156,6 +157,138 @@ test("the example needs no stored video", async () => {
   const db = await new Dexie(databaseName).open();
   expect(await db.table("videos").count()).toBe(0);
   db.close();
+});
+
+/** What the teacher's list shows, kept up to date. */
+async function openList() {
+  const seen = vi.fn<(rows: readonly StoredSubmission[]) => void>();
+  onTestFinished(store.watchSubmissions(seen, () => {}));
+  await vi.waitFor(() => expect(seen).toHaveBeenCalled());
+  return () => (seen.mock.lastCall?.[0] ?? []).map(({ id, assessment }) => ({ id, assessment }));
+}
+
+test("the list has the newest submission first and follows every change", async () => {
+  const clock = vi.spyOn(Date, "now");
+  clock.mockReturnValue(1000);
+  await store.saveSubmission(submission("old"));
+  const rows = await openList();
+  clock.mockReturnValue(2000);
+  await store.saveSubmission(submission("new"));
+  await vi.waitFor(() => expect(rows().map(({ id }) => id)).toEqual(["new", "old"]));
+  await store.assessSubmission("old", { level: "good", note: "Liest ruhig." });
+  await vi.waitFor(() =>
+    expect(rows()[1]).toEqual({ id: "old", assessment: { level: "good", note: "Liest ruhig." } }),
+  );
+  await store.deleteSubmission("new");
+  await vi.waitFor(() => expect(rows().map(({ id }) => id)).toEqual(["old"]));
+});
+
+test("the list reads neither voices nor videos", async () => {
+  await store.saveSubmission(submission("a"));
+  refuseReads("recordings", "videos");
+  await expect(store.loadRecording("a")).rejects.toThrow("Disk broken");
+  const rows = await openList();
+  expect(rows()).toHaveLength(1);
+});
+
+test("the list reports a database that can't be opened", async () => {
+  vi.spyOn(indexedDB, "open").mockImplementation(() => {
+    throw new DOMException("Not allowed", "InvalidStateError");
+  });
+  const onError = vi.fn<() => void>();
+  onTestFinished(store.watchSubmissions(() => {}, onError));
+  await vi.waitFor(() => expect(onError).toHaveBeenCalled());
+});
+
+test("a voice is read by the id of its submission", async () => {
+  await store.saveSubmission(submission("a"));
+  expect(await (await store.loadRecording("a"))?.text()).toBe("voice");
+  expect(await store.loadRecording("b")).toBeUndefined();
+});
+
+test("an assessment can be corrected and its note cleared", async () => {
+  await store.saveSubmission(submission("a"));
+  await store.assessSubmission("a", { level: "practise", note: "Gestockt." });
+  await store.assessSubmission("a", { level: "very-good", note: "" });
+  const { rows } = await stored();
+  expect(rows[0]).toMatchObject({
+    name: "Leni",
+    assessment: { level: "very-good", note: "" },
+  });
+});
+
+test("assessing a submission that is gone fails", async () => {
+  await expect(store.assessSubmission("gone", { level: "good", note: "" })).rejects.toThrow(
+    "Missing submission",
+  );
+  expect((await stored()).rows).toEqual([]);
+});
+
+test("a full disk keeps the last assessment", async () => {
+  await store.saveSubmission(submission("a"));
+  await store.assessSubmission("a", { level: "good", note: "" });
+  fillDisk("submissions");
+  await expect(store.assessSubmission("a", { level: "practise", note: "Neu" })).rejects.toThrow(
+    "Disk full",
+  );
+  vi.restoreAllMocks();
+  expect((await stored()).rows[0]).toMatchObject({ assessment: { level: "good", note: "" } });
+});
+
+const hasVideo = async (id: string) => (await library.loadVideo(id)) !== undefined;
+
+describe("deleting a submission", () => {
+  test("takes its voice along and leaves the others alone", async () => {
+    await store.saveSubmission(submission("a"));
+    await store.saveSubmission(submission("b"));
+    await store.deleteSubmission("a");
+    const { rows, recordings } = await stored();
+    expect(rows.map(({ id }) => id)).toEqual(["b"]);
+    expect(recordings.map(({ id }) => id)).toEqual(["b"]);
+  });
+
+  test("keeps the video while its story is in the library", async () => {
+    const storyId = await upload("Der Drache");
+    await store.saveSubmission(submission("a", storyId));
+    await store.deleteSubmission("a");
+    expect(await hasVideo(storyId)).toBe(true);
+    await library.deleteStory(storyId);
+    expect(await hasVideo(storyId)).toBe(false);
+  });
+
+  test("removes the video with the last submission of a deleted story", async () => {
+    const storyId = await upload("Der Drache");
+    await store.saveSubmission(submission("a", storyId));
+    await store.saveSubmission(submission("b", storyId));
+    await library.deleteStory(storyId);
+    await store.deleteSubmission("a");
+    expect(await hasVideo(storyId)).toBe(true);
+    expect(await (await store.loadRecording("b"))?.text()).toBe("voice");
+    await store.deleteSubmission("b");
+    expect(await hasVideo(storyId)).toBe(false);
+  });
+
+  test("never touches the example or another story's video", async () => {
+    const other = await upload("Der Drache");
+    await store.saveSubmission(submission("a"));
+    // The example has no stored video to delete, even when it is the last submission.
+    refuseDeletes("videos");
+    await store.deleteSubmission("a");
+    expect(await library.loadVideo("example")).toBe("/assets/der-mond-macht-pause.mp4");
+    expect(await hasVideo(other)).toBe(true);
+  });
+
+  test("keeps everything if one part can't be deleted", async () => {
+    const storyId = await upload("Der Drache");
+    await store.saveSubmission(submission("a", storyId));
+    await library.deleteStory(storyId);
+    refuseDeletes("videos");
+    await expect(store.deleteSubmission("a")).rejects.toThrow("Disk broken");
+    vi.restoreAllMocks();
+    const { rows, recordings } = await stored();
+    expect([rows.length, recordings.length]).toEqual([1, 1]);
+    expect(await hasVideo(storyId)).toBe(true);
+  });
 });
 
 test("the upgrade keeps every story and setting", async () => {

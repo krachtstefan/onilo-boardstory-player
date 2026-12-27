@@ -25,6 +25,8 @@ Vidstack owns playback state. React owns local interactions and the current stud
 - Resetting the example clears both overrides and writes a new reset ID in the same transaction. Each editor starts fresh fields when the ID changes. A write from an older field checks the ID in its transaction and leaves the originals alone. Existing settings have no ID until the first reset.
 - Store submissions with an ID, story reference, story title, the student's animal and name, creation time, start and end positions in story time, playback speed, audio reference, recorded format, loudness levels for the timeline and optional assessment. Store the finished passage label too, so it stays the same if sections change later. Playback only uses the times.
 - Keep media blobs in separate stores keyed by ID. Load only the requested media and revoke object URLs when replaced or released. Switching the active story deletes nothing. Deleting a story removes it from the list with its sections and still, and makes the example active if needed. Keep the uploaded video while a submission refers to it. If the active story can't be loaded, the starting page and the player fall back to the example.
+- `/recordings` reads only the submissions, never a voice or a video, and updates when another tab changes them. `?submission=<id>` names the open one. Opening it loads its voice and its video separately, so the voice still plays if the video is gone. Without a voice nothing can be assessed.
+- Store an assessment only if its submission still exists. Delete a submission and its voice in one transaction. An uploaded video goes with its last submission once its story has left the library.
 
 ## Recording lifecycle
 
