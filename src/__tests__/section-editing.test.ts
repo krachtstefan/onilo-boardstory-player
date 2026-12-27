@@ -7,8 +7,8 @@ import {
   removeSection,
   renameSection,
   timeRange,
-} from "./section-editing";
-import { type Section, positionAt } from "./sections";
+} from "../section-editing";
+import { type Section, positionAt } from "../sections";
 
 /** Uses the letters a, b, c… as ids. */
 const story = (...sections: Section[]): EditableSection[] =>

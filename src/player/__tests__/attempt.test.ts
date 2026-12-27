@@ -7,7 +7,7 @@ import {
   next,
   takeNotices,
   transition,
-} from "./attempt";
+} from "../attempt";
 
 const take = (id: string, start: number, end: number, more: Partial<Take> = {}): Take => ({
   id,

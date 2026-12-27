@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { formatPreciseTime, formatTime, parseTime, spokenTime } from "./format-time";
+import { formatPreciseTime, formatTime, parseTime, spokenTime } from "../format-time";
 
 test("formats positions the way the timeline shows them", () => {
   expect([0, 5.9, 65, 948].map(formatTime)).toEqual(["0:00", "0:05", "1:05", "15:48"]);

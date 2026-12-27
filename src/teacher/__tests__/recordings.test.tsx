@@ -2,22 +2,22 @@ import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { recordings, videos } from "./database";
-import { addStory, deleteStory, editSections, renameStory } from "./story-library";
+import { recordings, videos } from "@/database";
+import { addStory, deleteStory, editSections, renameStory } from "@/story-library";
 import {
   assessSubmission,
   deleteSubmission,
   loadRecording,
   readSubmissions,
   watchSubmissions,
-} from "./submission-store";
-import { fakeMedia } from "./test/fake-media";
-import { fillDisk, refuseDeletes, refuseReads } from "./test/break-store";
-import { objectUrls } from "./test/object-urls";
-import { deleteAllSubmissions, submit } from "./test/submit";
-import { stubLayout, visit } from "./test/visit";
+} from "@/submission-store";
+import { fakeMedia } from "@/test/fake-media";
+import { fillDisk, refuseDeletes, refuseReads } from "@/test/break-store";
+import { objectUrls } from "@/test/object-urls";
+import { deleteAllSubmissions, submit } from "@/test/submit";
+import { stubLayout, visit } from "@/test/visit";
 
-vi.mock("./submission-store", { spy: true });
+vi.mock("@/submission-store", { spy: true });
 
 let media: ReturnType<typeof fakeMedia>;
 

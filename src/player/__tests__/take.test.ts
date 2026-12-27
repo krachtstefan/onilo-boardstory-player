@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { fakeMedia } from "../test/fake-media";
-import { fakeMicrophone } from "../test/fake-microphone";
-import type { AttemptEvent } from "./attempt";
-import { countDown } from "./countdown";
-import { startTake } from "./take";
+import { fakeMedia } from "@/test/fake-media";
+import { fakeMicrophone } from "@/test/fake-microphone";
+import type { AttemptEvent } from "../attempt";
+import { countDown } from "../countdown";
+import { startTake } from "../take";
 
-vi.mock("./countdown", { spy: true });
+vi.mock("../countdown", { spy: true });
 
 let media: ReturnType<typeof fakeMedia>;
 let microphone: ReturnType<typeof fakeMicrophone>;

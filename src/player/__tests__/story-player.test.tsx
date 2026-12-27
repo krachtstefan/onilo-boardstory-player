@@ -2,7 +2,7 @@ import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { type MediaPlayerInstance, useMediaPlayer, useMediaState } from "@vidstack/react";
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vite-plus/test";
 import { fakeMedia } from "@/test/fake-media";
-import { StoryPlayer, StoryVideo } from "./story-player";
+import { StoryPlayer, StoryVideo } from "../story-player";
 
 beforeEach(() => {
   // jsdom has no layout. Keep Vidstack's visibility-based loading idle.

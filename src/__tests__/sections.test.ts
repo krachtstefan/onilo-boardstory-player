@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { type Section, positionAt, sectionNear } from "./sections";
+import { type Section, positionAt, sectionNear } from "../sections";
 
 const sections: Section[] = [
   { start: 0 },

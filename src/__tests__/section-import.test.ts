@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 import sample from "@/assets/abschnitte-beispiel.json?raw";
-import { readSectionFile } from "./section-import";
+import { readSectionFile } from "../section-import";
 
 const file = (content: unknown) =>
   new Blob([typeof content === "string" ? content : JSON.stringify(content)]);

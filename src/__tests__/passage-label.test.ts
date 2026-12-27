@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { passageLabel } from "./passage-label";
+import { passageLabel } from "../passage-label";
 
 const sections = [
   { start: 0 },

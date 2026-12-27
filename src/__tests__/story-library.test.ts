@@ -3,12 +3,12 @@
 import "fake-indexeddb/auto";
 import { Dexie } from "dexie";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { addSection, renameSection } from "./section-editing";
-import type { Library } from "./story-library";
-import { fillDisk } from "./test/break-store";
-import { databaseName, loseVideos } from "./test/lose-videos";
+import { addSection, renameSection } from "../section-editing";
+import type { Library } from "../story-library";
+import { fillDisk } from "@/test/break-store";
+import { databaseName, loseVideos } from "@/test/lose-videos";
 
-type StoryLibrary = typeof import("./story-library");
+type StoryLibrary = typeof import("../story-library");
 
 let library: StoryLibrary;
 const cleanups: (() => void)[] = [];
@@ -16,7 +16,7 @@ const cleanups: (() => void)[] = [];
 /** A fresh module has nothing in memory, like the page after a refresh. */
 async function refresh() {
   vi.resetModules();
-  library = await import("./story-library");
+  library = await import("../story-library");
 }
 
 beforeEach(async () => {
