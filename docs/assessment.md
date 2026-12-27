@@ -92,7 +92,7 @@ Then paste this and save again. It works without entering anything twice.
 IDBObjectStore.prototype.put = put;
 ```
 
-![Die Bewertung konnte nicht gespeichert werden. next to the save button, with level and note unchanged](screenshots/assessment/not-saved.jpg)
+![Die Bewertung konnte nicht gespeichert werden. Versuchen Sie es noch einmal. next to the save button, with level and note unchanged](screenshots/assessment/not-saved.jpg)
 
 ## Reopen a bookmark
 

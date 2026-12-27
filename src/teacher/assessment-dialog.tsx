@@ -279,7 +279,7 @@ function Review({
           <Trash2Icon />
           {t("assessment.deleteRecording")}
         </Button>
-        <FieldError id={`${id}-notSaved`} className="mt-0 ml-auto">
+        <FieldError id={`${id}-notSaved`} className="mt-0 flex-1 basis-64 justify-end text-balance">
           {saving === "failed" && t("assessment.notSaved")}
         </FieldError>
         <div className="ml-auto flex flex-wrap gap-3">

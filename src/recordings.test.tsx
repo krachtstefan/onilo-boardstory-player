@@ -629,7 +629,9 @@ describe("assessing", () => {
     write("Eine lange Notiz");
     fillDisk("submissions");
     press("Bewertung speichern");
-    await dialog.findByText("Die Bewertung konnte nicht gespeichert werden.");
+    await dialog.findByText(
+      "Die Bewertung konnte nicht gespeichert werden. Versuchen Sie es noch einmal.",
+    );
     expect([level(), note()]).toEqual(["Gut", "Eine lange Notiz"]);
     expect(screen.queryByText(/^Bewertung gespeichert/)).toBeNull();
     vi.restoreAllMocks();
@@ -638,7 +640,11 @@ describe("assessing", () => {
     const asked = await question("Aufnahme von Emil löschen?");
     fireEvent.click(asked.getByRole("button", { name: "Abbrechen" }));
     await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
-    expect(dialog.getByText("Die Bewertung konnte nicht gespeichert werden.")).toBeTruthy();
+    expect(
+      dialog.getByText(
+        "Die Bewertung konnte nicht gespeichert werden. Versuchen Sie es noch einmal.",
+      ),
+    ).toBeTruthy();
     press("Bewertung speichern");
     await closed();
     expect(await saved("emil")).toEqual({ level: "good", note: "Eine lange Notiz" });

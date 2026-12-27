@@ -457,7 +457,11 @@ test("a failed save and a failed deletion keep everything and can be tried again
   await review.getByRole("textbox").fill("Eine Notiz");
   await breakStore(page, "put");
   await button(page, "Bewertung speichern").click();
-  await expect(review.getByText("Die Bewertung konnte nicht gespeichert werden.")).toBeVisible();
+  await expect(
+    review.getByText(
+      "Die Bewertung konnte nicht gespeichert werden. Versuchen Sie es noch einmal.",
+    ),
+  ).toBeVisible();
   await expect(review.getByRole("textbox")).toHaveValue("Eine Notiz");
   await expect(button(page, "Bewertung speichern")).toBeEnabled();
 

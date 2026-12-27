@@ -290,7 +290,7 @@ export const de = {
     private: "Bewertung und Notiz werden den Kindern im Player nicht angezeigt.",
     deleteRecording: "Aufnahme löschen",
     save: "Bewertung speichern",
-    notSaved: "Die Bewertung konnte nicht gespeichert werden.",
+    notSaved: "Die Bewertung konnte nicht gespeichert werden. Versuchen Sie es noch einmal.",
     savedFor: "Bewertung gespeichert: {{recording}}.",
     discardQuestion: "Änderungen verwerfen?",
     discardWarning: "Ihre Änderungen an Bewertung und Notiz sind noch nicht gespeichert.",
