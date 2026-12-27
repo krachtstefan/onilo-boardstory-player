@@ -22,7 +22,7 @@ export function RecordingsPage({
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
-  const { submissions, refresh } = useSubmissions();
+  const { submissions, showStored } = useSubmissions();
   const { rows } = submissions;
   const [message, setMessage] = useState("");
   const search = useRef<HTMLInputElement>(null);
@@ -45,7 +45,7 @@ export function RecordingsPage({
       throw error;
     }
     setMessage(t("recordings.deleted", { recording: recordingTitle(submission) }));
-    await refresh();
+    showStored((stored) => stored.filter(({ id }) => id !== submission.id));
   }
 
   return (
@@ -89,7 +89,9 @@ export function RecordingsPage({
           onSave={async (assessment) => {
             await assessSubmission(shown.id, assessment);
             setMessage(t("assessment.savedFor", { recording: recordingTitle(shown) }));
-            await refresh();
+            showStored((stored) =>
+              stored.map((row) => (row.id === shown.id ? { ...row, assessment } : row)),
+            );
           }}
           onDelete={() => remove(shown)}
         />

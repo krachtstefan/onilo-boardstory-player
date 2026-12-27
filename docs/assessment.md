@@ -79,10 +79,17 @@ Change something, then press Escape, ×, the browser's Back button or somewhere 
 
 ### Failed save
 
-Open a reading, paste this into the browser's console and save. The level and note stay in the form. After a reload, saving works again.
+Open a reading, paste this into the browser's console and save. The level and note stay in the form.
 
 ```js
+const put = IDBObjectStore.prototype.put;
 IDBObjectStore.prototype.put = () => { throw new DOMException("", "QuotaExceededError"); };
+```
+
+Then paste this and save again. It works without entering anything twice.
+
+```js
+IDBObjectStore.prototype.put = put;
 ```
 
 ![Die Bewertung konnte nicht gespeichert werden. next to the save button, with level and note unchanged](screenshots/assessment/not-saved.jpg)

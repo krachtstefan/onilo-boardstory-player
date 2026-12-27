@@ -1,4 +1,4 @@
-import { type StoredSubmission, readSubmissions, watchSubmissions } from "@/submission-store";
+import { type StoredSubmission, watchSubmissions } from "@/submission-store";
 import { useEffect, useState } from "react";
 
 type Submissions =
@@ -20,14 +20,10 @@ export function useSubmissions() {
   );
   return {
     submissions,
-    /**
-     * Shows a change that has just been stored, without waiting for the database to report it. Never
-     * fails, because the change is stored either way.
-     */
-    refresh: () =>
-      readSubmissions().then(
-        (rows) => setSubmissions({ status: "ready", rows }),
-        () => setSubmissions(({ rows }) => ({ status: "failed", rows })),
+    /** Shows a change that has just been stored, without waiting for the database to report it. */
+    showStored: (change: (rows: readonly StoredSubmission[]) => readonly StoredSubmission[]) =>
+      setSubmissions((current) =>
+        current.rows ? { ...current, rows: change(current.rows) } : current,
       ),
   };
 }

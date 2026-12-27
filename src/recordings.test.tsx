@@ -34,6 +34,7 @@ afterEach(() => {
   cleanup();
   media.restore();
   vi.restoreAllMocks();
+  vi.mocked(readSubmissions).mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -492,16 +493,26 @@ describe("assessing", () => {
     expect(await saved("emil")).toEqual({ level: "good", note: "Eine lange Notiz" });
   });
 
-  test("a list that can't be read again changes nothing about a stored assessment", async () => {
+  test("a stored change shows and closes even if the list is never read again", async () => {
     await submit("emil");
+    await submit("leni", { name: "Leni" });
+    vi.mocked(watchSubmissions).mockImplementationOnce((onChange) => {
+      void readSubmissions().then(onChange);
+      return () => {};
+    });
     await visit("/recordings");
+    await list();
+    vi.mocked(readSubmissions).mockReturnValue(new Promise(() => {}));
     const { press, choose, closed } = await open();
     choose("Gut");
-    vi.mocked(readSubmissions).mockRejectedValueOnce(new Error("Disk broken"));
     press("Bewertung speichern");
     await closed();
     expect(screen.getByText("Bewertung gespeichert: Aufnahme von Emil.")).toBeTruthy();
-    expect(await saved("emil")).toEqual({ level: "good", note: "" });
+    expect(screen.getByText("2 Aufnahmen · 1 offen")).toBeTruthy();
+    await openAndDelete("Emil");
+    expect(rows().map(([name]) => name)).toEqual(["Leni"]);
+    vi.mocked(readSubmissions).mockReset();
+    expect(await readSubmissions()).toHaveLength(1);
   });
 
   test("a list that can't be read again keeps the draft", async () => {
