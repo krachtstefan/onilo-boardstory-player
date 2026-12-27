@@ -18,7 +18,7 @@ Three eight-hour days. Estimates include feature tests, documentation and PR rev
 | [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | 3 |
 | [7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) | Record, replay and submit a passage | 4 | 3.5 |
 | [8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) | Listen to submissions and save assessments | 2 | 2 |
-| [9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) | Verified classroom workflow and regression tests | 1.5 | |
+| [9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) | Verified classroom workflow and regression tests | 1.5 | 2 |
 | [10](https://github.com/krachtstefan/onilo-boardstory-player/issues/10) | Final review against every assignment criterion and submission preparation | 2 | |
 | | Planned work | 21 | |
 | | Buffer for overruns, especially media synchronization and deployment | 3 | |
