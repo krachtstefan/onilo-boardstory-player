@@ -2,6 +2,10 @@
 
 The [README](../README.md#setup-and-tests) has the setup and the commands. This page explains how the tests run, how the app is deployed and how the example story was prepared.
 
+## Node and pnpm
+
+`package.json` pins both. [Volta](https://volta.sh) picks the right Node by itself, but leave `VOLTA_FEATURE_PNPM` off. With it, Volta 2.0.2 [can't start pnpm 12](https://github.com/volta-cli/volta/issues/2114). Install pnpm in another way instead, for example with Homebrew.
+
 ## Tests
 
 [`AGENTS.md`](../AGENTS.md) says where a new test goes and what it is named. [Accessibility](accessibility.md#checked-automatically) says what axe checks.
