@@ -65,7 +65,7 @@ export async function bufferStory(page: Page) {
 /** 5.4 seconds with sound: red until 0.4, green until 2, blue until 4, then yellow. */
 const storyFile = readFileSync(new URL("./fixtures/story.mp4", import.meta.url));
 
-/** As long as the other one, also with sound, but magenta from start to end. */
+/** As long as `storyFile`, also with sound, but magenta from start to end. */
 export const magentaFile = readFileSync(new URL("./fixtures/magenta.mp4", import.meta.url));
 
 /** Uploads a small video in the editor. */

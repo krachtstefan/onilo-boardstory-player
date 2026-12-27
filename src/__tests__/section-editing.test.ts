@@ -137,7 +137,7 @@ describe("correcting a time", () => {
     expect(timeRange(tight, 2, 40)).toEqual({ from: 10.51, to: 10.51 });
   });
 
-  test("accepts every hundredth that is half a second from both neighbors", () => {
+  test("accepts every hundredth at least half a second from both neighbors", () => {
     const fine = story({ start: 0 }, { start: 7.0333 }, { start: 8 }, { start: 9.0667 });
     // 7.0333 + 0.5 and 9.0667 - 0.5, rounded inwards.
     for (let hundredth = 754; hundredth <= 856; hundredth += 1) {

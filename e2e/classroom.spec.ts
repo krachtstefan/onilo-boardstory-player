@@ -11,10 +11,18 @@ import {
   video,
   videoReady,
 } from "./pages";
-import { button, storyTime, submitAs, submitted, voice, watchVoice } from "./recording";
+import {
+  button,
+  recordAndStop,
+  storyTime,
+  submitAs,
+  submitted,
+  voice,
+  watchVoice,
+} from "./recording";
 import { openFromList, reviewOf } from "./submissions";
 
-/** The color in the middle of the picture on screen, as red, green and blue. */
+/** How much red, green and blue is in the middle of the picture on screen: "high", "low" or the exact shade. */
 const pictureColor = (page: Page) =>
   video(page).evaluate((element: HTMLVideoElement) => {
     const context = document.createElement("canvas").getContext("2d");
@@ -26,6 +34,22 @@ const pictureColor = (page: Page) =>
       shade > 200 ? "high" : shade < 55 ? "low" : shade,
     );
   });
+
+/**
+ * Waits until the voice is under way. A voice that can't play still follows the video's position, so
+ * the position alone proves nothing.
+ */
+const hearVoice = (page: Page) =>
+  expect
+    .poll(
+      async () => {
+        const { currentTime = 0, paused } = await voice(page);
+        return paused === false && currentTime > 0.5;
+      },
+      { intervals: [100] },
+    )
+    .toBe(true);
+
 const blue = ["low", "low", "high"];
 const magenta = ["high", "low", "high"];
 
@@ -70,12 +94,9 @@ test("a reading submitted offline is assessed with its own story, although anoth
   });
 
   await test.step("the child records, listens and submits offline", async () => {
-    await button(page, "Vorlesen und aufnehmen").click();
-    await expect(page.getByRole("timer")).toBeVisible();
-    await expect.poll(() => storyTime(page)).toBeGreaterThan(3.4);
-    await button(page, "Aufnahme stoppen").click();
+    await recordAndStop(page, 2.2, 1.2);
     await button(page, "Aufnahme anhören").click();
-    await expect.poll(async () => (await voice(page)).currentTime).toBeGreaterThan(0.5);
+    await hearVoice(page);
     await expect(button(page, "Aufnahme anhören")).toBeVisible();
     await button(page, "Abgeben").click();
     await submitAs(page, "Hase", "Leni");
@@ -101,7 +122,7 @@ test("a reading submitted offline is assessed with its own story, although anoth
     await videoReady(page);
     expect(await pictureColor(page)).toEqual(blue);
     await button(page, "Abspielen").click();
-    await expect.poll(async () => (await voice(page)).currentTime).toBeGreaterThan(0.5);
+    await hearVoice(page);
     expect(await voice(page)).toMatchObject({ muted: false, volume: 1 });
     const readings = await submitted(page);
     expect(readings).toHaveLength(1);

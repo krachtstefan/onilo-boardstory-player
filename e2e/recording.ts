@@ -41,7 +41,11 @@ export async function record(page: Page, start: number, seconds = 1.5) {
   await button(page, "Vorlesen und aufnehmen").click();
   await expect(page.getByRole("timer")).toBeVisible();
   await expect
-    .poll(() => storyTime(page), { timeout: (seconds + 5) * 1000 })
+    .poll(() => storyTime(page), {
+      timeout: (seconds + 5) * 1000,
+      // Playwright would soon look only once a second, and a short story could end before that.
+      intervals: [100],
+    })
     .toBeGreaterThan(start + seconds);
 }
 
