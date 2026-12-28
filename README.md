@@ -195,10 +195,10 @@ There is no strict policy for scripts yet ([#40](https://github.com/krachtstefan
 
 ## Performance
 
-- Each page loads its own code. A test checks that the player doesn't load the editor's form packages.
+- Each page loads only the code it needs. For example, opening the player doesn't download the code for the editor's forms. A test makes sure it stays that way.
 - Lists load without videos and voices. These load when someone opens a story or a reading.
 - The example video arrives in parts, so a jump doesn't load everything before it.
-- Browsers can keep code, fonts and images for a year, because a changed file gets a new name.
+- Code, fonts and images are cached, so the next visit loads faster.
 
 I uploaded a video of 15 minutes and 473 MB, jumped near its end and recorded there, in Chrome and Safari. When Safari replays a recording, voice and picture can be up to half a second apart. One replay may have been silent, but I couldn't repeat that ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)).
 
