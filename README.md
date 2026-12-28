@@ -271,7 +271,7 @@ Mistakes should show up without me looking for them.
 | Vitest | Tests rules and components |
 | Playwright | Tests whole tasks in Chrome |
 | axe | Finds accessibility mistakes on every page |
-| [AGENTS.md](AGENTS.md) | Tells agents where tests go and what makes a good one |
+| [AGENTS.md](AGENTS.md) | Gives coding agents the rules of this project |
 
 The rules on GitHub let nothing reach `main` without a pull request and passing checks. That includes my own changes. Automated checks don't prove accessibility.
 

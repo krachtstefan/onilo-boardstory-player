@@ -8,7 +8,7 @@ The [README](../README.md#setup-and-tests) has the setup and the commands. This 
 
 ## Tests
 
-[`AGENTS.md`](../AGENTS.md) says where a new test goes and what it is named. [Accessibility](accessibility.md#checked-automatically) says what axe checks.
+Vitest tests are in a `__tests__` folder next to the code they test, with shared helpers in `src/test/`. Playwright tests and their helpers are in `e2e/`. [Accessibility](accessibility.md#checked-automatically) says what axe checks.
 
 `pnpm test` runs the Vitest tests in `src/`. They run without a browser. Testing Library renders the components, and fake-indexeddb takes the place of the database.
 
