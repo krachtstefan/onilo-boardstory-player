@@ -178,12 +178,12 @@ I wrote the estimate before any app code and haven't changed it since.
 | [#7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) Record, review and submit a reading | 4 | 3.5 |
 | [#8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) Listen to readings and assess them | 2 | 2 |
 | [#9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) Verify the complete classroom workflow | 1.5 | 2 |
-| [#10](https://github.com/krachtstefan/onilo-boardstory-player/issues/10) Final check before handing in the project | 2 | |
-| Planned work | 21 | |
-| Buffer | 3 | |
-| **Total budget** | **24** | |
+| [#10](https://github.com/krachtstefan/onilo-boardstory-player/issues/10) Final check before handing in the project | 2 | 2.5 |
+| Planned work | 21 | 24 |
+| Buffer | 3 | – |
+| **Total budget** | **24** | **24** |
 
-The design took much longer than planned, 5 hours instead of 2. The first deployment was faster, with 1 hour instead of 2.5.
+The design took much longer than planned, 5 hours instead of 2. The first deployment was faster, with 1 hour instead of 2.5. Everything else was within half an hour of the estimate.
 
 ## Security
 
