@@ -163,6 +163,8 @@ Every pull request gets a Vercel preview, built the same way as production. That
 
 ## Estimate and actual hours
 
+I read the three days as 24 working hours. For scheduling reasons, I spread them over about a week, so that I could finish on time.
+
 I wrote the estimate before any app code and haven't changed it since.
 
 | Issue | Estimate (h) | Actual (h) |
