@@ -167,6 +167,8 @@ I read the three days as 24 working hours. For scheduling reasons, I spread them
 
 I wrote the estimate before any app code and haven't changed it since.
 
+The hours are my own working time. Agents also did some tasks on their own, such as small fixes or work overnight, and I didn't count that time.
+
 | Issue | Estimate (h) | Actual (h) |
 | --- | ---: | ---: |
 | [#1](https://github.com/krachtstefan/onilo-boardstory-player/issues/1) Plan the prototype before implementation | 1.5 | 1.5 |
