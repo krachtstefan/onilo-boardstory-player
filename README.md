@@ -1,130 +1,291 @@
 # Onilo Boardstory Player
 
-A desktop prototype for reading practice in primary school. A teacher prepares a video and divides it into sections. A child listens, records a passage and chooses a take to submit. The teacher can replay that passage with the child's voice and assess it.
+An app for reading practice in primary school: children watch a Boardstory and record themselves reading it aloud, and teachers listen and assess.
 
-**Status: 27 December 2026.** In `/editor`, teachers upload videos, divide them into sections and choose the story that opens in the player. In `/player`, children [listen to that story](docs/listening.md) or the example, [record themselves reading a passage](docs/recording.md) and submit it. Recording works with AirPods in Chrome and Safari. A few [checks with a real microphone](docs/recording.md#verification) are still open. Submissions stay in this browser, where teachers [listen to them and assess them](docs/assessment.md) in `/recordings`. That works with real recordings in Chrome and Safari. [`/design`](https://boardstory.stefan.wtf/design) shows all shared components in their states. The [design notes](docs/design.md) explain the choices.
+**[Try it: boardstory.stefan.wtf](https://boardstory.stefan.wtf)**
 
-## Roadmap and original estimate
+Use Chrome or Safari on a computer. Everything you record or upload stays in your browser.
 
-Three eight-hour days. Estimates include feature tests, documentation and PR review. Keep the estimates fixed and record actual hours as work finishes. A blank cell means time hasn't been recorded.
+![The player shows the moon above a village and the speech bubble Ach! Below are the timeline and large keys for Zurück, Abspielen, Vor and Vorlesen und aufnehmen](docs/screenshots/player/listening.jpg)
 
-| Issue | Outcome | Estimate (h) | Actual (h) |
-| --- | --- | ---: | ---: |
-| [1](https://github.com/krachtstefan/onilo-boardstory-player/issues/1) | Reviewable plan, estimate and diagrams before implementation | 1.5 | 1.5 |
-| [2](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) | Playable Vidstack demo on Vercel with CI and PR previews | 2.5 | 1 |
-| [3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) | Player mockups and visual direction for children and teachers | 2 | 5 |
-| [4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) | German starting page with shared controls and navigation | 0.5 | 0.5 |
-| [5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) | Select a local video, add sections and reopen it | 2.5 | 3 |
-| [6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) | Watch a story with accessible playback and section controls | 2.5 | 3 |
-| [7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) | Record, replay and submit a passage | 4 | 3.5 |
-| [8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) | Listen to submissions and save assessments | 2 | 2 |
-| [9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) | Verified classroom workflow and regression tests | 1.5 | 2 |
-| [10](https://github.com/krachtstefan/onilo-boardstory-player/issues/10) | Final review against every assignment criterion and submission preparation | 2 | |
-| | Planned work | 21 | |
-| | Buffer for overruns, especially media synchronization and deployment | 3 | |
-| | **Total budget** | **24** | |
+This is my answer to Onilo's [technical assignment](docs/assignment.pdf).
 
-Day 1 covers deployment and design. Day 2 focuses on preparing, playing and recording a story. Day 3 covers assessment, integration and final verification. If time runs short, protect the complete workflow and report gaps in the [scope](docs/scope.md).
+## Three-minute tour
 
-## How the prototype will work
+### 1. Watch
+
+1. Open the [app](https://boardstory.stefan.wtf) and press “Geschichte ansehen”.
+2. Press “Vor”. The first speech bubble appears.
+3. Press “Abspielen” to watch and “Pause” to stop.
+4. The timeline shows the current time on the left and the length of the story on the right. Click it to jump.
+5. “Ton aus” mutes the story. The volume is under “Mehr”.
+
+[More about listening](docs/listening.md)
+
+### 2. Record
+
+1. Press “Vorlesen und aufnehmen”. The first time, press “Weiter” and allow the microphone.
+2. After 3, 2, 1, read the text aloud for a few seconds. The story plays without sound.
+3. Press “Aufnahme stoppen”, then “Aufnahme anhören” to hear yourself.
+4. Press “Abgeben”, choose an animal, type an invented name and press “Abgeben” again.
+
+<img src="docs/screenshots/recording/recording.jpg" width="640" alt="While recording, the voice level and the time replace the playback keys, next to a red stop button">
+
+[More about recording](docs/recording.md)
+
+### 3. Assess
+
+1. Press “Startseite”, then “Aufnahmen”.
+2. Press “Öffnen”, then “Abspielen”. You hear your voice with the silent story.
+3. Choose “Noch üben”, “Gut” or “Sehr gut” and press “Bewertung speichern”.
+
+<img src="docs/screenshots/assessment/assessed.jpg" width="640" alt="A reading by Leni: the player on the left, the level Gut and a note on the right">
+
+[More about assessing](docs/assessment.md)
+
+### 4. Prepare
+
+1. Press “Boardstory vorbereiten” in the menu.
+2. Press “Video hochladen” and choose an MP4 file. If you don't have one, [download the example](https://github.com/krachtstefan/onilo-boardstory-player/raw/refs/heads/main/public/assets/der-mond-macht-pause.mp4) first.
+3. Play the video and press “Neuer Abschnitt” where new text appears.
+4. Press “Im Player ansehen”. Children now see this story. To get the example back, choose it in the list at the top of the editor.
+
+<img src="docs/screenshots/editor/sections.jpg" width="640" alt="The editor with a video on the left and its five sections on the right">
+
+[More about the editor](docs/editor.md)
+
+## Where to find what you asked for
+
+| Criterion | Answer |
+| --- | --- |
+| Funktionalität (features) | [Tour](#three-minute-tour), [volume and mute](docs/listening.md#adjust-volume-and-speed), [limits](#limits) |
+| Clean Code | [Who owns what](docs/architecture.md#who-owns-what), [automatic checks](#guardrails-for-agents-and-people) |
+| Testing / Unit-Tests | [Setup and tests](#setup-and-tests) |
+| Dokumentation (README) | This page and its [guides](#more-documentation) |
+| Git-Nutzung (use of Git) | Each [pull request](https://github.com/krachtstefan/onilo-boardstory-player/pulls?q=is%3Apr+is%3Amerged) became one [commit](https://github.com/krachtstefan/onilo-boardstory-player/commits/main) and says how it was checked |
+| Aufwandsschätzung (estimate) | [Estimate and actual hours](#estimate-and-actual-hours) |
+| Architektur & Diagramm | [Architecture](#architecture), with links to the diagrams from before the implementation |
+| Performance | [Performance](#performance) |
+| IT-Security | [Security](#security) |
+| Design-Umsetzung (design) | [Design](#design) and [Accessibility](#accessibility) |
+
+## Architecture
+
+The app runs in the browser. There is no server for data.
 
 ```mermaid
 flowchart LR
-    Home["/"] --> Editor["/editor"]
-    Home --> Player["/player"]
-    Home --> Teacher["/recordings"]
-    Editor -->|Prepared story| Player
-    Player -->|Approved take| Store[(IndexedDB)]
-    Store -->|Submissions| Teacher
-    Teacher -->|Assessment| Store
+    Editor["Editor<br/>/editor"] -->|Video and sections| DB[("Database in<br/>the browser")]
+    DB -->|Story| Player["Player<br/>/player"]
+    Mic["Microphone"] -->|Voice| Player
+    Player -->|Submitted reading| DB
+    DB <-->|Readings and assessments| List["Teacher's list<br/>/recordings"]
 ```
 
-Onilo requested a browser-only prototype. Use the same browser profile, device and site URL for recording and assessment. The [architecture](docs/architecture.md) covers storage, recording transitions and failure handling. See the [glossary](GLOSSARY.md) for what counts as a submission.
+[Architecture](docs/architecture.md) explains the storage and the steps of a recording. I committed the plan before any app code: [the estimate and a first diagram](https://github.com/krachtstefan/onilo-boardstory-player/blob/b455267c028808d84c6683666d94cb3745fae033/README.md), and [diagrams of the storage and the recording](https://github.com/krachtstefan/onilo-boardstory-player/blob/b455267c028808d84c6683666d94cb3745fae033/docs/architecture.md).
 
-### Accessibility and design
+## Tech choices
 
-I chose [Toy console](docs/design.md#three-directions-for-listening) because its big, raised keys look fun to press. That felt like a good fit for children aged 6 to 10. I refined the controls in [Paraframe](https://paraframe.app/), an AI design tool, and adapted the colors to Onilo’s palette. Teachers get a denser layout for comparing submissions.
+**Frontend framework: React.** Onilo's current player and editor [use React](docs/reference/Onilo%20Techstack.jpeg), so I chose it too. The code is in strict TypeScript.
 
-Open the [design system](https://boardstory.stefan.wtf/design) to see the controls and their states. The app doesn't link to it. The [color and contrast tables](docs/design.md#tokens) and [accessibility checks](docs/accessibility.md) are in the repo.
+**Video format: MP4 with H.264 and AAC.** It plays in Chrome and Safari without conversion or a streaming library. The quality doesn't adapt to slow connections. That would need HLS.
 
-### Technology choices
+**State management: no global store.** Vidstack holds the playback, a React reducer holds the steps of a recording, and Dexie holds the saved data. That leaves nothing for a global store. The reducer lists every step in one place, so interruptions and failed attempts are easy to test.
 
-| Choice | Reason |
-| --- | --- |
-| React, strict TypeScript and TanStack Start in SPA mode | The player depends on browser media APIs. A shared HTML shell and route splitting let students open the player without fetching the editor UI. |
-| Vidstack and browser-native video playback | Vidstack provides media state and accessible control primitives we can style. Start with MP4 containing H.264 video and AAC audio for desktop compatibility. Probe actual playback before accepting a file. |
-| Authored cue points | “Zurück” and “Vor” jump to section starts. The example marks each new screen of reading text so a child can repeat it without hunting on the timeline. Teachers can also mark longer sections. Keep both buttons disabled without sections. The timeline supports free seeking outside recording. |
-| MediaRecorder and a React reducer | Capture microphone audio locally. Explicit recording transitions make interrupted and failed attempts testable. Vidstack owns playback state. |
-| Dexie and IndexedDB | Keep submitted audio and videos on the device. Query the dashboard separately from media bytes. [Decision and trade-offs](docs/adr/0001-local-first-persistence.md). |
-| TanStack Form and Zod | The editor saves every title and time on its own, so each field is a small form. TanStack Form keeps text that can't be saved, together with its error. One Zod schema per field turns the text into a value or an error message, and another checks imported files, whose content could be anything. Both load only with `/editor`. A Playwright test fails if a first visit to `/player` fetches either. |
-| Tailwind CSS, shadcn/ui with Base UI and Lucide | Shared tokens and customizable primitives let us size and label controls for children. Vidstack handles media-specific interactions. |
-| i18next and react-i18next | One eagerly loaded German catalogue, [`src/i18n/de.ts`](src/i18n/de.ts), keeps visible copy and accessible names together. TypeScript knows its keys, so a misspelled one fails `pnpm check`. |
-| Pinned pnpm, Vite+, Oxlint, Oxfmt and Knip | Reproducible installs and fast checks for formatting, accessibility, unused code and dependencies. Fall back to standalone Vite, Oxlint and Oxfmt if Vite+ blocks deployment for 30 minutes. |
+**Recording: the browser's MediaRecorder.** It records the voice without a server or another library. Only the voice is stored, not a copy of the video ([decision](docs/adr/0004-voice-separate-from-video.md)).
 
-### Section navigation
+**Styling: Tailwind CSS and shadcn/ui.** Tailwind keeps Onilo's colors and our sizes in [one place](src/styles.css). The shadcn/ui components can be changed freely, which the large keys needed.
 
-“Zurück” lets a child repeat the current screen with one press. Once three seconds of story time have elapsed in the section, it restarts that section. Before that point, it jumps to the previous section, or to the beginning of the story in the first section. The threshold uses the video timeline at both playback speeds.
+**Player: Vidstack.** Onilo recommended Vidstack, and I didn't question that. It is a good fit for this player: it handles playback state and accessible sliders, and leaves the design to me. Only in the final review did I notice that it has been in security-only maintenance since October 2026. That was too late to switch safely. For a real product I'd move to its successor, Video.js 10. A rough check found no missing feature that would stop this. The recording lock, the timeline and the keyboard handling would need rebuilding. Most tests check what users see rather than Vidstack itself, so I think a strong coding model could do most of the work. Safari, real microphones, VoiceOver and media keys would still need checks by hand. More in [What we learned about Vidstack](docs/vidstack.md).
 
-“Vor” jumps to the next section. Disable “Zurück” at the beginning of the story and “Vor” in the last section. In stories without sections, both stay visible but disabled. During recording, the microphone level and the elapsed time take their place.
+**Routing and build: TanStack Start.** I chose Start mainly for convenience: routing, code splitting and the static build come in one setup. It would also let us render the starting page on a server later. Today the app needs no server, and TanStack Router alone would be enough.
 
-A section can have a title. The title stays above the video until the next titled section starts, so a longer chapter can contain several untitled sections.
+**Storage: IndexedDB with Dexie.** Onilo asked for a browser-only prototype. A child can submit a reading even when the Wi-Fi drops. Dexie loads a list without its videos and voices ([decision](docs/adr/0001-local-first-persistence.md)).
 
-← and → work like “Zurück” and “Vor”. In a story without sections, they seek by time on the timeline. Shift+← and Shift+→ jump between chapters. With the timeline focused, they preview adjacent sections instead. Enter jumps to the preview and Escape dismisses it. Click within four pixels of a mark to jump to that section. Drag to seek freely. “Mehr” offers volume and playback at 1× or 0.75×. Speed, volume and mute stay with the tab across reloads and story changes. Each visit starts paused at zero.
+**Forms and validation: TanStack Form and Zod.** The editor saves each title and time on its own. TanStack Form keeps invalid text together with its error. Zod checks fields and imported files.
 
-### Preparing a story
+**Texts: i18next.** The German texts of the children's and teachers' pages are in [one file](src/i18n/de.ts), and a misspelled key fails the type check.
 
-| Limit | Value |
-| --- | --- |
-| Video | MP4, up to 500 MB. The browser has to decode a picture from it. Sound is optional |
-| Title of a Boardstory | 1 to 100 characters |
-| Sections | At least 0.5 seconds apart, and at least 0.5 seconds before the end |
-| Imported sections | JSON, up to 1 MB. The editor has a sample file to download |
-| Name of a student | 1 to 40 characters |
+**Tooling: pnpm, Vite+, Oxlint, Oxfmt and Knip.** Vite+ runs the development server, the build, the tests and most [checks](#guardrails-for-agents-and-people) with one tool. Pinned versions make every setup the same.
 
-**Uploaded videos, sections and submissions exist only in this browser, so keep the original files.** Clearing the site's data deletes everything, and the browser can do the same when the disk fills up. After the first upload the app asks the browser to keep the data, but it may refuse. Safari also [deletes a site's data](https://webkit.org/tracking-prevention/#7-day-cap-on-all-script-writeable-storage) after seven days of browser use without a click or key press on the site. In private windows, WebKit refuses to store videos and recordings, and Chrome deletes them when the window closes. If saving fails, the editor says so and keeps what was there before. The player keeps the recording open, so the child can try again.
+## “Vor” and “Zurück”
 
-## Development
+Both keys jump to the start of a section, not by a fixed number of seconds. Teachers start a section where new text appears. So a child can repeat a speech bubble with one press and doesn't have to search for it.
 
-Install [Volta](https://volta.sh) and set `VOLTA_FEATURE_PNPM=1` so it picks up the pinned Node 24.22.1 and pnpm 12.14.0 from `package.json`. Without Volta, use Node 24 and run `corepack enable` for the pinned pnpm. Then run:
+From three seconds into a section, “Zurück” restarts it. Before that, it goes to the previous one. In a story without sections, both keys are disabled and the timeline still works ([decision](docs/adr/0003-jump-by-section.md)).
+
+A section with a title starts a chapter, and a chapter can have many sections. Shift+← and Shift+→ jump by chapter ([all keys](docs/listening.md#controls)).
+
+## Design
+
+I compared [three directions](docs/design.md#three-directions-for-listening) and chose “Toy console”, because its big raised keys look fun to press. The video is the largest thing on the screen, with the controls below it. Teachers get a plainer layout that fits more. The colors come from Onilo's [color guide](docs/reference/Designgrundlagen_Onilo.pdf).
+
+[Design](docs/design.md) explains the decisions. The [design system](https://boardstory.stefan.wtf/design) shows the shared components.
+
+## Accessibility
+
+Children between 6 and 10 read, see and move very differently, so accessibility was part of every ticket from the plan on.
+
+- **Easy to hit.** Children's keys are at least 48 pixels in both directions, with an icon and a word.
+- **Easy to see.** The contrast is measured, and color never carries meaning alone.
+- **Without a mouse.** All controls work with the keyboard.
+- **With a screen reader.** Controls have German names. The countdown, the recording and errors are announced.
+- **Zoom and motion.** The app works at 200% zoom and respects the setting for reduced motion.
+
+axe checks every page on every pull request. I also recorded and assessed a reading in Safari with VoiceOver. Open gaps: VoiceOver doesn't confirm that something was saved ([#28](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)), the editor hasn't been tested with a screen reader ([#39](https://github.com/krachtstefan/onilo-boardstory-player/issues/39)), and the story text is part of the video ([#37](https://github.com/krachtstefan/onilo-boardstory-player/issues/37)). [More about accessibility](docs/accessibility.md)
+
+## Setup and tests
+
+Install [Node 24](https://nodejs.org), version 24.15 or newer. It comes with Corepack, which gets the right version of pnpm. If you use Volta, read [Node and pnpm](docs/development.md#node-and-pnpm) first.
 
 ```sh
+corepack enable
+git clone https://github.com/krachtstefan/onilo-boardstory-player.git
+cd onilo-boardstory-player
 pnpm install
 pnpm dev          # http://localhost:3000
-pnpm check        # Formatting, lint including jsx-a11y, and strict types
-pnpm knip         # Unused files, exports and dependencies
-pnpm test         # Vitest
-pnpm build        # SPA shell and assets in dist/client
-pnpm preview      # Serve the build locally through TanStack Start
-pnpm test:a11y    # Build, then run all Playwright tests, including axe, in your installed Chrome
 ```
-
-Production runs at [boardstory.stefan.wtf](https://boardstory.stefan.wtf), with the `*.vercel.app` alias as a fallback. Every PR gets a Vercel preview. Vercel serves `dist/client` and rewrites every path without a matching file to `_shell.html`, so deep links and refreshes work. Missing files under `/assets/` still return 404. It needs `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment variables to install with the pinned pnpm 12; without it, Vercel picks pnpm 9 or 10 from the lockfile. Vercel reads only `engines.node`, so it uses its current Node 24 release, which can differ from CI's 24.22.1 in the patch version.
-
-### Example story
-
-The maintainer made [Der Mond macht Pause](public/assets/der-mond-macht-pause.mp4) with AI as a separate experiment. The assignment budget counts integration and verification and excludes video creation. The build serves the MP4 at `/assets/der-mond-macht-pause.mp4`. The first visit after upgrading clears edits to the previous example and keeps uploaded stories and the teacher's selection.
-
-[The 80 cue points](src/assets/mond-chapters.json) include the opening at 0:00. The first “Vor” shows “Ach!” at 2.37 seconds. A new reading screen begins when new text replaces the previous text. Sentences in one speech bubble stay together. Added lines, highlighting and animation alone leave the screen unchanged. Five titles mark chapter starts. Teachers can choose other boundaries, remove all sections or restore the original title and sections.
-
-To replace the starting page's cover with the same still:
 
 ```sh
-ffmpeg -ss 1.5 -i public/assets/der-mond-macht-pause.mp4 -vf scale=1360:765 -frames:v 1 still.png
-cwebp -q 82 -m 6 -sharp_yuv still.png -o src/assets/example-story.webp
+pnpm check        # Format, lint and types
+pnpm knip         # Unused code and packages
+pnpm test         # Vitest
+pnpm build        # Files for the server, in dist/client
+pnpm preview      # Show the build locally
+pnpm test:a11y    # All Playwright tests, needs Chrome
 ```
 
-## Verification and delivery
+Vitest covers sections, recording steps, storage and the editor. Playwright uses the built app in Chrome. [One test](e2e/classroom.spec.ts) follows a whole lesson: a teacher prepares a story, a child records and submits offline, and the teacher assesses the reading.
 
-GitHub Actions checks the frozen install, formatting, lint, types, Knip, tests, build and accessibility. Playwright serves `dist/client` with the headers and the rewrite from `vercel.json` so local and CI tests exercise the same static shell as Vercel. It uses port 4173 and never reuses a running server. It runs axe on every page and the main states at four window sizes, and checks that the current page is still visible after holding up the next page for two seconds. Each page also has to load without uncaught errors, both from these files and from a dev server on port 4174, because React's development build can fail where the production build works. That server has its own Vite cache, so the tests can run next to `pnpm dev`. Add new pages to [`e2e/pages.ts`](e2e/pages.ts) and additional accessibility states to [`e2e/accessibility.spec.ts`](e2e/accessibility.spec.ts). Vitest covers section rules and imports. Testing Library and fake-indexeddb cover the editor and what it stores, including a full disk. In Playwright, a teacher uploads a small video, divides it, reloads the page and opens the story in `/player`. Vitest also covers passage labels, every step of a recording and what gets stored. It covers what `/recordings` lists, stores and deletes, too. [One Playwright test](e2e/classroom.spec.ts) follows an uploaded story through the whole classroom: a child records and submits offline, and the teacher later assesses the reading with the right picture while another story is active. Playwright records, listens, submits and assesses with a microphone made by the page, because Chrome's simulated one can't fall silent or be pulled out. [One test](e2e/chrome-microphone.spec.ts) uses Chrome's. It needs the computer's audio service, so it only runs on CI or with `CHROME_MICROPHONE=1`. [A few checks with a real microphone](docs/recording.md#verification) are still open.
+Every pull request gets a Vercel preview, built the same way as production. That makes it easy to check a change by hand on a live site before it is merged.
 
-Use focused PRs with automatic Greptile review, required CI, a Vercel preview and a squash merge to `main`. Verify the production deployment after merge. Each preview has its own browser storage and microphone permission.
+[More about tests and deployment](docs/development.md)
 
-AI assistants helped interpret the brief, compare storage and deployment options, and draft the plan. The developer owns the decisions and verifies the results. The final review will cover how AI contributed during implementation.
+## Estimate and actual hours
 
-## Assignment and references
+I read the three days as 24 working hours. For scheduling reasons, I spread them over about a week, so that I could finish on time.
 
-The assignment brief defines what to build. Onilo supplied its color guide and tech stack for orientation. The player will follow the Onilo color guide, and the supplied tech stack will inform the implementation choices.
+I wrote the estimate before any app code and haven't changed it since.
 
-- [Assignment brief](docs/assignment.pdf)
-- [Onilo color guide](docs/reference/Designgrundlagen_Onilo.pdf)
-- [Onilo tech stack](docs/reference/Onilo%20Techstack.jpeg)
+The hours are my own working time. Agents also did some tasks on their own, such as small fixes or work overnight, and I didn't count that time.
+
+| Issue | Estimate (h) | Actual (h) |
+| --- | ---: | ---: |
+| [#1](https://github.com/krachtstefan/onilo-boardstory-player/issues/1) Plan the prototype before implementation | 1.5 | 1.5 |
+| [#2](https://github.com/krachtstefan/onilo-boardstory-player/issues/2) Deploy a playable demo | 2.5 | 1 |
+| [#3](https://github.com/krachtstefan/onilo-boardstory-player/issues/3) Choose a visual direction | 2 | 5 |
+| [#4](https://github.com/krachtstefan/onilo-boardstory-player/issues/4) German starting page | 0.5 | 0.5 |
+| [#5](https://github.com/krachtstefan/onilo-boardstory-player/issues/5) Prepare a Boardstory in the editor | 2.5 | 3 |
+| [#6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) Watch a Boardstory and jump by section | 2.5 | 3 |
+| [#7](https://github.com/krachtstefan/onilo-boardstory-player/issues/7) Record, review and submit a reading | 4 | 3.5 |
+| [#8](https://github.com/krachtstefan/onilo-boardstory-player/issues/8) Listen to readings and assess them | 2 | 2 |
+| [#9](https://github.com/krachtstefan/onilo-boardstory-player/issues/9) Verify the complete classroom workflow | 1.5 | 2 |
+| [#10](https://github.com/krachtstefan/onilo-boardstory-player/issues/10) Final check before handing in the project | 2 | 2.5 |
+| Planned work | 21 | 24 |
+| Buffer | 3 | – |
+| **Total budget** | **24** | **24** |
+
+The design took much longer than planned, 5 hours instead of 2. The first deployment was faster, with 1 hour instead of 2.5. Everything else was within half an hour of the estimate.
+
+## Security
+
+- **Uploads.** The editor checks size, file extension and first bytes, and the browser has to decode a picture. Only then is the video stored.
+- **Imported files.** Zod checks every entry. One mistake rejects the whole file.
+- **Text.** Names, titles and notes are shown as text, never as HTML.
+- **Recordings.** The microphone turns off after each one. Only a submitted recording is stored.
+- **Headers.** [`vercel.json`](vercel.json) keeps the microphone to the app's own site and stops other sites from embedding the app.
+
+There is no strict policy for scripts yet ([#40](https://github.com/krachtstefan/onilo-boardstory-player/issues/40)).
+
+## Performance
+
+- Each page loads only the code it needs. For example, opening the player doesn't download the code for the editor's forms. A test makes sure it stays that way.
+- Lists load without videos and voices. These load when someone opens a story or a reading.
+- The example video arrives in parts, so a jump doesn't load everything before it.
+- Code, fonts and images are cached, so the next visit loads faster.
+
+I uploaded a video of 15 minutes and 473 MB, jumped near its end and recorded there, in Chrome and Safari. When Safari replays a recording, voice and picture can be up to half a second apart. One replay may have been silent, but I couldn't repeat that ([#29](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)).
+
+## Limits
+
+- **One browser.** Onilo confirmed a browser-only prototype. So children and teachers share one browser on one computer, and that browser [can delete the data](docs/architecture.md#when-browsers-delete-data).
+- **No login.** Anyone with this browser profile can open the teacher's pages. Use demo data only.
+- **One performance.** An assessment only describes one reading, not how much practice or help it took.
+- **One soundtrack.** Voices and music are part of the video and can only be muted together.
+
+I left out accounts, a phone layout and sharing stories on purpose.
+
+## Next steps
+
+**For children**
+
+- [Let children practise one section at a time](https://github.com/krachtstefan/onilo-boardstory-player/issues/38)
+- [Add subtitles and a text version of the stories](https://github.com/krachtstefan/onilo-boardstory-player/issues/37)
+- [Make the app easy to use on phones and small screens](https://github.com/krachtstefan/onilo-boardstory-player/issues/33)
+- [Show the playback speed without opening a menu](https://github.com/krachtstefan/onilo-boardstory-player/issues/31)
+- [Explain why “Zurück” and “Vor” don't work in stories without sections](https://github.com/krachtstefan/onilo-boardstory-player/issues/32)
+
+**For teachers**
+
+- [Let teachers listen to recordings on another device](https://github.com/krachtstefan/onilo-boardstory-player/issues/36)
+- [Let teachers choose the cover picture of an uploaded story](https://github.com/krachtstefan/onilo-boardstory-player/issues/34)
+
+**Behind the scenes**
+
+- [Replace the video player software before its support ends in 2028](https://github.com/krachtstefan/onilo-boardstory-player/issues/35)
+- [Make the example story start faster and never get stuck](https://github.com/krachtstefan/onilo-boardstory-player/issues/45)
+- [Keep voice and picture together when replaying a recording in Safari](https://github.com/krachtstefan/onilo-boardstory-player/issues/29)
+- [Let the screen reader confirm that a recording or assessment was saved](https://github.com/krachtstefan/onilo-boardstory-player/issues/28)
+- [Ask the browser to keep children's recordings when the disk is full](https://github.com/krachtstefan/onilo-boardstory-player/issues/44)
+- [Finish testing with more headsets and a screen reader](https://github.com/krachtstefan/onilo-boardstory-player/issues/39)
+- [Add stronger protection against malicious code](https://github.com/krachtstefan/onilo-boardstory-player/issues/40)
+- [Make the automatic tests finish faster](https://github.com/krachtstefan/onilo-boardstory-player/issues/26)
+
+Starting the app offline, folders for stories and more languages are ideas without an issue.
+
+## How I used AI
+
+I worked in [T3 Code](https://t3.codes) with Claude and GPT models, mostly with [Matt Pocock's skills](https://github.com/mattpocock/skills). Skills are written instructions for an AI agent. An agent interviewed me about the overall plan and again before each ticket. My answers became the acceptance criteria. I made the product and design decisions.
+
+I often used GPT Astra for planning and review, and Claude Opus wrote most of the code. For most tickets, the reviewer came from a different provider than the author. This adversarial review used a [strict review skill from Cursor](https://github.com/cursor/plugins/blob/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md). [Greptile](https://www.greptile.com) also reviewed almost every pull request. I tested by hand with real microphones, in Safari and with VoiceOver.
+
+I didn't read every line. I read more at the start, and less as I came to trust the checks and reviews. That let me spend my time on decisions and on testing the app. The scope was ambitious for three days, and this is how I kept up.
+
+| Step | Skill or tool | Result |
+| --- | --- | --- |
+| Plan | [grill-me](.agents/skills/grill-me) | Plan and tickets |
+| Design concepts | [Paraframe](https://paraframe.app/) | [Three directions](docs/design.md#three-directions-for-listening) to compare |
+| Prepare a ticket | [grill-with-docs](.agents/skills/grill-with-docs) | Acceptance criteria |
+| Build | [implement](.agents/skills/implement), [implement-spec](.agents/skills/implement-spec), [tdd](.agents/skills/tdd) | Code and tests |
+| Review | [code-review](.agents/skills/code-review) | Check against the ticket and our rules |
+| Adversarial review | [thermo-nuclear-code-quality-review](.agents/skills/thermo-nuclear-code-quality-review) | Strict check of the code's structure |
+| Pull request | [pr](.agents/skills/pr) | Description with evidence and risks |
+
+## Guardrails for agents and people
+
+Mistakes should show up without me looking for them.
+
+| Check | What it does |
+| --- | --- |
+| Strict TypeScript | Finds wrong types and missing values |
+| Oxlint, Oxfmt | Find likely bugs and keep the format the same |
+| Knip | Finds unused files, code and packages |
+| Vitest | Tests rules and components |
+| Playwright | Tests whole tasks in Chrome |
+| axe | Finds accessibility mistakes on every page |
+| [AGENTS.md](AGENTS.md) | Gives coding agents the rules of this project |
+
+The rules on GitHub let nothing reach `main` without a pull request and passing checks. That includes my own changes. Automated checks don't prove accessibility.
+
+## Side experiment
+
+I made the example story *Der Mond macht Pause* for fun, outside the three days. It took about two and a half hours, mostly prompting and waiting. Claude wrote the script and drew every frame in Rust code with [fframes](https://github.com/dmtrKovalenko/fframes). Voices, music and sound effects come from ElevenLabs. The [music](https://elevenlabs.io/music-terms) is licensed for individuals only.
+
+## More documentation
+
+- **Guides:** [listening](docs/listening.md), [recording](docs/recording.md), [assessing](docs/assessment.md), [editor](docs/editor.md)
+- **Background:** [architecture](docs/architecture.md), [design](docs/design.md), [accessibility](docs/accessibility.md), [Vidstack](docs/vidstack.md), [development](docs/development.md)
+- **Decisions:** [five short records](docs/adr)
+- **Words we use:** [glossary](GLOSSARY.md)
+
+`AGENTS.md`, `docs/agents` and `.agents` are instructions for AI agents and not needed to understand the app.

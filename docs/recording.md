@@ -111,7 +111,7 @@ The timeline now belongs to the recording. It starts at 0:00 and shows how loud 
 
 ### First submission
 
-“Abgeben” asks for an animal and a name. Press “Abgeben” in the dialog without filling in anything to see both errors.
+“Abgeben” asks for an animal and a name with up to 40 characters. Press “Abgeben” in the dialog without filling in anything to see both errors.
 
 | Empty | With errors |
 | --- | --- |

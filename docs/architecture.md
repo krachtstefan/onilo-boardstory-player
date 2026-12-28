@@ -34,6 +34,14 @@ flowchart TD
 
 Videos and voices have their own tables, so a list never loads them. The editor and `/recordings` update by themselves when another tab changes something.
 
+### When browsers delete data
+
+Keep the original video files. Clearing the site's data deletes uploaded stories, submissions and changes to the example. Three more cases are possible:
+
+- **Full disk.** The browser can delete the data to make room. After the first upload, the app asks the browser to keep it, but the browser may refuse. Without an upload, the app doesn't ask yet ([#44](https://github.com/krachtstefan/onilo-boardstory-player/issues/44)).
+- **Seven days in Safari.** Safari [deletes a site's data](https://webkit.org/tracking-prevention/#7-day-cap-on-all-script-writeable-storage) after seven days of browser use without a click or key press on the site.
+- **Private windows.** Safari refuses to store videos and recordings. Chrome deletes them when the last private window closes.
+
 ### Stories
 
 - **Upload.** The editor accepts MP4 files of up to 500 MB. It checks the file and lets the browser decode a picture from the video. If one check fails, nothing is stored and the open story stays open.
