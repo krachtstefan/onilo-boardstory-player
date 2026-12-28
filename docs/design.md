@@ -4,7 +4,7 @@ The player is made for children and invites them to press its keys. The teacher 
 
 | Zuhören | Aufnehmen | Anhören |
 | --- | --- | --- |
-| ![Listening: video, timeline and the settings under “Mehr”](screenshots/player/settings.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/recording/review.jpg) |
+| ![Listening: the video above the timeline and the large keys](screenshots/player/listening.jpg) | ![Recording: microphone level, elapsed time and a red stop button](screenshots/recording/recording.jpg) | ![Review: the recording's own timeline, with keys to delete, repeat and submit](screenshots/recording/review.jpg) |
 
 | Aufnahmen | Bewertung |
 | --- | --- |
