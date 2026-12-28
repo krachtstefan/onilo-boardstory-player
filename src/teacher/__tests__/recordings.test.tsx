@@ -482,13 +482,25 @@ describe("playing", () => {
     expect(times()).toEqual(["0:00", "0:40"]);
   });
 
-  test("a voice alone goes on where it is if the browser doesn't know its length", async () => {
-    const { press, pressed, times, voice } = await openVoiceAlone(Infinity);
+  test("a voice alone is no longer at its end when it turns out to be longer", async () => {
+    const { press, times, voice } = await openVoiceAlone(5);
     press("5 Sek. vor");
-    await waitFor(() => expect(times()).toEqual(["0:05", "0:40"]));
-    await pressed("Abspielen");
-    expect([voice.paused, voice.currentTime]).toEqual([false, 5]);
+    await waitFor(() => expect(times()).toEqual(["0:40", "0:40"]));
+    media.file.duration = 40;
+    fireEvent(voice, new Event("durationchange"));
+    expect(times()).toEqual(["0:05", "0:40"]);
   });
+
+  test.each([NaN, Infinity])(
+    "a voice alone with the length %s goes on where it is",
+    async (length) => {
+      const { press, pressed, times, voice } = await openVoiceAlone(length);
+      press("5 Sek. vor");
+      await waitFor(() => expect(times()).toEqual(["0:05", "0:40"]));
+      await pressed("Abspielen");
+      expect([voice.paused, voice.currentTime]).toEqual([false, 5]);
+    },
+  );
 
   test("closing stops the voice alone while the dialog is still there", async () => {
     await submit("emil", { storyId: "lost" }, new Blob(["video"]));

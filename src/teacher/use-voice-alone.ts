@@ -7,11 +7,10 @@ const TOLERANCE = 0.1;
 const LOOK_EVERY = 100;
 
 /**
- * Whether the voice is over. It can be shorter than its passage, and after a jump to the end of a
- * recording Chrome doesn't call it ended. An unknown length is NaN or Infinity and never reached.
+ * After a jump to the end of a recording, Chrome doesn't call it ended. An unknown length is NaN or
+ * Infinity and never reached.
  */
-const isAtEnd = (voice: HTMLAudioElement, duration: number) =>
-  voice.ended || voice.currentTime >= duration || voice.currentTime >= voice.duration;
+const isAtEnd = (voice: HTMLAudioElement) => voice.ended || voice.currentTime >= voice.duration;
 
 const atStart = { paused: true, elapsed: 0 };
 
@@ -25,14 +24,13 @@ export function useVoiceAlone(voice: HTMLAudioElement | undefined, duration: num
     if (!voice) return undefined;
     const look = () => {
       if (!voice.paused && voice.currentTime >= duration) voice.pause();
-      const atEnd = isAtEnd(voice, duration);
       setClock({
-        paused: voice.paused || atEnd,
-        elapsed: atEnd ? duration : voice.currentTime,
+        paused: voice.paused || voice.ended,
+        elapsed: isAtEnd(voice) ? duration : Math.min(voice.currentTime, duration),
       });
     };
     const listeners = new AbortController();
-    for (const type of ["play", "pause", "seeking", "seeked", "ended"]) {
+    for (const type of ["play", "pause", "seeking", "seeked", "ended", "durationchange"]) {
       voice.addEventListener(type, look, { signal: listeners.signal });
     }
     const timer = window.setInterval(() => !voice.paused && look(), LOOK_EVERY);
@@ -52,12 +50,11 @@ export function useVoiceAlone(voice: HTMLAudioElement | undefined, duration: num
     step: (seconds) => voice && seek(voice.currentTime + seconds),
     toggle: () => {
       if (!voice) return;
-      const atEnd = isAtEnd(voice, duration);
-      if (!voice.paused && !atEnd) {
+      if (!voice.paused && !voice.ended) {
         voice.pause();
         return;
       }
-      if (atEnd || voice.currentTime >= duration - TOLERANCE) seek(0);
+      if (isAtEnd(voice) || voice.currentTime >= duration - TOLERANCE) seek(0);
       // If the browser refuses, the button still says “Abspielen”.
       voice.play().catch(() => {});
     },
