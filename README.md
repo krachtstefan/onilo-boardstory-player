@@ -245,7 +245,7 @@ Starting the app offline, folders for stories and more languages are ideas witho
 
 I worked in [T3 Code](https://t3.codes) with Claude and GPT models, mostly with [Matt Pocock's skills](https://github.com/mattpocock/skills). Skills are written instructions for an AI agent. An agent interviewed me about the overall plan and again before each ticket. My answers became the acceptance criteria. I made the product and design decisions.
 
-I often used GPT Astra for planning and review and Claude Opus for the code. For most tickets, the reviewer came from a different provider than the author. This adversarial review used a strict review skill from Cursor. Claude Opus wrote most of the code, and GPT models built [#6](https://github.com/krachtstefan/onilo-boardstory-player/issues/6) and [#21](https://github.com/krachtstefan/onilo-boardstory-player/issues/21). [Greptile](https://www.greptile.com) also reviewed every pull request. I tested by hand with real microphones, in Safari and with VoiceOver.
+I often used GPT Astra for planning and review, and Claude Opus wrote most of the code. For most tickets, the reviewer came from a different provider than the author. This adversarial review used a [strict review skill from Cursor](https://github.com/cursor/plugins/blob/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md). [Greptile](https://www.greptile.com) also reviewed every pull request. I tested by hand with real microphones, in Safari and with VoiceOver.
 
 I didn't read every line. I read more at the start, and less as I came to trust the checks and reviews. That let me spend my time on decisions and on testing the app. The scope was ambitious for three days, and this is how I kept up.
 
