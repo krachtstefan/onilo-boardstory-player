@@ -354,6 +354,22 @@ async function openPlayer() {
   };
   return { ...opened, picture, voice, pressed };
 }
+
+/** Opens Emil's reading without its video. The passage takes 40 seconds, the voice `seconds`. */
+async function openVoiceAlone(seconds: number) {
+  await submit("emil", { storyId: "lost" }, new Blob(["video"]));
+  await videos.delete("lost");
+  media.file.duration = seconds;
+  await visit("/recordings");
+  const opened = await open();
+  await screen.findByText("Das Video ist nicht verfügbar.");
+  const pressed = async (label: string) => {
+    opened.press(label);
+    await waitFor(() => opened.button(label === "Pause" ? "Abspielen" : "Pause"));
+  };
+  return { ...opened, voice: media.voice(), pressed };
+}
+
 const legend = async (press: (label: string) => void) => {
   press("Tastenkürzel");
   return (await screen.findByRole("dialog", { name: "Tastenkürzel" })).textContent;
@@ -449,6 +465,29 @@ describe("playing", () => {
     press("Abbrechen");
     await closed();
     expect(pauses).toEqual(new Set(["picture", "voice"]));
+  });
+
+  test("a jump to the end of a voice alone shows the full length, then one press starts over", async () => {
+    const { dialog, press, pressed, times, voice } = await openVoiceAlone(39.7);
+    // As Chrome does after a jump to the end of a recording.
+    vi.spyOn(voice, "ended", "get").mockReturnValue(false);
+    press("5 Sek. vor");
+    await waitFor(() => expect(times()).toEqual(["0:05", "0:40"]));
+    fireEvent.keyDown(dialog.getByRole("slider", { name: "Zeitleiste der Aufnahme" }), {
+      key: "End",
+    });
+    await waitFor(() => expect(times()).toEqual(["0:40", "0:40"]));
+    await pressed("Abspielen");
+    expect([voice.paused, voice.currentTime]).toEqual([false, 0]);
+    expect(times()).toEqual(["0:00", "0:40"]);
+  });
+
+  test("a voice alone goes on where it is if the browser doesn't know its length", async () => {
+    const { press, pressed, times, voice } = await openVoiceAlone(Infinity);
+    press("5 Sek. vor");
+    await waitFor(() => expect(times()).toEqual(["0:05", "0:40"]));
+    await pressed("Abspielen");
+    expect([voice.paused, voice.currentTime]).toEqual([false, 5]);
   });
 
   test("closing stops the voice alone while the dialog is still there", async () => {

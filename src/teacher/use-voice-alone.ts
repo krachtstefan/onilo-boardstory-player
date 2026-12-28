@@ -6,6 +6,13 @@ const TOLERANCE = 0.1;
 /** Milliseconds between two looks at the clock of a playing voice. */
 const LOOK_EVERY = 100;
 
+/**
+ * Whether the voice is over. It can be shorter than its passage, and after a jump to the end of a
+ * recording Chrome doesn't call it ended. An unknown length is NaN or Infinity and never reached.
+ */
+const isAtEnd = (voice: HTMLAudioElement, duration: number) =>
+  voice.ended || voice.currentTime >= duration || voice.currentTime >= voice.duration;
+
 const atStart = { paused: true, elapsed: 0 };
 
 /**
@@ -18,9 +25,10 @@ export function useVoiceAlone(voice: HTMLAudioElement | undefined, duration: num
     if (!voice) return undefined;
     const look = () => {
       if (!voice.paused && voice.currentTime >= duration) voice.pause();
+      const atEnd = isAtEnd(voice, duration);
       setClock({
-        paused: voice.paused || voice.ended,
-        elapsed: voice.ended ? duration : Math.min(voice.currentTime, duration),
+        paused: voice.paused || atEnd,
+        elapsed: atEnd ? duration : voice.currentTime,
       });
     };
     const listeners = new AbortController();
@@ -44,11 +52,12 @@ export function useVoiceAlone(voice: HTMLAudioElement | undefined, duration: num
     step: (seconds) => voice && seek(voice.currentTime + seconds),
     toggle: () => {
       if (!voice) return;
-      if (!voice.paused && !voice.ended) {
+      const atEnd = isAtEnd(voice, duration);
+      if (!voice.paused && !atEnd) {
         voice.pause();
         return;
       }
-      if (voice.ended || voice.currentTime >= duration - TOLERANCE) seek(0);
+      if (atEnd || voice.currentTime >= duration - TOLERANCE) seek(0);
       // If the browser refuses, the button still says “Abspielen”.
       voice.play().catch(() => {});
     },

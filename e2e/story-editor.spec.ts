@@ -89,6 +89,8 @@ test("a teacher uploads a video, divides it and opens it in the player", async (
   await expect(page.getByText("Abschnitt 1 von 2")).toBeVisible();
   await page.getByRole("button", { name: "Vor zu Abschnitt 2" }).click();
   await expect(page.getByText("Auf Wiedersehen!")).toBeVisible();
+  // Going back before the jump has finished can freeze Chrome (#45).
+  await videoReady(page);
   await page.getByRole("button", { name: "Zurück zu Abschnitt 1" }).click();
   await expect.poll(() => time(page)).toBe(0);
   await page.getByRole("button", { name: "Abspielen" }).click();
