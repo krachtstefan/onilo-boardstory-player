@@ -42,8 +42,12 @@ test("a teacher uploads a video, divides it and opens it in the player", async (
   await page.keyboard.press("Enter");
   await expect(storyPicker(page)).toHaveText("Der Drache");
 
+  // Steps do nothing until the video has loaded.
+  await videoReady(page);
   await page.getByRole("button", { name: "Bild vor" }).click();
   for (let frame = 1; frame < 20; frame += 1) await page.keyboard.press(".");
+  // Chrome can get stuck when a step returns to a picture it is still loading.
+  await videoReady(page);
   await page.keyboard.press(",");
   await expect(page.getByText("0:00,76")).toBeVisible();
   await page.getByRole("button", { name: "Neuer Abschnitt" }).click();
@@ -85,6 +89,8 @@ test("a teacher uploads a video, divides it and opens it in the player", async (
   await expect(page.getByText("Abschnitt 1 von 2")).toBeVisible();
   await page.getByRole("button", { name: "Vor zu Abschnitt 2" }).click();
   await expect(page.getByText("Auf Wiedersehen!")).toBeVisible();
+  // Going back before the jump has finished can freeze Chrome (#45).
+  await videoReady(page);
   await page.getByRole("button", { name: "Zurück zu Abschnitt 1" }).click();
   await expect.poll(() => time(page)).toBe(0);
   await page.getByRole("button", { name: "Abspielen" }).click();

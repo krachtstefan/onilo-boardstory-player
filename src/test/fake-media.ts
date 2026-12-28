@@ -70,7 +70,10 @@ export function fakeMedia({ ticks = false } = {}) {
       set(time: number) {
         // As in Chrome. WebKit accepts it, and its player then never recovers.
         if (!Number.isFinite(time)) throw new TypeError("The provided double value is non-finite.");
-        Object.assign(playbackOf(this), { time, ticks: 0 });
+        // A jump can't go past the end. Not for videos, because a test can make `file` the voice's.
+        const isPastEnd = this instanceof HTMLAudioElement && time > this.duration;
+        const reached = isPastEnd ? this.duration : time;
+        Object.assign(playbackOf(this), { time: reached, ticks: 0 });
         setTimeout(() => send(this, "seeking", "timeupdate", "seeked"));
       },
     },
