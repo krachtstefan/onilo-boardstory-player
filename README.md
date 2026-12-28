@@ -277,17 +277,7 @@ The rules on GitHub let nothing reach `main` without a pull request and passing 
 
 ## Side experiment
 
-I made the example story *Der Mond macht Pause* for fun, outside the three days. It took about two and a half hours, mostly prompting and waiting. Claude wrote the script and drew every frame in Rust code with [fframes](https://github.com/dmtrKovalenko/fframes). Voices, music and sound effects come from ElevenLabs. Who may use it is under [Media rights](#media-rights).
-
-## Media rights
-
-| What | Rights |
-| --- | --- |
-| *Der Mond macht Pause*, with voices, music and sound effects | Made with a paid ElevenLabs Starter plan, no attribution needed. The [music](https://elevenlabs.io/music-terms) is only for individuals and not for film or TV, so Onilo would need different music to use the film themselves |
-| Pictures of SDG 13 in the [design process](docs/screenshots/design-process.png) | [SDG 13: Maßnahmen zum Klimaschutz](https://digital-esd.eu/de/lehrmaterialien/SDG13), Onilo, illustration by Blue Carrot, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Onilo also allowed any SDG Boardstory as example material, for this prototype only |
-| Font | [Nunito](https://github.com/googlefonts/nunito), SIL Open Font License 1.1 |
-| Icons | [Lucide](https://lucide.dev), ISC License. Some of them come from Feather, MIT License ([both licenses](https://github.com/lucide-icons/lucide/blob/main/LICENSE)) |
-| Logo | Belongs to Onilo |
+I made the example story *Der Mond macht Pause* for fun, outside the three days. It took about two and a half hours, mostly prompting and waiting. Claude wrote the script and drew every frame in Rust code with [fframes](https://github.com/dmtrKovalenko/fframes). Voices, music and sound effects come from ElevenLabs. The [music](https://elevenlabs.io/music-terms) is licensed for individuals only.
 
 ## More documentation
 
